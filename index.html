@@ -7195,14 +7195,6 @@
       <td style="border:none;text-align:center;width:50%;"><strong>NGƯỜI ĐỀ XUẤT SÁNG KIẾN</strong><br><br><br><em>(Ký, ghi rõ họ tên)</em></td>
     </tr>
   </table>
-
-  <script>
-    if ('serviceWorker' in navigator) {
-      window.addEventListener('load', () => {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
-      });
-    }
-  </script>
 </body></html>`;
       }
 
@@ -8701,6 +8693,13 @@ document.getElementById('btnAddFmea').addEventListener('click', () => openFmeaFo
       renderPotClock();
       renderAll();
     })();
+  </script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
   </script>
 </body>
 </html>
