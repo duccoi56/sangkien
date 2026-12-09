@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kbn-m1-pwa-v8';
+const CACHE_NAME = 'kbn-m1-pwa-v9';
 const ASSETS = [
   './',
   './index.html',

@@ -1474,7 +1474,7 @@
       opacity: 0;
     }
     .edge-back-pill.visible { opacity: 1; }
-    #innoDetail, #fmeaDetail, #view-tools, #view-stats {
+    #innoDetail, #fmeaDetail, #view-inno, #view-fmea, #view-tools, #view-stats {
       touch-action: pan-y;
     }
     .swipe-hud-pill {
@@ -6469,10 +6469,10 @@
         }
 
         const statusPillMeta = st => st === 'Sẵn sàng đề xuất'
-          ? { cls: 'st-ready', short: 'Sẵn sàng', nextLabel: '→ Ý<br>tưởng' }
+          ? { cls: 'st-ready', short: 'Sẵn sàng' }
           : st === 'Đang thử nghiệm'
-          ? { cls: 'st-trial', short: 'Thử nghiệm', nextLabel: '→ Sẵn<br>sàng' }
-          : { cls: 'st-idea', short: 'Ý tưởng', nextLabel: '→ Thử<br>nghiệm' };
+          ? { cls: 'st-trial', short: 'Thử nghiệm' }
+          : { cls: 'st-idea', short: 'Ý tưởng' };
 
         const filterNote = (filtered.length < state.inno.length)
           ? `<div class="filter-summary-bar"><span>Đang lọc: <strong>${filtered.length}</strong> / ${state.inno.length} sáng kiến</span><button class="btn btn-sm" id="btnResetInnoFilters" type="button" style="padding:2px 8px;min-height:26px;font-size:11px;">Hiện tất cả</button></div>`
@@ -6484,35 +6484,26 @@
           const pct = calcMilestonePct(item);
           const stMeta = statusPillMeta(item.status);
           return `
-            <div class="swipe-card-wrap" data-swipe-inno="${item.id}">
-              <div class="swipe-bg" aria-hidden="true">
-                <div class="swipe-bg-left">${item.pinned ? '☆ Bỏ ghim' : '★ Ghim làm'}</div>
-                <div class="swipe-bg-right">
-                  <button class="swipe-act-btn swipe-act-status" data-swipe-status="${item.id}" type="button">${stMeta.nextLabel}</button>
-                  <button class="swipe-act-btn swipe-act-brief" data-swipe-brief="${item.id}" type="button">Xuất<br>đề cương</button>
+            <div class="case-card ${item.id === selectedInnoId ? 'selected' : ''}" data-select-inno="${item.id}">
+              <div class="case-card-top">
+                <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
+                  <span class="badge ${domainBadgeClass(item.domain)}">${escapeHtml(item.domain)}</span>
+                  <span class="status-pill ${stMeta.cls}">${stMeta.short}</span>
                 </div>
+                <span class="rpn-badge ${total >= 40 ? 'rpn-low' : total >= 32 ? 'rpn-blue' : 'rpn-med'}">${total}/50 điểm</span>
               </div>
-              <div class="case-card ${item.id === selectedInnoId ? 'selected' : ''}" data-select-inno="${item.id}">
-                <div class="case-card-top">
-                  <div style="display:flex;align-items:center;gap:5px;flex-wrap:wrap;">
-                    <span class="badge ${domainBadgeClass(item.domain)}">${escapeHtml(item.domain)}</span>
-                    <span class="status-pill ${stMeta.cls}">${stMeta.short}</span>
-                  </div>
-                  <span class="rpn-badge ${total >= 40 ? 'rpn-low' : total >= 32 ? 'rpn-blue' : 'rpn-med'}">${total}/50 điểm</span>
-                </div>
-                <div class="case-title">${item.pinned ? '<span class="pin-star">★</span>' : ''}${escapeHtml(item.title)}</div>
-                <div class="case-symptom">${escapeHtml(item.problem)}</div>
-                <div class="mini-progress-wrap">
-                  <span>Tiến độ: ${pct}%</span>
-                  <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
-                  <span style="color:#34d399;font-family:var(--mono);font-weight:700;">${hrs}h/th</span>
-                </div>
+              <div class="case-title">${item.pinned ? '<span class="pin-star">★</span>' : ''}${escapeHtml(item.title)}</div>
+              <div class="case-symptom">${escapeHtml(item.problem)}</div>
+              <div class="mini-progress-wrap">
+                <span>Tiến độ: ${pct}%</span>
+                <div class="mini-bar"><div class="mini-bar-fill" style="width:${pct}%"></div></div>
+                <span style="color:#34d399;font-family:var(--mono);font-weight:700;">${hrs}h/th</span>
               </div>
             </div>
           `;
         }).join('');
 
-        renderInnoDetail();
+                renderInnoDetail();
       }
 
       function renderInnoDetail() {
@@ -8311,111 +8302,6 @@ document.getElementById('btnAddFmea').addEventListener('click', () => openFmeaFo
         });
       });
 
-      // Swipe-to-Action on Innovation List Cards (Right = Pin/Unpin, Left = Status / Brief)
-      (function setupCardSwipe() {
-        const listEl = document.getElementById('innoList');
-        let wrap = null, card = null, startX = 0, startY = 0, locked = null, lastDx = 0, suppressClickUntil = 0;
-
-        function closeAllSwipeCards(exceptWrap) {
-          listEl.querySelectorAll('.swipe-card-wrap.actions-open').forEach(w => {
-            if (w !== exceptWrap) w.classList.remove('actions-open');
-          });
-        }
-
-        // Capture quick action button clicks inside revealed background
-        listEl.addEventListener('click', e => {
-          if (Date.now() < suppressClickUntil && !e.target.closest('.swipe-act-btn')) {
-            e.stopPropagation();
-            e.preventDefault();
-            return;
-          }
-          const stBtn = e.target.closest('[data-swipe-status]');
-          if (stBtn) {
-            e.stopPropagation();
-            const item = state.inno.find(x => x.id === stBtn.dataset.swipeStatus);
-            if (!item) return;
-            const order = ['Ý tưởng', 'Đang thử nghiệm', 'Sẵn sàng đề xuất'];
-            item.status = order[(order.indexOf(item.status) + 1) % order.length];
-            saveState();
-            renderInno();
-            renderStats();
-            showToast('Đổi trạng thái → ' + item.status);
-            return;
-          }
-          const brBtn = e.target.closest('[data-swipe-brief]');
-          if (brBtn) {
-            e.stopPropagation();
-            closeAllSwipeCards(null);
-            openBriefModal(brBtn.dataset.swipeBrief, 'full');
-            return;
-          }
-          // If another card was open, close it cleanly on tap
-          const clickedWrap = e.target.closest('.swipe-card-wrap');
-          if (clickedWrap && clickedWrap.classList.contains('actions-open')) {
-            clickedWrap.classList.remove('actions-open');
-            e.stopPropagation();
-          } else {
-            closeAllSwipeCards(null);
-          }
-        }, true);
-
-        listEl.addEventListener('touchstart', e => {
-          if (e.touches.length !== 1) return;
-          const targetWrap = e.target.closest('.swipe-card-wrap');
-          if (!targetWrap || e.target.closest('.swipe-act-btn')) return;
-          wrap = targetWrap;
-          card = wrap.querySelector('.case-card');
-          startX = e.touches[0].clientX;
-          startY = e.touches[0].clientY;
-          locked = null;
-          lastDx = 0;
-        }, { passive: true });
-
-        listEl.addEventListener('touchmove', e => {
-          if (!wrap || !card) return;
-          const dx = e.touches[0].clientX - startX;
-          const dy = e.touches[0].clientY - startY;
-          if (!locked) {
-            if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
-            locked = Math.abs(dx) > Math.abs(dy) * 1.25 ? 'h' : 'v';
-            if (locked === 'h') {
-              closeAllSwipeCards(wrap);
-              wrap.classList.add('swiping');
-            }
-          }
-          if (locked !== 'h') return;
-          const base = wrap.classList.contains('actions-open') ? -154 : 0;
-          const clamped = Math.max(-170, Math.min(105, base + dx));
-          lastDx = dx;
-          card.style.transform = 'translateX(' + clamped + 'px)';
-        }, { passive: true });
-
-        listEl.addEventListener('touchend', () => {
-          if (!wrap || !card) return;
-          wrap.classList.remove('swiping');
-          card.style.transform = '';
-          if (locked === 'h') {
-            suppressClickUntil = Date.now() + 350;
-            const id = wrap.dataset.swipeInno;
-            if (lastDx >= 68 && !wrap.classList.contains('actions-open')) {
-              const item = state.inno.find(x => x.id === id);
-              if (item) {
-                item.pinned = !item.pinned;
-                saveState();
-                renderCounts();
-                renderInno();
-                showToast(item.pinned ? '★ Đã ghim vào Đang làm!' : 'Đã bỏ ghim sáng kiến');
-              }
-            } else if (lastDx <= -62) {
-              wrap.classList.add('actions-open');
-            } else if (lastDx >= 36 && wrap.classList.contains('actions-open')) {
-              wrap.classList.remove('actions-open');
-            }
-          }
-          wrap = null; card = null; locked = null; lastDx = 0;
-        }, { passive: true });
-      })();
-
       // Detail View Swipe Gestures (1:1 Native iOS Edge-Swipe Back + Live Content Swipe for Subtabs & Prev/Next)
       const SUBTAB_LABELS = {
         science: 'Giải thích & Hình',
@@ -8611,44 +8497,112 @@ document.getElementById('btnAddFmea').addEventListener('click', () => openFmeaFo
       attachDetailSwipe('innoDetail', 'innoSplit', 'inno');
       attachDetailSwipe('fmeaDetail', 'fmeaSplit', 'fmea');
 
-      // Also allow horizontal swipe on Tools & Stats tabs to switch main tabs smoothly
+      // Horizontal Swipe on ALL 4 Root Views (Sáng Kiến ↔ Chẩn Đoán ↔ Công Cụ ↔ Tổng Quan)
       (function setupMainTabSwipe() {
         const TAB_ORDER = ['inno', 'fmea', 'tools', 'stats'];
-        ['view-tools', 'view-stats'].forEach(viewId => {
-          const el = document.getElementById(viewId);
-          if (!el) return;
-          let sx = 0, sy = 0, st = 0, locked = null, dx = 0;
-          el.addEventListener('touchstart', e => {
-            if (e.touches.length !== 1) return;
-            if (e.target.closest('input, select, textarea, button')) return;
-            sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
-            locked = null; dx = 0;
-          }, { passive: true });
-          el.addEventListener('touchmove', e => {
-            if (!st) return;
-            const cx = e.touches[0].clientX - sx;
-            const cy = e.touches[0].clientY - sy;
-            if (!locked) {
-              if (Math.abs(cx) < 10 && Math.abs(cy) < 10) return;
-              locked = Math.abs(cx) > Math.abs(cy) * 1.25 ? 'h' : 'v';
+        const TAB_LABELS = {
+          inno: 'Sáng Kiến',
+          fmea: 'Chẩn Đoán',
+          tools: 'Công Cụ',
+          stats: 'Tổng Quan'
+        };
+        const hudPill = document.getElementById('swipeHudPill');
+        const mainEl = document.querySelector('main.main');
+        if (!mainEl) return;
+
+        let active = false, sx = 0, sy = 0, st = 0, locked = null, dx = 0, curTab = 'inno';
+
+        function isDetailOpenOnMobile() {
+          if (window.innerWidth > 920) return false;
+          const activeView = document.querySelector('.view.active');
+          if (!activeView) return false;
+          return Boolean(activeView.querySelector('.split-grid.mobile-detail-open'));
+        }
+
+        mainEl.addEventListener('touchstart', e => {
+          if (e.touches.length !== 1) return;
+          // Do not interfere when inside mobile detail view (handled by attachDetailSwipe)
+          if (isDetailOpenOnMobile()) return;
+          // Do not interfere with horizontal scrollable strips, modals, or form inputs
+          if (e.target.closest('input, select, textarea, .stage-chips, .search-history-row, .subtabs, .trial-table, .modal-backdrop')) return;
+          // On desktop split view, don't hijack swipes inside detail panels
+          if (window.innerWidth > 920 && e.target.closest('#innoDetail, #fmeaDetail')) return;
+          const activeView = document.querySelector('.view.active');
+          if (!activeView) return;
+          curTab = activeView.id.replace('view-', '');
+          active = true;
+          sx = e.touches[0].clientX;
+          sy = e.touches[0].clientY;
+          st = Date.now();
+          locked = null;
+          dx = 0;
+        }, { passive: true });
+
+        mainEl.addEventListener('touchmove', e => {
+          if (!active) return;
+          const cx = e.touches[0].clientX - sx;
+          const cy = e.touches[0].clientY - sy;
+          if (!locked) {
+            if (Math.abs(cx) < 10 && Math.abs(cy) < 10) return;
+            locked = Math.abs(cx) > Math.abs(cy) * 1.2 ? 'h' : 'v';
+          }
+          if (locked !== 'h') return;
+          if (e.cancelable) e.preventDefault();
+          dx = cx;
+          const idx = TAB_ORDER.indexOf(curTab);
+          const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+          const activeView = document.getElementById('view-' + curTab);
+          if (activeView) {
+            activeView.style.transition = 'none';
+            const damped = Math.max(-64, Math.min(64, dx * 0.28));
+            activeView.style.transform = 'translateX(' + damped + 'px)';
+          }
+          if (hudPill && Math.abs(dx) >= 18) {
+            if (nextIdx >= 0 && nextIdx < TAB_ORDER.length) {
+              const targetName = TAB_LABELS[TAB_ORDER[nextIdx]];
+              hudPill.textContent = dx < 0 ? ('Chuyển sang: ' + targetName + ' →') : ('← Chuyển sang: ' + targetName);
+            } else {
+              hudPill.textContent = dx < 0 ? 'Đang ở tab cuối (Tổng Quan)' : 'Đang ở tab đầu (Sáng Kiến)';
             }
-            if (locked === 'h') {
-              if (e.cancelable) e.preventDefault();
-              dx = cx;
-            }
-          }, { passive: false });
-          el.addEventListener('touchend', () => {
-            if (locked === 'h' && (Math.abs(dx) >= 54 || (Date.now() - st < 240 && Math.abs(dx) >= 34))) {
-              const curTab = viewId.replace('view-', '');
-              const idx = TAB_ORDER.indexOf(curTab);
-              const nextIdx = dx < 0 ? idx + 1 : idx - 1;
-              if (nextIdx >= 0 && nextIdx < TAB_ORDER.length) {
-                switchMainTab(TAB_ORDER[nextIdx]);
+            hudPill.classList.add('visible');
+          }
+        }, { passive: false });
+
+        function endMainSwipe() {
+          if (!active) return;
+          const activeView = document.getElementById('view-' + curTab);
+          if (activeView) {
+            activeView.style.transition = '';
+            activeView.style.transform = '';
+          }
+          if (hudPill) hudPill.classList.remove('visible');
+          const dt = Date.now() - st;
+          const triggered = Math.abs(dx) >= 48 || (dt < 240 && Math.abs(dx) >= 32);
+          if (locked === 'h' && triggered) {
+            const idx = TAB_ORDER.indexOf(curTab);
+            const nextIdx = dx < 0 ? idx + 1 : idx - 1;
+            if (nextIdx >= 0 && nextIdx < TAB_ORDER.length) {
+              const nextTab = TAB_ORDER[nextIdx];
+              switchMainTab(nextTab);
+              const nextView = document.getElementById('view-' + nextTab);
+              if (nextView) {
+                const cls = dx < 0 ? 'anim-slide-left' : 'anim-slide-right';
+                nextView.classList.remove('anim-slide-left', 'anim-slide-right');
+                void nextView.offsetWidth;
+                nextView.classList.add(cls);
               }
             }
-            st = 0; locked = null; dx = 0;
-          }, { passive: true });
-        });
+          }
+          active = false; sx = 0; sy = 0; st = 0; locked = null; dx = 0;
+        }
+
+        mainEl.addEventListener('touchend', endMainSwipe, { passive: true });
+        mainEl.addEventListener('touchcancel', () => {
+          const activeView = document.getElementById('view-' + curTab);
+          if (activeView) { activeView.style.transition = ''; activeView.style.transform = ''; }
+          if (hudPill) hudPill.classList.remove('visible');
+          active = false; locked = null; dx = 0;
+        }, { passive: true });
       })();
 
       // Swipe-down to dismiss Bottom-Sheet Modals
