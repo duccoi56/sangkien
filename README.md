@@ -1,16 +1,18 @@
-# Cây Chẩn Đoán & Xưởng Ươm Sáng Kiến — KBN-M1 (Bản GitHub Pages cho iPhone 13 Pro Max)
+# Cây Chẩn Đoán & Xưởng Ươm Sáng Kiến — KBN-M1 (Bản chuẩn hóa Z181 v9)
 
-Gói này chạy **100% ngoại tuyến (Offline PWA)**, không dùng máy chủ ngoài, toàn bộ dữ liệu lưu cục bộ ngay trên iPhone.
+Gói này chạy **100% ngoại tuyến (Offline PWA)** trên iPhone / GitHub Pages, toàn bộ dữ liệu lưu cục bộ trên máy.
 
-## Bước 1: Đưa lên GitHub Pages (2 phút)
-1. Tạo một Repository mới trên GitHub (ví dụ: `kbn-m1-tool`), chọn chế độ Public hoặc Private (nếu có gói hỗ trợ).
-2. Bấm **Add file → Upload files**, giải nén file `.zip` và kéo thả cả 4 tệp (`index.html`, `manifest.json`, `sw.js`, `README.md`) vào rồi bấm **Commit changes**.
-3. Vào **Settings → Pages** → mục **Branch** chọn `main` và `/ (root)` → bấm **Save**. Sau 1 phút bạn sẽ có đường dẫn `https://<ten-github>.github.io/<ten-repo>/`.
+## Nội dung đã chuẩn hóa theo KBN-M1 thực tế (Nhà máy Z181)
+- **40 cây chẩn đoán FMEA** bám sát đúng 4 cụm (30 chi tiết thực tế): Cụm quang học (*Lăng kính, Gương cầu, Thấu kính, Gioăng ép, Tấm ép*), Cụm điện tử (*Mạch điều khiển, Mạch LED 650±15 nm, Mạch nút bấm, Công tắc chuyển chế độ 4 kiểu, Mạch cực dương*), Cụm cơ khí (*Con trượt tầm 1–2, Con trượt hướng, Bệ kính vạch, Vòng răng, Ty đẩy, Tấm ép chữ L, Lò xo tầm hướng*) và Cụm vỏ (*Thân chính, Cụm nắp đáy ray Picatinny, Ống lót pin AA, Nắp trên, Nắp pin, Nắp chuyển mạch, Bệ nút bấm*).
+- **48 sáng kiến tinh gọn** gắn đích danh từng cụm chi tiết và 17 thông số kỹ chiến thuật KBN-M1 (loại bỏ toàn bộ mục lệch phần cứng như NVG, nạp Nitơ, nắp che nút chỉnh/dây giữ, vật kính–thị kính).
+- **17 chuyên đề cơ chế khoa học** (bổ sung 4 sơ đồ chuyên sâu riêng cho KBN-M1).
+- **6 công cụ kỹ thuật ngoại tuyến**: Pha keo A/B + Pot-Life, Giãn nở nhiệt CTE (-20..50°C), Quy đổi Click chuẩn **0,7 phút góc** kèm cảnh báo **±15 phút góc**, Tỷ lệ nén Gioăng IPX7, Kiểm chuẩn nguồn **pin AA 1,2–1,5 VDC / ≤ 30 mA / ≥ 50 giờ**, và Bảng tra cứu 4 cụm + 17 thông số KBN-M1.
 
-## Bước 2: Cài thành App toàn màn hình trên iPhone 13 Pro Max
-1. Mở đường dẫn GitHub Pages vừa tạo bằng trình duyệt **Safari** trên iPhone 13 Pro Max.
-2. Bấm nút **Chia sẻ (Share)** ở thanh dưới cùng → chọn **Thêm vào MH chính (Add to Home Screen)** → bấm **Thêm**.
-3. Từ lúc này, mở biểu tượng **KBN-M1** ngay trên màn hình chính iPhone: ứng dụng chạy toàn màn hình như app gốc và hoạt động **100% không cần mạng** (kể cả khi bật Chế độ máy bay).
+## Bước 1: Đưa lên GitHub Pages
+1. Giải nén file `.zip` và tải toàn bộ các tệp (`index.html`, `manifest.json`, `sw.js`, `README.md` và 4 tệp icon `.png`) lên nhánh `main` của repository GitHub.
+2. Vào **Settings → Pages** → mục **Branch** chọn `main` và `/ (root)` → bấm **Save**.
 
-## Lưu ý sao lưu dữ liệu
-- Định kỳ bấm **Sao lưu JSON** ở góc trên bên phải để lưu bản dự phòng dữ liệu & ảnh chụp về Tệp (Files) / iCloud cá nhân.
+## Bước 2: Cài thành App trên iPhone
+1. Mở đường dẫn GitHub Pages bằng **Safari**.
+2. Bấm **Chia sẻ (Share)** → **Thêm vào MH chính (Add to Home Screen)** → **Thêm**.
+3. Nếu trước đó đã cài bản v8, mở lại ứng dụng khi có mạng 1 lần để tự động cập nhật bộ nhớ đệm sang v10; các mục bạn tự thêm ở v8 sẽ tự động được giữ lại.
