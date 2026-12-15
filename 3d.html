@@ -1,0 +1,3298 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>KBN-M1 — Mô hình 3D Chuẩn Sơ đồ CAD (4 Phân cụm · 30 Chi tiết Z181)</title>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/build/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/examples/js/controls/OrbitControls.js"></script>
+  <style>
+    :root {
+      --bg-canvas: #f5f5f7;
+      --bg-gradient: radial-gradient(circle at 50% 42%, #ffffff 0%, #f5f5f7 56%, #e9ecef 100%);
+      --glass: rgba(255, 255, 255, 0.88);
+      --glass-strong: rgba(255, 255, 255, 0.92);
+      --surface-sub: rgba(118, 118, 128, 0.10);
+      --label: #1d1d1f;
+      --label-2: #48484d;
+      --label-3: #515154;
+      --sep: rgba(0, 0, 0, 0.09);
+      --hairline-top: rgba(255, 255, 255, 0.82);
+      --blue: #0066d6;
+      --blue-soft: rgba(0, 102, 214, 0.11);
+      --teal: #0f766e;
+      --red: #d7261e;
+      --shadow: 0 10px 32px rgba(0, 0, 0, 0.08);
+      --spring: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg-canvas: #050608;
+      --bg-gradient: radial-gradient(circle at 50% 44%, #12151c 0%, #050608 74%);
+      --glass: rgba(22, 24, 30, 0.88);
+      --glass-strong: rgba(26, 28, 36, 0.92);
+      --surface-sub: rgba(142, 142, 147, 0.18);
+      --label: #f5f5f7;
+      --label-2: #d1d1d6;
+      --label-3: #a1a1a6;
+      --sep: rgba(255, 255, 255, 0.13);
+      --hairline-top: rgba(255, 255, 255, 0.18);
+      --blue: #3b9eff;
+      --blue-soft: rgba(59, 158, 255, 0.20);
+      --teal: #2dd4bf;
+      --red: #ff5c54;
+      --shadow: 0 14px 40px rgba(0, 0, 0, 0.56);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg-canvas);
+      background-image: var(--bg-gradient);
+      color: var(--label);
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      font-size: 14px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    #viewport {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      cursor: grab;
+      touch-action: none;
+    }
+
+    #viewport:active {
+      cursor: grabbing;
+    }
+
+    .top-bar {
+      position: fixed;
+      top: 12px;
+      left: 12px;
+      right: 12px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .glass-pill {
+      pointer-events: auto;
+      background: var(--glass);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border: 0.5px solid var(--sep);
+      border-radius: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .brand-pill {
+      padding: 8px 13px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      max-width: calc(100% - 210px);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #ff3b30;
+      box-shadow: 0 0 10px rgba(255, 59, 48, 0.75);
+      flex-shrink: 0;
+    }
+
+    .brand-text { min-width: 0; }
+
+    .brand-title {
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--label-2);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .action-group {
+      padding: 5px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .ios-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--label);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 9px;
+      border-radius: 11px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: background 0.16s ease, color 0.16s ease, transform 0.14s ease;
+      white-space: nowrap;
+    }
+
+    .ios-btn:hover { background: var(--surface-sub); }
+    .ios-btn:active { transform: scale(0.94); }
+    .ios-btn.active { background: var(--blue); color: #ffffff; }
+
+    .btn-label { display: none; }
+    @media (min-width: 720px) { .btn-label { display: inline; } }
+
+    .bottom-dock {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 20;
+      width: min(720px, calc(100% - 24px));
+      padding: 10px 14px 11px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .slider-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--label-2);
+      white-space: nowrap;
+      min-width: 78px;
+    }
+
+    .slider-val {
+      font-size: 12px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--blue);
+      min-width: 36px;
+      text-align: right;
+    }
+
+    input[type="range"].ios-range {
+      -webkit-appearance: none;
+      appearance: none;
+      flex: 1;
+      height: 5px;
+      border-radius: 999px;
+      background: var(--surface-sub);
+      outline: none;
+    }
+
+    input[type="range"].ios-range::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 0.5px solid rgba(0, 0, 0, 0.14);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.24);
+      cursor: pointer;
+    }
+
+    .pill-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .pill-row::-webkit-scrollbar { display: none; }
+
+    .sub-pill, .cam-pill {
+      appearance: none;
+      border: 0.5px solid var(--sep);
+      background: var(--surface-sub);
+      color: var(--label-2);
+      font-family: inherit;
+      font-size: 11.8px;
+      font-weight: 600;
+      padding: 5.5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.16s ease;
+    }
+
+    .sub-pill.active, .cam-pill.active {
+      background: var(--blue);
+      color: #ffffff;
+      border-color: transparent;
+    }
+
+    .swatch {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .parts-drawer {
+      position: fixed;
+      top: 70px;
+      left: 12px;
+      bottom: 158px;
+      width: min(300px, calc(100% - 24px));
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(calc(-100% - 20px));
+      transition: transform 0.34s var(--spring);
+    }
+
+    .parts-drawer.open { transform: translateX(0); }
+
+    .drawer-head {
+      padding: 12px 14px;
+      border-bottom: 0.5px solid var(--sep);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .drawer-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 6px 8px 12px;
+    }
+
+    .drawer-group-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--label-3);
+      padding: 10px 8px 5px;
+    }
+
+    .drawer-item {
+      width: 100%;
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--label);
+      font-family: inherit;
+      font-size: 13px;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .drawer-item:hover { background: var(--surface-sub); }
+    .drawer-item.selected { background: var(--blue-soft); color: var(--blue); font-weight: 600; }
+
+    .inspector-card {
+      position: fixed;
+      top: 70px;
+      right: 12px;
+      width: min(320px, calc(100% - 24px));
+      max-height: calc(100% - 232px);
+      z-index: 26;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transform: translateX(calc(100% + 24px));
+      transition: transform 0.34s var(--spring);
+    }
+
+    .inspector-card.open { transform: translateX(0); }
+
+    .insp-head {
+      padding: 12px 14px 10px;
+      border-bottom: 0.5px solid var(--sep);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .insp-kicker {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--blue);
+    }
+
+    .insp-title { font-size: 16px; font-weight: 700; margin: 2px 0 0; }
+
+    .close-x {
+      appearance: none;
+      border: none;
+      background: var(--surface-sub);
+      color: var(--label-2);
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      font-size: 16px;
+      line-height: 1;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .insp-body {
+      padding: 12px 14px;
+      overflow-y: auto;
+      display: grid;
+      gap: 10px;
+      font-size: 13.2px;
+      line-height: 1.48;
+    }
+
+    .insp-block {
+      background: var(--surface-sub);
+      border-radius: 11px;
+      padding: 9px 11px;
+    }
+
+    .insp-block-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      color: var(--label-3);
+      margin-bottom: 3px;
+    }
+
+    .insp-nav {
+      padding: 8px 12px 10px;
+      border-top: 0.5px solid var(--sep);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .insp-nav-btn {
+      flex: 1;
+      appearance: none;
+      border: none;
+      background: var(--surface-sub);
+      color: var(--label);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 10px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .insp-nav-btn:hover { background: var(--blue-soft); color: var(--blue); }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.24s ease;
+    }
+
+    .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+
+    .reticle-modal {
+      width: min(420px, 100%);
+      background: var(--glass-strong);
+      border: 0.5px solid var(--sep);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .reticle-stage {
+      height: 220px;
+      background: radial-gradient(circle at center, #1b3644 0%, #0d1d26 62%, #070b0f 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reticle-window {
+      width: 210px;
+      height: 156px;
+      border-radius: 12px;
+      border: 4px solid #181a1f;
+      background: radial-gradient(circle at center, rgba(64, 168, 214, 0.16) 0%, rgba(16, 48, 66, 0.28) 100%);
+      box-shadow: inset 0 0 28px rgba(56, 189, 248, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .reticle-controls { padding: 14px 16px 16px; display: grid; gap: 11px; }
+    .mode-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px; }
+
+    .mode-btn {
+      appearance: none;
+      border: 0.5px solid var(--sep);
+      background: var(--surface-sub);
+      color: var(--label);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 8px;
+      border-radius: 10px;
+      cursor: pointer;
+    }
+
+    .mode-btn.active { background: var(--blue); color: #ffffff; border-color: transparent; }
+
+    .hover-tip {
+      position: fixed;
+      z-index: 30;
+      pointer-events: none;
+      background: rgba(20, 22, 28, 0.90);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      opacity: 0;
+      transform: translate(-50%, -130%);
+      transition: opacity 0.12s ease;
+    }
+
+    .hover-tip.visible { opacity: 1; }
+
+    .honesty-note {
+      font-size: 10.8px;
+      color: var(--label-3);
+      text-align: center;
+      line-height: 1.32;
+    }
+
+    .fallback-msg {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      text-align: center;
+      z-index: 50;
+      background: var(--bg-canvas);
+    }
+
+    
+    .dock-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .dock-collapse-btn {
+      appearance: none;
+      border: 0.5px solid var(--sep);
+      background: var(--surface-sub);
+      color: var(--label-2);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3.5px 9px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .dock-collapse-btn:hover {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .dock-extra {
+      display: grid;
+      gap: 7px;
+      min-width: 0;
+      width: 100%;
+    }
+
+    .bottom-dock.collapsed .dock-extra {
+      display: none !important;
+    }
+
+    .bottom-dock.collapsed {
+      padding: 8px 14px;
+      gap: 6px;
+    }
+
+    .sheet-grabber {
+      display: none;
+      width: 38px;
+      height: 4.5px;
+      border-radius: 999px;
+      background: var(--label-3);
+      opacity: 0.45;
+      margin: 7px auto 2px;
+      flex-shrink: 0;
+    }
+
+    .insp-gesture-hint {
+      font-size: 10.8px;
+      color: var(--label-3);
+      text-align: center;
+      padding: 0 12px 6px;
+    }
+
+    @media (max-width: 767px) {
+      .parts-drawer {
+        top: 66px;
+        left: 10px;
+        right: 10px;
+        width: auto;
+        bottom: 138px;
+      }
+      .inspector-card {
+        top: auto;
+        right: 10px;
+        left: 10px;
+        bottom: 122px;
+        width: auto;
+        max-height: 46vh;
+        transform: translateY(calc(100% + 140px));
+      }
+      .inspector-card.open {
+        transform: translateY(0);
+      }
+      .sheet-grabber {
+        display: block;
+      }
+      .bottom-dock {
+        bottom: 8px;
+        width: calc(100% - 20px);
+        padding: 8px 12px 9px;
+        gap: 6px;
+      }
+    }
+
+    /* Phase 3: Optical Ray HUD, Upgrade Heatmap & Individual Hide/Show */
+    .status-banner {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 19;
+      display: none;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+      padding: 6px 13px;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: var(--label);
+      max-width: calc(100vw - 28px);
+      pointer-events: auto;
+    }
+
+    .status-banner.visible {
+      display: flex;
+    }
+
+    .legend-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .show-all-pill {
+      position: fixed;
+      top: 72px;
+      right: 16px;
+      z-index: 21;
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 149, 0, 0.45);
+      background: rgba(255, 149, 0, 0.16);
+      color: var(--label);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: transform 0.15s ease, background 0.15s ease;
+    }
+
+    .show-all-pill.visible {
+      display: inline-flex;
+    }
+
+    .show-all-pill:hover {
+      background: rgba(255, 149, 0, 0.28);
+      transform: translateY(-1px);
+    }
+
+    .heat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 27px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--sep);
+      background: transparent;
+      color: var(--label-2);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .heat-pill:hover {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .heat-pill.active {
+      background: var(--blue);
+      color: #fff;
+      border-color: transparent;
+    }
+
+    .heat-pill[data-heat="pa1"].active {
+      background: #e67e00;
+      color: #fff;
+    }
+
+    .heat-pill[data-heat="pa2"].active {
+      background: #0d9488;
+      color: #fff;
+    }
+
+    .drawer-row {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .drawer-row .drawer-item {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .drawer-row.is-hidden .drawer-item {
+      opacity: 0.48;
+      text-decoration: line-through;
+    }
+
+    .drawer-eye-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: var(--label-2);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.14s ease, color 0.14s ease;
+    }
+
+    .drawer-eye-btn:hover {
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .drawer-row.is-hidden .drawer-eye-btn {
+      color: var(--red);
+      background: rgba(255, 59, 48, 0.12);
+    }
+
+    .insp-hide-btn {
+      width: 100%;
+      margin-top: 2px;
+      height: 32px;
+      border-radius: 10px;
+      border: 1px solid var(--sep);
+      background: transparent;
+      color: var(--label);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .insp-hide-btn:hover {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border-color: transparent;
+    }
+
+    .insp-hide-btn.is-hidden {
+      background: rgba(255, 149, 0, 0.16);
+      color: #d97706;
+      border-color: rgba(255, 149, 0, 0.4);
+    }
+
+    .upgrade-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 10.8px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .upgrade-badge.keep { background: rgba(52, 199, 89, 0.16); color: #15803d; }
+    .upgrade-badge.mod { background: rgba(255, 149, 0, 0.18); color: #c2410c; }
+    .upgrade-badge.drop { background: rgba(255, 59, 48, 0.16); color: #dc2626; }
+    [data-theme="dark"] .upgrade-badge.keep { color: #4ade80; }
+    [data-theme="dark"] .upgrade-badge.mod { color: #fb923c; }
+    [data-theme="dark"] .upgrade-badge.drop { color: #f87171; }
+
+    @media (max-width: 767px) {
+      .status-banner {
+        top: 64px;
+        font-size: 10.8px;
+        padding: 5px 10px;
+      }
+      .show-all-pill {
+        top: auto;
+        bottom: 132px;
+        right: 12px;
+      }
+    }
+
+    /* Phase 4: Accessibility (WCAG AA focus ring, screen-reader live region, reduced motion) */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    [tabindex]:focus-visible {
+      outline: 2.5px solid var(--blue);
+      outline-offset: 2px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+
+    /* iPhone 13 Pro Max Minimalist Spatial iOS Layout & Liquid Glass */
+    .glass-pill {
+      border-radius: 22px;
+      backdrop-filter: saturate(150%) blur(10px);
+      -webkit-backdrop-filter: saturate(150%) blur(10px);
+      border: 0.5px solid var(--sep);
+      box-shadow: inset 0 0.5px 0 var(--hairline-top), var(--shadow);
+    }
+
+    body.is-interacting .glass-pill {
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+
+    .top-bar {
+      top: max(12px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+    }
+
+    .brand-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      max-width: calc(100% - 116px);
+    }
+
+    .action-group {
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+
+    .ios-btn,
+    .cam-pill,
+    .sub-pill,
+    .heat-pill,
+    .dock-collapse-btn,
+    .insp-hide-btn,
+    .insp-nav-btn,
+    .seg-btn {
+      transition: transform 0.14s var(--spring), background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+    }
+
+    .ios-btn:active,
+    .cam-pill:active,
+    .sub-pill:active,
+    .heat-pill:active,
+    .dock-collapse-btn:active,
+    .insp-hide-btn:active,
+    .insp-nav-btn:active,
+    .seg-btn:active {
+      transform: scale(0.96);
+    }
+
+    .slider-val,
+    #bright-val,
+    #show-all-label,
+    .drawer-item {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bottom-dock {
+      bottom: max(12px, env(safe-area-inset-bottom));
+      padding: 10px 14px 11px;
+      gap: 8px;
+      width: min(680px, calc(100vw - 24px - env(safe-area-inset-left) - env(safe-area-inset-right)));
+      overflow: hidden;
+    }
+
+    .dock-header-row {
+      width: 100%;
+      min-width: 0;
+      gap: 8px;
+    }
+
+    .dock-header-row .slider-row {
+      min-width: 0;
+      gap: 7px;
+    }
+
+    .dock-header-row .ios-range {
+      min-width: 48px;
+      flex: 1 1 auto;
+      width: 100%;
+    }
+
+    .dock-header-row .slider-label,
+    .dock-header-row .slider-val,
+    .dock-collapse-btn {
+      flex-shrink: 0;
+      white-space: nowrap;
+    }
+
+    .dock-tools-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 2px;
+    }
+
+    .dock-tools-row .ios-btn {
+      flex: 1;
+      justify-content: center;
+      border-radius: 14px;
+      height: 36px;
+      padding: 0 8px;
+      background: var(--surface-sub);
+    }
+
+    .dock-tools-row .ios-btn.active {
+      background: var(--blue);
+      color: #ffffff;
+    }
+
+    .dock-segmented {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 3px;
+      padding: 3px;
+      border-radius: 14px;
+      background: var(--surface-sub);
+      width: 100%;
+      min-width: 0;
+    }
+
+    .seg-btn {
+      border: none;
+      border-radius: 11px;
+      height: 30px;
+      background: transparent;
+      color: var(--label-2);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .seg-btn.active {
+      background: var(--glass-strong);
+      color: var(--label);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.10);
+    }
+
+    .dock-tab-panel {
+      display: none;
+    }
+
+    .dock-tab-panel.active {
+      display: flex;
+      flex-wrap: nowrap;
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scroll-snap-type: x proximity;
+      scrollbar-width: none;
+      gap: 6px;
+      padding: 1px 0 2px;
+    }
+
+    .dock-tab-panel.active::-webkit-scrollbar {
+      display: none;
+    }
+
+    .dock-tab-panel > button {
+      flex-shrink: 0;
+      scroll-snap-align: start;
+      border-radius: 999px;
+    }
+
+    .sheet-grabber-btn {
+      display: none;
+      width: 100%;
+      padding: 8px 0 4px;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .sheet-grabber-bar {
+      width: 40px;
+      height: 4.5px;
+      border-radius: 999px;
+      background: var(--label-3);
+      opacity: 0.45;
+    }
+
+    .status-banner {
+      top: calc(max(12px, env(safe-area-inset-top)) + 52px);
+    }
+
+    .show-all-pill {
+      top: calc(max(12px, env(safe-area-inset-top)) + 52px);
+      right: max(14px, env(safe-area-inset-right));
+    }
+
+    /* Hide desktop keyboard shortcut hint on touch devices */
+    @media (hover: none) and (pointer: coarse) {
+      .honesty-note {
+        display: none !important;
+      }
+      .ios-range::-webkit-slider-thumb {
+        width: 24px;
+        height: 24px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.22);
+      }
+    }
+
+    /* iPhone 13 Pro Max & Mobile Portrait/Landscape Optimization (<= 767px) */
+    @media (max-width: 767px) {
+      .brand-sub {
+        display: none;
+      }
+      .brand-title {
+        font-size: 13.5px;
+        letter-spacing: -0.01em;
+      }
+      .brand-pill {
+        padding: 9px 14px;
+        min-height: 44px;
+        max-width: calc(100% - 116px);
+      }
+      html.in-host-frame .brand-pill {
+        margin-left: 58px;
+        max-width: calc(100% - 174px);
+      }
+      .dock-header-row .slider-label {
+        font-size: 12px;
+      }
+      .dock-header-row .slider-val {
+        font-size: 11.5px;
+        min-width: auto;
+      }
+      .top-bar .ios-btn {
+        min-width: 44px;
+        min-height: 44px;
+        border-radius: 999px;
+      }
+      .dock-tools-row {
+        gap: 8px;
+      }
+      .dock-tools-row .ios-btn {
+        min-width: 44px;
+        min-height: 44px;
+        height: 44px;
+        padding: 0;
+        flex-direction: column;
+        gap: 2px;
+      }
+      .dock-tools-row .btn-label {
+        display: block;
+        font-size: 9.8px;
+        font-weight: 600;
+        line-height: 1;
+      }
+      .dock-collapse-btn {
+        min-height: 36px;
+        padding: 0 11px;
+        border-radius: 999px;
+      }
+      .seg-btn {
+        height: 34px;
+        font-size: 12.5px;
+      }
+      .dock-tab-panel > button {
+        min-height: 36px;
+        padding: 0 13px;
+        font-size: 12px;
+      }
+      .bottom-dock {
+        bottom: max(10px, env(safe-area-inset-bottom));
+        width: calc(100vw - 20px - env(safe-area-inset-left) - env(safe-area-inset-right));
+        padding: 10px 12px;
+        gap: 8px;
+      }
+      .bottom-dock.collapsed .dock-tools-row {
+        display: none;
+      }
+      .parts-drawer {
+        top: calc(max(12px, env(safe-area-inset-top)) + 54px);
+        left: max(10px, env(safe-area-inset-left));
+        right: max(10px, env(safe-area-inset-right));
+        bottom: calc(max(10px, env(safe-area-inset-bottom)) + 150px);
+        width: auto;
+      }
+      .drawer-item {
+        min-height: 42px;
+      }
+      .drawer-eye-btn {
+        width: 40px;
+        height: 40px;
+      }
+      .close-x {
+        min-width: 36px;
+        min-height: 36px;
+      }
+      /* 2-Stage iOS Bottom Sheet (Peek default ~30vh -> Expanded ~64vh) */
+      .inspector-card {
+        top: auto;
+        left: max(10px, env(safe-area-inset-left));
+        right: max(10px, env(safe-area-inset-right));
+        bottom: calc(max(10px, env(safe-area-inset-bottom)) + 66px);
+        width: auto;
+        max-height: 31vh;
+        transition: transform 0.28s var(--spring), max-height 0.28s var(--spring);
+      }
+      .inspector-card.expanded {
+        max-height: 64vh;
+      }
+      .inspector-card:not(.expanded) .insp-extra-block,
+      .inspector-card:not(.expanded) .insp-nav {
+        display: none;
+      }
+      .sheet-grabber-btn {
+        display: flex;
+      }
+      .sheet-grabber {
+        display: none !important;
+      }
+      .show-all-pill {
+        top: calc(max(12px, env(safe-area-inset-top)) + 54px);
+        bottom: auto;
+        right: max(12px, env(safe-area-inset-right));
+        min-height: 36px;
+      }
+    }
+
+    .back-report-pill {
+      display: none;
+      align-items: center;
+      gap: 4px;
+      height: 44px;
+      padding: 0 14px;
+      border-radius: 999px;
+      color: var(--blue);
+      font-family: inherit;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    body.is-embedded .back-report-pill {
+      display: inline-flex;
+    }
+    @media (max-width: 767px) {
+      body.is-embedded .brand-pill {
+        display: none;
+      }
+      html.in-host-frame body.is-embedded .back-report-pill {
+        margin-left: 54px;
+      }
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div id="viewport" role="application" aria-label="Mô hình 3D tương tác kính ngắm bắn nhanh KBN-M1"></div>
+  <div id="sr-announcer" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div id="hover-tip" class="hover-tip"></div>
+  <div id="webgl-fallback" class="fallback-msg hidden">
+    <div class="glass-pill" style="padding:20px; max-width:380px;">
+      <strong>Không thể khởi tạo WebGL 3D</strong>
+      <p style="margin:8px 0 0; color:var(--label-2);">Trình duyệt hiện tại không hỗ trợ WebGL hoặc chưa tải được thư viện 3D.</p>
+    </div>
+  </div>
+
+  <!-- Minimalist Top Floating iOS Bar -->
+  <header class="top-bar">
+    <button class="glass-pill back-report-pill" id="btn-back-report" type="button" aria-label="Quay lại Báo cáo Luận chứng">&lsaquo; Báo cáo</button>
+    <div class="glass-pill brand-pill">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <div class="brand-text">
+        <div class="brand-title">KBN-M1 · Z181</div>
+        <div class="brand-sub">Chuẩn sơ đồ CAD · 4 phân cụm · 30 chi tiết</div>
+      </div>
+    </div>
+
+    <div class="glass-pill action-group">
+      <button class="ios-btn" id="btn-reset" type="button" title="Đặt lại góc nhìn và trạng thái (Phím R)" aria-label="Đặt lại góc nhìn và trạng thái mặc định">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+      </button>
+      <button class="ios-btn" id="btn-theme" type="button" title="Chuyển giao diện Sáng/Tối" aria-label="Chuyển giao diện Sáng hoặc Tối" aria-pressed="false">
+        <svg id="theme-svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Floating Status Banner (Optical Ray 650nm & Upgrade Heatmap Legend) -->
+  <div class="glass-pill status-banner" id="status-banner" role="status" aria-live="polite"></div>
+
+  <!-- Floating Show-All Hidden Parts Pill -->
+  <button class="show-all-pill" id="btn-show-all" type="button" title="Hiện lại toàn bộ chi tiết đang ẩn">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+    <span id="show-all-label">Hiện tất cả</span>
+  </button>
+
+  <!-- Slide-out 30-Part Drawer -->
+  <aside class="glass-pill parts-drawer" id="parts-drawer" role="region" aria-label="Danh sách 4 phân cụm và 30 chi tiết KBN-M1">
+    <div class="drawer-head">
+      <span>Sơ đồ 4 phân cụm · 30 chi tiết</span>
+      <button class="close-x" id="close-drawer" type="button" aria-label="Đóng">&times;</button>
+    </div>
+    <div class="drawer-list" id="drawer-list"></div>
+  </aside>
+
+  <!-- Selected Part Inspector (2-Stage iOS Bottom Sheet on Mobile) -->
+  <aside class="glass-pill inspector-card" id="inspector-card" role="region" aria-label="Thông tin kỹ thuật chi tiết đang chọn">
+    <button class="sheet-grabber-btn" id="btn-sheet-expand" type="button" aria-label="Mở rộng hoặc thu gọn bảng thông tin chi tiết" aria-expanded="false">
+      <span class="sheet-grabber-bar" aria-hidden="true"></span>
+    </button>
+    <div class="insp-head">
+      <div>
+        <div class="insp-kicker" id="insp-kicker">01. Cụm quang học</div>
+        <h2 class="insp-title" id="insp-title">Lăng kính</h2>
+      </div>
+      <button class="close-x" id="close-inspector" type="button" aria-label="Đóng">&times;</button>
+    </div>
+    <div class="insp-body">
+      <div class="insp-block">
+        <div class="insp-block-label">Công dụng kỹ thuật chi tiết</div>
+        <div id="insp-desc"></div>
+      </div>
+      <div class="insp-block insp-extra-block">
+        <div class="insp-block-label">Chức năng phân cụm (Nguyên văn Z181)</div>
+        <div id="insp-sub-func"></div>
+      </div>
+      <div class="insp-block insp-extra-block">
+        <div class="insp-block-label">Trạng thái nâng cấp (PA1 M1A / PA2 M2)</div>
+        <div id="insp-upgrade-badge"></div>
+        <div id="insp-upgrade" style="font-weight:600; color:var(--teal);"></div>
+      </div>
+      <button class="insp-hide-btn" id="btn-hide-part" type="button" aria-pressed="false">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+        <span id="hide-part-label">Ẩn chi tiết này</span>
+      </button>
+    </div>
+    <div class="insp-nav">
+      <button class="insp-nav-btn" id="btn-prev-part" type="button">&lsaquo; Chi tiết trước</button>
+      <button class="insp-nav-btn" id="btn-next-part" type="button">Chi tiết sau &rsaquo;</button>
+    </div>
+    <div class="insp-gesture-hint">Kéo lên xem thêm · Vuốt trái/phải đổi · Vuốt xuống đóng</div>
+  </aside>
+
+  <!-- Bottom Floating iOS Thumb-Zone Control Dock -->
+  <section class="glass-pill bottom-dock" id="bottom-dock" role="region" aria-label="Thanh điều khiển tách nổ, công cụ 3D, góc nhìn và bản đồ nâng cấp">
+    <div class="dock-tools-row" role="toolbar" aria-label="Công cụ tương tác nhanh">
+      <button class="ios-btn" id="btn-drawer" type="button" title="Danh sách 30 chi tiết" aria-label="Mở hoặc đóng danh sách 30 chi tiết" aria-controls="parts-drawer" aria-expanded="false" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+        <span class="btn-label">30 chi tiết</span>
+      </button>
+      <button class="ios-btn" id="btn-xray" type="button" title="Chế độ vỏ trong suốt X-Ray (Phím X)" aria-label="Bật hoặc tắt chế độ vỏ trong suốt X-Ray" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        <span class="btn-label">X-Ray</span>
+      </button>
+      <button class="ios-btn" id="btn-cad" type="button" title="Chế độ khung dây bản vẽ CAD (Phím C)" aria-label="Bật hoặc tắt chế độ khung dây CAD" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+        <span class="btn-label">CAD</span>
+      </button>
+      <button class="ios-btn" id="btn-ray" type="button" title="Hiển thị đường truyền tia quang học LED 650 nm (Phím L)" aria-label="Bật hoặc tắt đường truyền tia quang học LED 650 nm" aria-pressed="false">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 16 12 13 5 8 19 5 12 2 12"/></svg>
+        <span class="btn-label">Tia 650nm</span>
+      </button>
+      <button class="ios-btn" id="btn-reticle" type="button" title="Mô phỏng 4 kiểu dấu ngắm & 9 mức sáng" aria-label="Mở hộp thoại mô phỏng 4 kiểu dấu ngắm và 9 mức sáng" aria-haspopup="dialog">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="8"/><line x1="12" y1="2" x2="12" y2="6"/><line x1="12" y1="18" x2="12" y2="22"/><line x1="2" y1="12" x2="6" y2="12"/><line x1="18" y1="12" x2="22" y2="12"/></svg>
+        <span class="btn-label">Dấu ngắm</span>
+      </button>
+    </div>
+
+    <div class="dock-header-row">
+      <div class="slider-row" style="flex:1;">
+        <span class="slider-label">Tách nổ</span>
+        <input class="ios-range" id="explode-slider" type="range" min="0" max="100" value="0" aria-label="Mức tách nổ 3D 2 tầng">
+        <span class="slider-val" id="explode-val">0% · Lắp ráp</span>
+      </div>
+      <button class="dock-collapse-btn" id="btn-dock-toggle" type="button" aria-label="Thu gọn hoặc mở rộng thanh điều khiển" aria-expanded="true">&#9662; Gọn</button>
+    </div>
+
+    <div class="dock-extra">
+      <div class="dock-segmented" id="dock-tabs" role="tablist" aria-label="Nhóm điều khiển 3D">
+        <button class="seg-btn active" type="button" role="tab" aria-selected="true" data-tab="cam">Góc nhìn</button>
+        <button class="seg-btn" type="button" role="tab" aria-selected="false" data-tab="sub">Phân cụm</button>
+        <button class="seg-btn" type="button" role="tab" aria-selected="false" data-tab="heat">Nâng cấp</button>
+      </div>
+
+      <div class="pill-row dock-tab-panel active" id="cam-pills" data-panel="cam">
+        <button class="cam-pill active" type="button" data-cam="right34" aria-pressed="true">3/4 Phải (P/T · X/L)</button>
+        <button class="cam-pill" type="button" data-cam="sideRight" aria-pressed="false">Hình chiếu Đứng (CAD)</button>
+        <button class="cam-pill" type="button" data-cam="top" aria-pressed="false">Hình chiếu Bằng (CAD)</button>
+        <button class="cam-pill" type="button" data-cam="left" aria-pressed="false">Mặt Trái (KBN-M1)</button>
+        <button class="cam-pill" type="button" data-cam="rear" aria-pressed="false">Nhìn qua kính</button>
+      </div>
+
+      <div class="pill-row dock-tab-panel" id="sub-pills" data-panel="sub">
+        <button class="sub-pill active" type="button" data-sub="all">Tất cả (30)</button>
+        <button class="sub-pill" type="button" data-sub="01"><span class="swatch" style="background:#0ea5e9;"></span>01. Quang học (5)</button>
+        <button class="sub-pill" type="button" data-sub="02"><span class="swatch" style="background:#22c55e;"></span>02. Điện tử (5)</button>
+        <button class="sub-pill" type="button" data-sub="03"><span class="swatch" style="background:#3b82f6;"></span>03. Cơ khí (13)</button>
+        <button class="sub-pill" type="button" data-sub="04"><span class="swatch" style="background:#f97316;"></span>04. Vỏ &amp; nắp (7)</button>
+      </div>
+
+      <div class="pill-row dock-tab-panel" id="heatmap-pills" data-panel="heat">
+        <button class="heat-pill active" type="button" data-heat="real">Thực tế (Z181)</button>
+        <button class="heat-pill" type="button" data-heat="pa1">Bản đồ PA1: KBN-M1A</button>
+        <button class="heat-pill" type="button" data-heat="pa2">Bản đồ PA2: KBN-M2</button>
+      </div>
+
+      <div class="honesty-note">
+        Phím tắt: &larr;/&rarr; đổi chi tiết &middot; X (X-Ray) &middot; C (CAD) &middot; L (Tia 650nm) &middot; H (Ẩn/Hiện) &middot; R (Đặt lại) &middot; Esc (Đóng).
+      </div>
+    </div>
+  </section>
+
+  <!-- Reticle Preview Modal -->
+  <div class="modal-backdrop" id="reticle-modal" role="dialog" aria-modal="true" aria-labelledby="reticle-modal-title" aria-hidden="true">
+    <div class="reticle-modal">
+      <div class="insp-head">
+        <div>
+          <div class="insp-kicker">Mô phỏng quang học KBN-M1 · LED 650 nm</div>
+          <h3 class="insp-title" id="reticle-modal-title" style="font-size:15px;">4 Chế độ dấu ngắm &amp; 9 Mức sáng</h3>
+        </div>
+        <button class="close-x" id="close-reticle" type="button" aria-label="Đóng">&times;</button>
+      </div>
+      <div class="reticle-stage">
+        <div class="reticle-window">
+          <svg id="reticle-svg" viewBox="0 0 120 120" width="110" height="110" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+      <div class="reticle-controls">
+        <div class="mode-grid" id="reticle-modes">
+          <button class="mode-btn active" type="button" data-mode="1">Chế độ 1: Chấm tròn</button>
+          <button class="mode-btn" type="button" data-mode="2">Chế độ 2: Chấm + Chữ thập</button>
+          <button class="mode-btn" type="button" data-mode="3">Chế độ 3: Chấm + Vòng đứt</button>
+          <button class="mode-btn" type="button" data-mode="4">Chế độ 4: Tổ hợp đầy đủ</button>
+        </div>
+        <div class="slider-row">
+          <span class="slider-label">Độ sáng LED</span>
+          <input class="ios-range" id="bright-slider" type="range" min="1" max="9" value="6" aria-label="Độ sáng LED từ mức 1 đến mức 9">
+          <span class="slider-val" id="bright-val">Mức 6</span>
+        </div>
+        <div id="bright-note" style="font-size:12px; color:var(--label-2); text-align:center;">
+          Mức 6: Thời gian sử dụng liên tục gốc &gt; 50 giờ (01 pin AA 1,5V).
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      if (typeof THREE === "undefined") {
+        document.getElementById("webgl-fallback").classList.remove("hidden");
+        return;
+      }
+
+      /* ===================== 30 OFFICIAL Z181 PARTS METADATA ===================== */
+      const SUB_INFO = {
+        "01": { name: "01. Cụm quang học", func: "Thu nhận, xử lý và hiển thị dấu ngắm quang học" },
+        "02": { name: "02. Cụm điện tử", func: "Điều khiển và xử lý tín hiệu của thiết bị" },
+        "03": { name: "03. Cụm cơ khí", func: "Định vị liên kết và cố định các cụm chi tiết" },
+        "04": { name: "04. Vỏ – Thân & nắp", func: "Bảo vệ các cụm chức năng và tạo hình sản phẩm" }
+      };
+
+      // Two-stage explode: ex1 = Stage 1 (0–50% separates 4 subsystems), ex2 = Stage 2 (50–100% separates individual 30 parts)
+      const PARTS_SPEC = [
+        // 01. Cụm quang học (5) — Stage 1 lifts rear-up (-1.1, +0.9, 0)
+        { id: "p01", sub: "01", name: "Lăng kính", upgrade: "Giữ ở KBN-M1A · Bỏ ở KBN-M2", desc: "Khối lăng kính lập phương ghép chéo 45° (beam-splitter cube) nằm trong chụp quang học, ghép chùm tia LED 650 nm với ánh sáng mục tiêu.", ex1: [-1.05, 0.85, 0], ex2: [-0.25, -0.10, 0] },
+        { id: "p02", sub: "01", name: "Gương cầu", upgrade: "Phủ Narrow-Notch 650 nm ở M2", desc: "Vật kính gương cầu phản xạ chọn lọc bước sóng 650 nm và chuẩn trực tia về vô cực (thị sai ≤ 2 MOA, đặt mắt 10–1000 mm).", ex1: [-1.05, 0.85, 0], ex2: [0.85, 0.15, 0] },
+        { id: "p03", sub: "01", name: "Thấu kính", upgrade: "Cần xác minh khi tháo mẫu", desc: "Thấu kính tròn ánh tím có vành bậc, hiệu chỉnh quang sai và định hình chùm sáng trong tổ hợp quang học.", ex1: [-1.05, 0.85, 0], ex2: [-0.95, 0.05, 0] },
+        { id: "p04", sub: "01", name: "Gioăng ép", upgrade: "Nâng cấp O-ring kép EPDM/FKM", desc: "Vòng gioăng đen tròn làm kín nước/ẩm (IPX7) quanh mặt kính và giảm ứng suất cơ học khi súng giật.", ex1: [-1.05, 0.85, 0], ex2: [-1.45, 0.05, 0] },
+        { id: "p05", sub: "01", name: "Tấm ép", upgrade: "Tối giản trong vỏ ống M2", desc: "Thanh tấm ép đồng phẳng phân bố đều lực kẹp cơ học lên khối lăng kính – gương cầu chống xê dịch trục quang.", ex1: [-1.05, 0.85, 0], ex2: [0.05, 0.85, 0] },
+
+        // 02. Cụm điện tử (5) — Stage 1 shifts forward-down (+1.0, -0.45, 0)
+        { id: "p06", sub: "02", name: "Mạch điều khiển", upgrade: "Hợp nhất 01 PCB (TI TPS61299)", desc: "Bo mạch xanh gắn cụm chân cắm đứng và linh kiện SMD, tăng áp nguồn pin AA 1,2–1,5 VDC và điều chỉnh 9 mức sáng.", ex1: [0.95, -0.55, 0], ex2: [-0.10, -0.65, -0.25] },
+        { id: "p07", sub: "02", name: "Mạch LED", upgrade: "Micro-LED 650 nm chấm 2 MOA", desc: "Bo tròn gắn chip phát sáng LED đỏ bước sóng 650 ± 15 nm chiếu ngược vào Bệ kính vạch.", ex1: [0.95, -0.55, 0], ex2: [-0.55, 0.85, -0.45] },
+        { id: "p08", sub: "02", name: "Mạch nút bấm", upgrade: "Tích hợp lên 01 PCB chung", desc: "Bo tròn gắn nút nhấn chiến thuật ở giữa, lắp ngay sau Bệ nút bấm bên mặt trái thân kính.", ex1: [0.95, -0.55, -0.55], ex2: [-0.15, 0.55, -0.95] },
+        { id: "p09", sub: "02", name: "Công tắc chuyển chế độ", upgrade: "Loại bỏ hoàn toàn ở M1A & M2", desc: "Cụm chuyển mạch xoay hình trụ bậc nằm trong ống trước bên trái, chọn 1 trong 4 kiểu hình dạng dấu ngắm.", ex1: [1.35, 0.05, -0.35], ex2: [0.95, 0.15, -0.55] },
+        { id: "p10", sub: "02", name: "Mạch cực dương", upgrade: "Tích hợp tiếp điểm trên PCB", desc: "Đĩa tròn tiếp điểm đồng tâm đặt ở đáy ống pin AA 1,5V bên phải, dẫn điện cực dương ổn định khi bắn.", ex1: [1.15, 0.05, 0.35], ex2: [0.25, -0.25, 0.55] },
+
+        // 03. Cụm cơ khí (13) — Stage 1 splits cleanly into Cụm Hướng (rear-right/up) & Cụm Tầm (front-right/up)
+        { id: "p11", sub: "03", name: "Bệ ngoài", upgrade: "Thay bằng ống phát nghiêng ở M2", desc: "Khối vuông có lỗ tròn đồng tâm thuộc Cụm hướng, định vị toàn bộ cụm trượt hiệu chỉnh tầm – hướng trong thân chính.", ex1: [0.05, 0.65, 0.75], ex2: [-0.35, 0.45, -0.25] },
+        { id: "p12", sub: "03", name: "Con trượt hướng", upgrade: "Loại bỏ ở cơ cấu ống nghiêng M2", desc: "Khối trượt chữ U có rãnh dẫn hướng thuộc Cụm hướng, dịch chuyển dấu ngắm Trái/Phải (T/P).", ex1: [0.05, 0.65, 0.75], ex2: [-0.75, 0.10, 0.35] },
+        { id: "p13", sub: "03", name: "Bệ kính vạch", upgrade: "Thay bằng lỗ khẩu độ 2 MOA", desc: "Ống trụ đen mang phần tử tạo 4 kiểu dấu ngắm, lồng trong lỗ tròn của Bệ ngoài và di chuyển theo 2 trục tầm – hướng.", ex1: [0.05, 0.65, 0.75], ex2: [-0.25, 0.05, -0.85] },
+        { id: "p14", sub: "03", name: "Lò xo tầm", upgrade: "Thay bằng lò xo lá chữ L", desc: "Lò xo nén xoắn ngắn tạo lực ép hồi vị liên tục cho cụm trượt tầm, triệt tiêu độ rơ ren.", ex1: [0.45, 0.35, 0.85], ex2: [0.35, -0.65, 0.25] },
+        { id: "p15", sub: "03", name: "Con trượt tầm 1", upgrade: "Loại bỏ ở cơ cấu ống nghiêng M2", desc: "Khối bậc có lỗ tròn thuộc Cụm tầm, trực tiếp nhận lực từ trục chỉnh để nâng/hạ tầm bắn (L/X, ±15 MOA).", ex1: [0.45, 0.35, 0.85], ex2: [0.45, 0.45, 0.35] },
+        { id: "p16", sub: "03", name: "Con trượt tầm 2", upgrade: "Loại bỏ ở cơ cấu ống nghiêng M2", desc: "Thanh trượt bậc chữ T dẫn hướng đối xứng phối hợp cùng Con trượt tầm 1 giữ thẳng hành trình đứng.", ex1: [0.45, 0.35, 0.85], ex2: [0.75, -0.10, -0.25] },
+        { id: "p17", sub: "03", name: "Vòng răng", upgrade: "Chuẩn hóa 60 nấc/vòng (0,5 MOA)", desc: "Bánh xe chia vạch bạc có răng khía (núm chỉnh hướng P/T bên phải), tạo bước chỉnh < 0,7 MOA và chống tự trôi.", ex1: [-0.15, 0.15, 0.95], ex2: [-0.55, 0.25, 0.75] },
+        { id: "p18", sub: "03", name: "Trục tầm hướng", upgrade: "Chuẩn ren P = 0,25 mm (0,5 MOA)", desc: "Trục vít ren tinh gắn núm chỉnh bạc (núm tầm L/X bên phải), biến chuyển động quay thành tịnh tiến của con trượt.", ex1: [0.35, 0.15, 0.95], ex2: [0.45, 0.25, 0.75] },
+        { id: "p19", sub: "03", name: "Ty đẩy", upgrade: "Tối giản ở KBN-M2", desc: "Chốt trụ ngắn tì vào rãnh vòng răng tạo cảm giác nấc (click) rõ ràng và khóa vị trí zero.", ex1: [0.10, 0.25, 0.95], ex2: [-0.15, 0.45, 0.45] },
+        { id: "p20", sub: "03", name: "Lò xo ty đẩy", upgrade: "Tối giản ở KBN-M2", desc: "Lò xo nén nhỏ ép sát ty đẩy lên vòng răng, duy trì lực hãm cơ học dưới xung giật súng.", ex1: [0.10, 0.25, 0.95], ex2: [-0.15, -0.45, 0.55] },
+        { id: "p21", sub: "03", name: "Gioăng", upgrade: "O-ring kép EPDM/FKM kín nước", desc: "Vòng O-ring đen làm kín nước và bụi tại cổ trục tầm – hướng (đạt IPX7).", ex1: [0.35, 0.15, 0.95], ex2: [0.45, -0.35, 0.95] },
+        { id: "p22", sub: "03", name: "Tấm ép chữ L", upgrade: "Tối ưu thành lò xo lá hồi vị", desc: "Tấm thép dẹt hình chữ L có 3 lỗ bắt vít, định hướng và ép vuông góc giữ ổn định cụm con trượt X–Y.", ex1: [-0.10, 0.55, -0.65], ex2: [-0.35, 0.55, -0.55] },
+        { id: "p23", sub: "03", name: "Lò xo tầm hướng", upgrade: "Tối giản ở KBN-M2", desc: "Lò xo nén đường kính lớn tạo lực phản hồi cân bằng cho toàn bộ cụm chỉnh tầm – hướng khi bắn liên thanh.", ex1: [0.25, 0.45, -0.65], ex2: [0.45, 0.35, -0.55] },
+
+        // 04. Vỏ – Thân & nắp (7) — Thân chính stays anchored; covers/caps slide cleanly away
+        { id: "p24", sub: "04", name: "Thân chính", upgrade: "Giữ ở M1A · Ống trụ CNC 7075-T6 ở M2", desc: "Khung vỏ đúc/phay liền khối gồm chụp quang học phía sau (3 rãnh phay chìm CNC mỗi bên), khoang cơ khí ở giữa và 2 ống trước đặt ngang hàng song song.", ex1: [0, 0, 0], ex2: [0, 0, 0] },
+        { id: "p25", sub: "04", name: "Cụm kẹp ray", upgrade: "Vấu chống giật 5,20 mm liền khối (~2,0 Nm)", desc: "Cụm nắp đáy kiêm ngàm kẹp chuẩn Ray Picatinny (MIL-STD-1913) kèm núm vặn siết hông cố định lên AK, STV-380, STV-215, STV-022.", ex1: [0, -0.95, 0], ex2: [0, -0.65, 0] },
+        { id: "p26", sub: "04", name: "Ống lót pin", upgrade: "Giữ chuẩn 01 pin AA 1,5V quân nhu", desc: "Ống trụ trơn lót bên trong khoang pin phía trước bên phải, cách điện và chống rung ngang cho viên pin AA.", ex1: [1.35, 0, 0.35], ex2: [0.95, 0, 0.35] },
+        { id: "p27", sub: "04", name: "Nắp trên", upgrade: "Loại bỏ ở vỏ ống nguyên khối M2", desc: "Tấm nắp đỉnh phẳng có 4 vít bắt chìm đậy kín khoang quang học phía trên chụp kính.", ex1: [-0.35, 1.35, 0], ex2: [-0.25, 0.85, 0] },
+        { id: "p28", sub: "04", name: "Nắp pin", upgrade: "O-ring kép đạt kín sâu ≥ 25 m (M2)", desc: "Nắp vặn trụ khía rãnh dọc sâu kèm vòng chỉ vàng ở đầu ống pin AA phía trước bên phải (IPX7).", ex1: [1.85, 0, 0.35], ex2: [1.45, 0, 0.35] },
+        { id: "p29", sub: "04", name: "Nắp chuyển mạch", upgrade: "Loại bỏ hoàn toàn ở M1A & M2", desc: "Nắp vặn khía tròn mặt chấm nổi ở đầu ống trước bên trái, che kín và xoay chọn 4 chế độ dấu ngắm.", ex1: [1.75, 0, -0.35], ex2: [1.35, 0, -0.35] },
+        { id: "p30", sub: "04", name: "Bệ nút bấm", upgrade: "2 nút cao su (+ / −) kèm khóa nút", desc: "Bệ trụ bậc tròn lắp bên mặt trái thân kính (ngay trước dòng chữ KBN-M1), giữ kín màng cao su nút chỉnh độ sáng.", ex1: [0.35, 0, -0.95], ex2: [0.25, 0, -1.05] }
+      ];
+
+      // Upgrade Heatmap Classification per Z181 Technical Report (keep=Green, mod=Orange, drop=Red)
+      const UPGRADE_MAP = {
+        p01: { pa1: "keep", pa2: "drop" },
+        p02: { pa1: "keep", pa2: "mod"  },
+        p03: { pa1: "keep", pa2: "drop" },
+        p04: { pa1: "mod",  pa2: "mod"  },
+        p05: { pa1: "keep", pa2: "drop" },
+        p06: { pa1: "mod",  pa2: "mod"  },
+        p07: { pa1: "mod",  pa2: "mod"  },
+        p08: { pa1: "mod",  pa2: "mod"  },
+        p09: { pa1: "drop", pa2: "drop" },
+        p10: { pa1: "mod",  pa2: "mod"  },
+        p11: { pa1: "keep", pa2: "drop" },
+        p12: { pa1: "mod",  pa2: "drop" },
+        p13: { pa1: "mod",  pa2: "mod"  },
+        p14: { pa1: "keep", pa2: "drop" },
+        p15: { pa1: "mod",  pa2: "drop" },
+        p16: { pa1: "mod",  pa2: "drop" },
+        p17: { pa1: "mod",  pa2: "mod"  },
+        p18: { pa1: "mod",  pa2: "mod"  },
+        p19: { pa1: "keep", pa2: "mod"  },
+        p20: { pa1: "keep", pa2: "mod"  },
+        p21: { pa1: "mod",  pa2: "mod"  },
+        p22: { pa1: "keep", pa2: "mod"  },
+        p23: { pa1: "keep", pa2: "mod"  },
+        p24: { pa1: "keep", pa2: "drop" },
+        p25: { pa1: "mod",  pa2: "mod"  },
+        p26: { pa1: "keep", pa2: "keep" },
+        p27: { pa1: "keep", pa2: "drop" },
+        p28: { pa1: "mod",  pa2: "mod"  },
+        p29: { pa1: "drop", pa2: "drop" },
+        p30: { pa1: "mod",  pa2: "mod"  }
+      };
+
+      const HEAT_COLORS = {
+        keep: { hex: 0x34c759, em: 0x16a34a, label: "Giữ nguyên / Tối ưu hóa" },
+        mod:  { hex: 0xff9500, em: 0xea580c, label: "Nâng cấp / Tích hợp lại" },
+        drop: { hex: 0xff3b30, em: 0xdc2626, label: "Loại bỏ / Thay thế hoàn toàn" }
+      };
+
+      /* ===================== PHOTO-ACCURATE CANVAS TEXTURES ===================== */
+      function makeRightChassisTexture() {
+        const cv = document.createElement("canvas");
+        cv.width = 512;
+        cv.height = 192;
+        const ctx = cv.getContext("2d");
+        ctx.fillStyle = "#262930";
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.strokeStyle = "#eef2f6";
+        ctx.fillStyle = "#f8fafc";
+        ctx.lineWidth = 3;
+        ctx.font = "bold 28px Georgia, serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        // Rear dial (P/T) at x=145, Front dial (X/L) at x=365
+        ctx.beginPath();
+        ctx.arc(145, 96, 68, -0.68, 0.68);
+        ctx.stroke();
+        ctx.fillText("P", 224, 46);
+        ctx.fillText("T", 224, 148);
+
+        ctx.beginPath();
+        ctx.arc(365, 96, 68, Math.PI - 0.68, Math.PI + 0.68);
+        ctx.stroke();
+        ctx.fillText("X", 286, 46);
+        ctx.fillText("L", 286, 148);
+
+        const tex = new THREE.CanvasTexture(cv);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function makeLeftNameplateTexture() {
+        const cv = document.createElement("canvas");
+        cv.width = 512;
+        cv.height = 192;
+        const ctx = cv.getContext("2d");
+        ctx.fillStyle = "#23262d";
+        ctx.fillRect(0, 0, cv.width, cv.height);
+        ctx.strokeStyle = "#17191e";
+        ctx.lineWidth = 10;
+        ctx.strokeRect(6, 6, cv.width - 12, cv.height - 12);
+
+        ctx.fillStyle = "#f1f5f9";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "bold 76px Georgia, 'Times New Roman', serif";
+        ctx.fillText("KBN-M1", 256, 76);
+        ctx.font = "bold 34px 'Courier New', monospace";
+        ctx.fillStyle = "#cbd5e1";
+        ctx.fillText("260153-Z181", 256, 138);
+
+        const tex = new THREE.CanvasTexture(cv);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function makeBatteryLabelTexture() {
+        const cv = document.createElement("canvas");
+        cv.width = 512;
+        cv.height = 192;
+        const ctx = cv.getContext("2d");
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.save();
+        ctx.translate(256, 96);
+        ctx.strokeStyle = "#f1f5f9";
+        ctx.fillStyle = "#f1f5f9";
+        ctx.lineWidth = 6;
+        // Battery outline (+ terminal pointing left toward rear optical hood per IMG_9651!)
+        ctx.strokeRect(-145, -44, 295, 88);
+        ctx.fillRect(-165, -20, 20, 40);
+        ctx.font = "bold 46px sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("+", -104, 2);
+        ctx.font = "bold 42px sans-serif";
+        ctx.fillText("AA-1.5V", 30, 2);
+        ctx.restore();
+        const tex = new THREE.CanvasTexture(cv);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      function makeSilverDialTexture() {
+        const cv = document.createElement("canvas");
+        cv.width = 256;
+        cv.height = 256;
+        const ctx = cv.getContext("2d");
+        ctx.fillStyle = "#e5eaf0";
+        ctx.fillRect(0, 0, 256, 256);
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 8;
+        ctx.beginPath();
+        ctx.arc(128, 128, 118, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.strokeStyle = "#334155";
+        for (let i = 0; i < 24; i++) {
+          const a = (i / 24) * Math.PI * 2;
+          const r1 = i % 6 === 0 ? 84 : 96;
+          ctx.lineWidth = i % 6 === 0 ? 5 : 2.5;
+          ctx.beginPath();
+          ctx.moveTo(128 + Math.cos(a) * r1, 128 + Math.sin(a) * r1);
+          ctx.lineTo(128 + Math.cos(a) * 112, 128 + Math.sin(a) * 112);
+          ctx.stroke();
+        }
+        ctx.strokeStyle = "#475569";
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(128, 128, 70, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = "#1e293b";
+        ctx.save();
+        ctx.translate(128, 128);
+        ctx.rotate(-0.35);
+        ctx.fillRect(-56, -11, 112, 22);
+        ctx.restore();
+
+        const tex = new THREE.CanvasTexture(cv);
+        tex.encoding = THREE.sRGBEncoding;
+        return tex;
+      }
+
+      /* ===================== THREE.JS SCENE ===================== */
+      const container = document.getElementById("viewport");
+      const scene = new THREE.Scene();
+
+      const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.set(2.6, 2.1, 6.4);
+
+      const HIGH_DPR = Math.min(window.devicePixelRatio || 1, 2);
+      const LOW_DPR = Math.min(HIGH_DPR, 1.25);
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+      renderer.setPixelRatio(HIGH_DPR);
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.shadowMap.enabled = false;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.18;
+      container.appendChild(renderer.domElement);
+
+      const controls = new THREE.OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true;
+      controls.dampingFactor = 0.065;
+      controls.minDistance = 2.4;
+      controls.maxDistance = 16;
+      controls.target.set(0.35, 0.42, 0);
+
+      scene.add(new THREE.AmbientLight(0xffffff, 0.72));
+      const keyLight = new THREE.DirectionalLight(0xffffff, 1.32);
+      keyLight.position.set(5, 9, 8);
+      keyLight.castShadow = true;
+      keyLight.shadow.mapSize.width = 1024;
+      keyLight.shadow.mapSize.height = 1024;
+      scene.add(keyLight);
+
+      const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.75);
+      fillLight.position.set(-7, 5, -6);
+      scene.add(fillLight);
+
+      const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
+      rimLight.position.set(2, -4, -7);
+      scene.add(rimLight);
+
+      const gridHelper = new THREE.GridHelper(16, 32, 0x94a3b8, 0xcbd5e1);
+      gridHelper.position.y = -1.08;
+      gridHelper.material.opacity = 0.24;
+      gridHelper.material.transparent = true;
+      scene.add(gridHelper);
+
+      /* ===================== MATERIALS ===================== */
+      function makeMat(color, metalness, roughness, extra) {
+        return new THREE.MeshStandardMaterial(Object.assign({
+          color: color,
+          metalness: metalness,
+          roughness: roughness
+        }, extra || {}));
+      }
+
+      const MATS = {
+        anodBlack: () => makeMat(0x262930, 0.48, 0.48),
+        anodDark: () => makeMat(0x1a1c21, 0.42, 0.56),
+        gunmetal: () => makeMat(0x3a3f4a, 0.62, 0.40),
+        steel: () => makeMat(0xa5b0be, 0.85, 0.26),
+        silverDial: () => makeMat(0xe2e8f0, 0.78, 0.24),
+        brass: () => makeMat(0xd4a948, 0.78, 0.28),
+        yellowRing: () => makeMat(0xeab308, 0.35, 0.42),
+        rubber: () => makeMat(0x17191d, 0.06, 0.88),
+        pcbGreen: () => makeMat(0x166534, 0.24, 0.48),
+        ledRed: () => makeMat(0xef4444, 0.2, 0.25, { emissive: 0xb91c1c, emissiveIntensity: 0.95 }),
+        prismCyan: () => makeMat(0x1e88b5, 0.16, 0.08, { transparent: true, opacity: 0.72 }),
+        prismSeam: () => makeMat(0x0b2230, 0.85, 0.15, { transparent: true, opacity: 0.55, side: THREE.DoubleSide }),
+        mirrorWhite: () => makeMat(0xdbe8f0, 0.85, 0.10, { transparent: true, opacity: 0.82 }),
+        lensViolet: () => makeMat(0xc084b8, 0.25, 0.10, { transparent: true, opacity: 0.78 }),
+        mechBlue: () => makeMat(0x2d5fa8, 0.68, 0.34),
+        sleeveGrey: () => makeMat(0x525864, 0.48, 0.50)
+      };
+
+      const texRightChassis = makeRightChassisTexture();
+      const texLeftNameplate = makeLeftNameplateTexture();
+      const texBatteryLabel = makeBatteryLabelTexture();
+      const texSilverDial = makeSilverDialTexture();
+
+      /* ===================== BUILD CAD-ACCURATE KBN-M1 (30 PARTS) ===================== */
+      const rootGroup = new THREE.Group();
+      scene.add(rootGroup);
+
+      // Lightweight static radial Contact Shadow (replaces expensive per-frame 1024px shadowMap)
+      (function buildContactShadow() {
+        const cv = document.createElement("canvas");
+        cv.width = 128;
+        cv.height = 128;
+        const ctx = cv.getContext("2d");
+        const grad = ctx.createRadialGradient(64, 64, 10, 64, 64, 62);
+        grad.addColorStop(0, "rgba(0, 0, 0, 0.24)");
+        grad.addColorStop(0.55, "rgba(0, 0, 0, 0.10)");
+        grad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 128, 128);
+        const tex = new THREE.CanvasTexture(cv);
+        const shPlane = new THREE.Mesh(
+          new THREE.PlaneGeometry(4.8, 2.8),
+          new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false })
+        );
+        shPlane.rotation.x = -Math.PI / 2;
+        shPlane.position.set(0.15, -0.77, 0);
+        scene.add(shPlane);
+      })();
+
+      const partNodes = [];
+      const interactiveMeshes = [];
+      const specById = (id) => PARTS_SPEC.find((p) => p.id === id);
+
+      function registerPart(spec, group) {
+        group.userData.partSpec = spec;
+        group.userData.basePos = group.position.clone();
+        group.userData.explodeVec1 = new THREE.Vector3(spec.ex1[0], spec.ex1[1], spec.ex1[2]);
+        group.userData.explodeVec2 = new THREE.Vector3(spec.ex2[0], spec.ex2[1], spec.ex2[2]);
+        group.traverse((child) => {
+          if (child.isMesh) {
+            child.castShadow = false;
+            child.receiveShadow = false;
+            child.userData.partId = spec.id;
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            mats.forEach((m) => {
+              if (!m.userData) m.userData = {};
+              m.userData._baseColor = m.color ? m.color.clone() : new THREE.Color(0xffffff);
+              m.userData._baseEmissive = m.emissive ? m.emissive.clone() : new THREE.Color(0x000000);
+              m.userData._baseOpacity = m.opacity;
+              m.userData._baseTransparent = m.transparent;
+            });
+            const firstMat = mats[0];
+            child.userData.baseEmissive = firstMat.emissive ? firstMat.emissive.clone() : new THREE.Color(0x000000);
+            child.userData.baseOpacity = firstMat.opacity;
+            child.userData.baseTransparent = firstMat.transparent;
+            interactiveMeshes.push(child);
+          }
+        });
+        rootGroup.add(group);
+        partNodes.push({ spec: spec, group: group });
+      }
+
+      function makeSpring(radius, height, turns, tubeR, mat) {
+        const pts = [];
+        const segs = turns * 10;
+        for (let i = 0; i <= segs; i++) {
+          const t = i / segs;
+          const a = t * turns * Math.PI * 2;
+          pts.push(new THREE.Vector3(Math.cos(a) * radius, (t - 0.5) * height, Math.sin(a) * radius));
+        }
+        return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), segs, tubeR, 6, false), mat);
+      }
+
+      function makeRotatedStadiumHole(cx, cy, len, width, angle) {
+        const path = new THREE.Path();
+        const r = width / 2;
+        const hl = Math.max(0.01, len / 2 - r);
+        const pts = [];
+        const arcSegs = 10;
+        for (let i = 0; i <= arcSegs; i++) {
+          const a = Math.PI / 2 + (i / arcSegs) * Math.PI;
+          pts.push([ -hl + Math.cos(a) * r, Math.sin(a) * r ]);
+        }
+        for (let i = 0; i <= arcSegs; i++) {
+          const a = -Math.PI / 2 + (i / arcSegs) * Math.PI;
+          pts.push([ hl + Math.cos(a) * r, Math.sin(a) * r ]);
+        }
+        const cosA = Math.cos(angle);
+        const sinA = Math.sin(angle);
+        pts.forEach((pt, idx) => {
+          const rx = cx + pt[0] * cosA - pt[1] * sinA;
+          const ry = cy + pt[0] * sinA + pt[1] * cosA;
+          if (idx === 0) path.moveTo(rx, ry);
+          else path.lineTo(rx, ry);
+        });
+        path.closePath();
+        return path;
+      }
+
+      function makeKnurledCap(radius, length, flutes, matMain, matGroove) {
+        const grp = new THREE.Group();
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.92, radius * 0.94, length, 24), matMain);
+        core.rotation.z = Math.PI / 2;
+        grp.add(core);
+        for (let i = 0; i < flutes; i++) {
+          const a = (i / flutes) * Math.PI * 2;
+          const rib = new THREE.Mesh(new THREE.BoxGeometry(length * 0.86, 0.048, 0.056), matGroove.clone());
+          rib.position.set(0, Math.cos(a) * radius * 0.95, Math.sin(a) * radius * 0.95);
+          rib.rotation.x = -a;
+          grp.add(rib);
+        }
+        return grp;
+      }
+
+      // --- 04. VỎ – THÂN & NẮP (7) ---
+      // p24: Thân chính — Matched to Side & Top CAD wireframes (1000018736.png) + IMG_9651/9558:
+      // - Rear optical hood: front edge nearly vertical/slight forward tilt, rear edge flared backward-upward (~12 deg)
+      // - Constant width across entire body (1.42 units), twin forward barrels placed SIDE-BY-SIDE at SAME height (y = 0.08)!
+      (function buildMainBody() {
+        const g = new THREE.Group();
+        const mBody = MATS.anodBlack();
+        const mDark = MATS.anodDark();
+        const mGun = MATS.gunmetal();
+
+        // 1. Optical Hood Side Walls with TRUE RECESSED CNC POCKETS (inner backing wall + outer milled plate with 3 stadium cutouts!)
+        const hoodHalfW = 0.71;
+        function makeHoodOutline() {
+          const s = new THREE.Shape();
+          s.moveTo(-1.36, 0.44);
+          s.lineTo(-0.02, 0.44);
+          s.lineTo(0.08, 1.88);
+          s.lineTo(-1.62, 1.88);
+          s.closePath();
+          return s;
+        }
+
+        const innerWallGeo = new THREE.ExtrudeGeometry(makeHoodOutline(), { depth: 0.085, bevelEnabled: false });
+        innerWallGeo.translate(0, 0, -0.0425);
+
+        const slotDefsRight = [
+          { x: -1.04, y: 1.06, len: 0.76, ang: -0.92 },
+          { x: -0.74, y: 1.16, len: 0.98, ang: -0.92 },
+          { x: -0.44, y: 1.26, len: 0.72, ang: -0.92 }
+        ];
+        const slotDefsLeft = [
+          { x: -1.04, y: 1.06, len: 0.76, ang: 0.62 },
+          { x: -0.74, y: 1.16, len: 0.98, ang: 0.62 },
+          { x: -0.44, y: 1.26, len: 0.72, ang: 0.62 }
+        ];
+
+        // Right (+Z) recessed CNC milled wall
+        const rightInner = new THREE.Mesh(innerWallGeo, mDark.clone());
+        rightInner.position.z = hoodHalfW - 0.095;
+        const rightOuterShape = makeHoodOutline();
+        slotDefsRight.forEach((sl) => rightOuterShape.holes.push(makeRotatedStadiumHole(sl.x, sl.y, sl.len, 0.135, sl.ang)));
+        const rightOuterGeo = new THREE.ExtrudeGeometry(rightOuterShape, { depth: 0.048, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 });
+        rightOuterGeo.translate(0, 0, -0.024);
+        const rightOuter = new THREE.Mesh(rightOuterGeo, mBody.clone());
+        rightOuter.position.z = hoodHalfW - 0.026;
+        g.add(rightInner, rightOuter);
+
+        // Left (-Z) recessed CNC milled wall + shiny alignment pin inside middle groove
+        const leftInner = new THREE.Mesh(innerWallGeo, mDark.clone());
+        leftInner.position.z = -hoodHalfW + 0.095;
+        const leftOuterShape = makeHoodOutline();
+        slotDefsLeft.forEach((sl) => leftOuterShape.holes.push(makeRotatedStadiumHole(sl.x, sl.y, sl.len, 0.135, sl.ang)));
+        const leftOuterGeo = new THREE.ExtrudeGeometry(leftOuterShape, { depth: 0.048, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 });
+        leftOuterGeo.translate(0, 0, -0.024);
+        const leftOuter = new THREE.Mesh(leftOuterGeo, mBody.clone());
+        leftOuter.position.z = -hoodHalfW + 0.026;
+        const groovePin = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.052, 12), MATS.steel());
+        groovePin.rotation.x = Math.PI / 2;
+        groovePin.position.set(-0.72, 1.16, -hoodHalfW + 0.042);
+        g.add(leftInner, leftOuter, groovePin);
+
+        // Closed Front (+X) & Rear (-X) Optical Window Bezels (chamfered frame around viewing tunnel)
+        const rearBrow = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.15, hoodHalfW * 2), mDark.clone());
+        rearBrow.position.set(-1.54, 1.80, 0);
+        const frontBrow = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.15, hoodHalfW * 2), mDark.clone());
+        frontBrow.position.set(0.00, 1.80, 0);
+        const frontSill = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.14, hoodHalfW * 2), mDark.clone());
+        frontSill.position.set(-0.04, 0.50, 0);
+        const hoodFloor = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.14, hoodHalfW * 2), mBody.clone());
+        hoodFloor.position.set(-0.69, 0.46, 0);
+        g.add(rearBrow, frontBrow, frontSill, hoodFloor);
+
+        // 2. Lower Main Chassis (Runs flush from rear -1.36 to forward +1.02, width 1.38)
+        const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.76, 1.38), mBody.clone());
+        chassis.position.set(-0.17, 0.08, 0);
+        g.add(chassis);
+
+        // Right Face Decal (+Z): P / T & X / L laser markings + 2 flush recessed circular collars
+        const rightFace = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.70, 0.64),
+          new THREE.MeshStandardMaterial({ map: texRightChassis, roughness: 0.52, metalness: 0.34 })
+        );
+        rightFace.position.set(-0.08, 0.08, 0.694);
+        g.add(rightFace);
+
+        for (let dx of [-0.44, 0.28]) {
+          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.232, 0.018, 10, 28), mDark.clone());
+          collar.position.set(dx, 0.08, 0.696);
+          g.add(collar);
+        }
+
+        // Left Face Nameplate (-Z): KBN-M1 / 260153-Z181
+        const leftFace = new THREE.Mesh(
+          new THREE.PlaneGeometry(1.24, 0.48),
+          new THREE.MeshStandardMaterial({ map: texLeftNameplate, roughness: 0.55, metalness: 0.30 })
+        );
+        leftFace.rotation.y = Math.PI;
+        leftFace.position.set(-0.66, 0.10, -0.696);
+        g.add(leftFace);
+
+        const btnBoss = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.66, 0.10), mGun.clone());
+        btnBoss.position.set(0.68, 0.08, -0.67);
+        g.add(btnBoss);
+
+        // 3. Forward Twin Parallel Barrels SIDE-BY-SIDE at SAME vertical center (y = 0.08)
+        const batTube = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.48, 32), mBody.clone());
+        batTube.rotation.z = Math.PI / 2;
+        batTube.position.set(1.56, 0.08, 0.36);
+        g.add(batTube);
+
+        // Curved Arc Decal for crisp, undistorted [+ AA-1.5V ] icon hugging +Z side of battery barrel!
+        const arcLen = Math.PI * 0.44;
+        const arcGeo = new THREE.CylinderGeometry(0.325, 0.325, 0.88, 24, 1, true, -arcLen / 2, arcLen);
+        const arcMat = new THREE.MeshStandardMaterial({
+          map: texBatteryLabel,
+          transparent: true,
+          roughness: 0.45,
+          metalness: 0.2,
+          depthWrite: false
+        });
+        const batDecal = new THREE.Mesh(arcGeo, arcMat);
+        batDecal.rotation.z = -Math.PI / 2;
+        batDecal.rotation.x = 0; // theta=0 faces +Z directly!
+        batDecal.position.set(1.56, 0.08, 0.36);
+        g.add(batDecal);
+
+        // Yellow accent O-ring band behind fluted battery cap
+        const yBand = new THREE.Mesh(new THREE.CylinderGeometry(0.326, 0.326, 0.055, 32), MATS.yellowRing());
+        yBand.rotation.z = Math.PI / 2;
+        yBand.position.set(2.24, 0.08, 0.36);
+        g.add(yBand);
+
+        // Left barrel (-Z = -0.34): Mode-Switch Barrel side-by-side at SAME y = 0.08
+        const swTube = new THREE.Mesh(new THREE.CylinderGeometry(0.31, 0.31, 1.24, 28), mBody.clone());
+        swTube.rotation.z = Math.PI / 2;
+        swTube.position.set(1.44, 0.08, -0.34);
+        g.add(swTube);
+
+        const web = new THREE.Mesh(new THREE.BoxGeometry(1.05, 0.48, 0.34), mDark.clone());
+        web.position.set(1.36, 0.08, 0);
+        g.add(web);
+
+        registerPart(specById("p24"), g);
+      })();
+
+      // p25: Cụm kẹp ray (Bottom Picatinny clamp matching CAD side view 1000018736.png & IMG_9651/9558)
+      (function buildRailClamp() {
+        const g = new THREE.Group();
+        const base = new THREE.Mesh(new THREE.BoxGeometry(2.58, 0.26, 1.18), MATS.anodDark());
+        base.position.set(-0.08, -0.43, 0);
+        const lug = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.96), MATS.steel());
+        lug.position.set(0.08, -0.62, 0);
+        const jawR = new THREE.Mesh(new THREE.BoxGeometry(2.50, 0.24, 0.18), MATS.anodBlack());
+        jawR.position.set(-0.08, -0.65, 0.52);
+        const jawL = new THREE.Mesh(new THREE.BoxGeometry(2.50, 0.24, 0.18), MATS.anodBlack());
+        jawL.position.set(-0.08, -0.65, -0.52);
+
+        const knobStem = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.36, 18), MATS.anodDark());
+        knobStem.rotation.x = Math.PI / 2;
+        knobStem.position.set(0.32, -0.56, 0.74);
+        const knobHead = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.19, 0.32, 16), MATS.gunmetal());
+        knobHead.rotation.x = Math.PI / 2;
+        knobHead.position.set(0.32, -0.56, 0.94);
+
+        const leftNut = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.16, 18), MATS.steel());
+        leftNut.rotation.x = Math.PI / 2;
+        leftNut.position.set(0.32, -0.56, -0.64);
+
+        g.add(base, lug, jawR, jawL, knobStem, knobHead, leftNut);
+        registerPart(specById("p25"), g);
+      })();
+
+      // p26: Ống lót pin
+      (function buildBatSleeve() {
+        const g = new THREE.Group();
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.38, 24, 1, true), MATS.sleeveGrey());
+        cyl.material.side = THREE.DoubleSide;
+        cyl.rotation.z = Math.PI / 2;
+        g.add(cyl);
+        g.position.set(1.56, 0.08, 0.36);
+        registerPart(specById("p26"), g);
+      })();
+
+      // p27: Nắp trên (Flush top plate with 4 corner screws matching CAD top view)
+      (function buildTopCover() {
+        const g = new THREE.Group();
+        const plate = new THREE.Mesh(new THREE.BoxGeometry(1.66, 0.08, 1.34), MATS.anodDark());
+        g.add(plate);
+        for (let x of [-0.62, 0.62]) {
+          for (let z of [-0.46, 0.46]) {
+            const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.10, 12), MATS.steel());
+            sc.position.set(x, 0.01, z);
+            g.add(sc);
+          }
+        }
+        g.position.set(-0.77, 1.90, 0);
+        registerPart(specById("p27"), g);
+      })();
+
+      // p28: Nắp pin (Fluted battery cap on forward-right +Z barrel)
+      (function buildBatCap() {
+        const g = makeKnurledCap(0.35, 0.46, 16, MATS.gunmetal(), MATS.anodDark());
+        g.position.set(2.50, 0.08, 0.36);
+        registerPart(specById("p28"), g);
+      })();
+
+      // p29: Nắp chuyển mạch (Slightly shorter, wider knurled rotary cap on forward-left -Z barrel)
+      (function buildSwCap() {
+        const g = makeKnurledCap(0.34, 0.36, 14, MATS.anodDark(), MATS.gunmetal());
+        g.position.set(2.24, 0.08, -0.34);
+        registerPart(specById("p29"), g);
+      })();
+
+      // p30: Bệ nút bấm (Circular rubberized bezel on left chassis -Z)
+      (function buildBtnBezel() {
+        const g = new THREE.Group();
+        const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.12, 24), MATS.rubber());
+        ring.rotation.x = Math.PI / 2;
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.14, 18, 12), MATS.gunmetal());
+        dome.scale.set(1, 1, 0.45);
+        dome.position.z = -0.05;
+        g.add(ring, dome);
+        g.position.set(0.68, 0.08, -0.73);
+        registerPart(specById("p30"), g);
+      })();
+
+      // --- 01. CỤM QUANG HỌC (5) — True 45° Beam-Splitter Prism Cube per 1000018737 & 1000018738! ---
+      // p01: Lăng kính (Two cemented 45-45-90 prisms forming a cube with visible 45° internal reflective plane)
+      (function buildPrism() {
+        const g = new THREE.Group();
+        const cube = new THREE.Mesh(new THREE.BoxGeometry(1.04, 1.04, 1.04), MATS.prismCyan());
+        // True internal 45° diagonal plane: rotateX(90°) first on geometry so Z stays [-0.50, +0.50], then rotateZ(45°) so X/Y stay [-0.502, +0.502] — 100% inside the 1.04 cube!
+        const diagGeo = new THREE.PlaneGeometry(1.42, 1.00);
+        diagGeo.rotateX(Math.PI / 2);
+        const diag2 = new THREE.Mesh(diagGeo, MATS.prismSeam());
+        diag2.rotation.z = Math.PI / 4;
+        g.add(cube, diag2);
+        g.position.set(-0.72, 1.08, 0);
+        registerPart(specById("p01"), g);
+      })();
+
+      // p02: Gương cầu (Front cyan AR/notch reflective optical window tilted flush with front hood face per 1000018737.png)
+      (function buildMirror() {
+        const g = new THREE.Group();
+        const glassMat = makeMat(0x2fa8d8, 0.65, 0.10, { transparent: true, opacity: 0.78 });
+        const pane = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.16, 1.10), glassMat);
+        pane.rotation.z = -0.07;
+        g.add(pane);
+        g.position.set(-0.04, 1.14, 0);
+        registerPart(specById("p02"), g);
+      })();
+
+      // p03: Thấu kính (Violet-tinted circular stepped lens positioned cleanly inside rear optical aperture)
+      (function buildLens() {
+        const g = new THREE.Group();
+        const outer = new THREE.Mesh(new THREE.CylinderGeometry(0.40, 0.40, 0.08, 28), MATS.lensViolet());
+        outer.rotation.z = Math.PI / 2;
+        const inner = new THREE.Mesh(new THREE.CylinderGeometry(0.30, 0.30, 0.12, 28), MATS.lensViolet());
+        inner.rotation.z = Math.PI / 2;
+        g.add(outer, inner);
+        g.position.set(-1.26, 1.08, 0);
+        registerPart(specById("p03"), g);
+      })();
+
+      // p04: Gioăng ép (Circular black O-ring seated cleanly behind Thấu kính)
+      (function buildOptGasket() {
+        const g = new THREE.Group();
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.04, 12, 28), MATS.rubber());
+        ring.rotation.y = Math.PI / 2;
+        g.add(ring);
+        g.position.set(-1.33, 1.08, 0);
+        registerPart(specById("p04"), g);
+      })();
+
+      // p05: Tấm ép (Flat yellow/brass rectangular bar per 1000018738.png)
+      (function buildOptPlate() {
+        const g = new THREE.Group();
+        g.add(new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.055, 0.44), MATS.brass()));
+        g.position.set(-0.72, 1.74, 0);
+        registerPart(specById("p05"), g);
+      })();
+
+      // --- 02. CỤM ĐIỆN TỬ (5) — Exact CAD forms from 1000018737.png ---
+      // p06: Mạch điều khiển (Green PCB with vertical black pin header & SMD blocks)
+      (function buildCtrlPcb() {
+        const g = new THREE.Group();
+        const pcb = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.07, 0.50), MATS.pcbGreen());
+        const header = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.16, 0.10), MATS.anodDark());
+        header.position.set(0, 0.10, -0.16);
+        const ic = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.08, 0.22), MATS.anodDark());
+        ic.position.set(-0.18, 0.06, 0.08);
+        const conn = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.12, 0.18), MATS.silverDial());
+        conn.position.set(0.28, 0.08, 0.08);
+        g.add(pcb, header, ic, conn);
+        g.position.set(0.68, -0.16, 0.0);
+        registerPart(specById("p06"), g);
+      })();
+
+      // p07: Mạch LED (Circular green PCB with white square SMD package & red center die)
+      (function buildLedPcb() {
+        const g = new THREE.Group();
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.05, 20), MATS.pcbGreen());
+        disc.rotation.z = Math.PI / 2;
+        const pkg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 0.14), MATS.silverDial());
+        pkg.position.x = -0.04;
+        const emitter = new THREE.Mesh(new THREE.SphereGeometry(0.045, 14, 14), MATS.ledRed());
+        emitter.position.x = -0.07;
+        g.add(disc, pkg, emitter);
+        g.position.set(0.56, 0.18, 0);
+        registerPart(specById("p07"), g);
+      })();
+
+      // p08: Mạch nút bấm (Circular green PCB with central square tactile switch)
+      (function buildBtnPcb() {
+        const g = new THREE.Group();
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 20), MATS.pcbGreen());
+        disc.rotation.x = Math.PI / 2;
+        const sw = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.07), MATS.silverDial());
+        sw.position.z = -0.04;
+        g.add(disc, sw);
+        g.position.set(0.68, 0.08, -0.58);
+        registerPart(specById("p08"), g);
+      })();
+
+      // p09: Công tắc chuyển chế độ (Stepped metallic rotary cylinder inside forward-left barrel)
+      (function buildModeSwitch() {
+        const g = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.20, 0.62, 20), MATS.silverDial());
+        body.rotation.z = Math.PI / 2;
+        const mid = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.34, 16), MATS.steel());
+        mid.rotation.z = Math.PI / 2;
+        mid.position.x = -0.36;
+        const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.28, 14), MATS.steel());
+        tip.rotation.z = Math.PI / 2;
+        tip.position.x = 0.40;
+        g.add(body, mid, tip);
+        g.position.set(1.48, 0.08, -0.34);
+        registerPart(specById("p09"), g);
+      })();
+
+      // p10: Mạch cực dương (Flat white/silver disc with concentric rings at rear of battery barrel)
+      (function buildPosPcb() {
+        const g = new THREE.Group();
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.045, 24), MATS.silverDial());
+        disc.rotation.z = Math.PI / 2;
+        const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.014, 8, 20), MATS.brass());
+        r1.rotation.y = Math.PI / 2;
+        r1.position.x = 0.025;
+        const r2 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 16), MATS.brass());
+        r2.rotation.z = Math.PI / 2;
+        g.add(disc, r1, r2);
+        g.position.set(0.88, 0.08, 0.36);
+        registerPart(specById("p10"), g);
+      })();
+
+      // --- 03. CỤM CƠ KHÍ (13) — CAD-Accurate Cụm Hướng & Cụm Tầm per 1000018738.png ---
+      // p11: Bệ ngoài (Square block with real circular central through-bore!)
+      (function buildOuterFrame() {
+        const g = new THREE.Group();
+        const s = new THREE.Shape();
+        s.moveTo(-0.28, -0.28);
+        s.lineTo(0.28, -0.28);
+        s.lineTo(0.28, 0.28);
+        s.lineTo(-0.28, 0.28);
+        s.closePath();
+        const hole = new THREE.Path();
+        hole.absarc(0, 0, 0.17, 0, Math.PI * 2, true);
+        s.holes.push(hole);
+        const geo = new THREE.ExtrudeGeometry(s, { depth: 0.42, bevelEnabled: false });
+        geo.center();
+        const mesh = new THREE.Mesh(geo, MATS.mechBlue());
+        mesh.rotation.y = Math.PI / 2;
+        g.add(mesh);
+        g.position.set(-0.02, 0.14, 0);
+        registerPart(specById("p11"), g);
+      })();
+
+      // p12: Con trượt hướng (U-shaped notched slider block per 1000018738.png)
+      (function buildWindSlider() {
+        const g = new THREE.Group();
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.38, 0.12), MATS.steel());
+        const armT = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.10, 0.22), MATS.steel());
+        armT.position.set(0, 0.14, -0.06);
+        const armB = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.10, 0.22), MATS.steel());
+        armB.position.set(0, -0.14, -0.06);
+        g.add(base, armT, armB);
+        g.position.set(-0.34, 0.14, 0.22);
+        registerPart(specById("p12"), g);
+      })();
+
+      // p13: Bệ kính vạch (Black cylindrical reticle tube sitting inside Bệ ngoài bore!)
+      (function buildReticleMount() {
+        const g = new THREE.Group();
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.38, 22), MATS.anodDark());
+        cyl.rotation.z = Math.PI / 2;
+        const reticleGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.40, 20), MATS.prismCyan());
+        reticleGlass.rotation.z = Math.PI / 2;
+        g.add(cyl, reticleGlass);
+        g.position.set(-0.02, 0.14, 0);
+        registerPart(specById("p13"), g);
+      })();
+
+      // p14: Lò xo tầm
+      (function buildElevSpring() {
+        const g = new THREE.Group();
+        g.add(makeSpring(0.055, 0.22, 5, 0.013, MATS.steel()));
+        g.position.set(0.28, -0.12, 0.22);
+        registerPart(specById("p14"), g);
+      })();
+
+      // p15: Con trượt tầm 1 (Stepped L-block with circular bore per 1000018738.png)
+      (function buildElevSlider1() {
+        const g = new THREE.Group();
+        const main = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.28, 0.20), MATS.mechBlue());
+        const step = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.14, 0.24), MATS.mechBlue());
+        step.position.set(0.10, 0.08, 0);
+        g.add(main, step);
+        g.position.set(0.28, 0.18, 0.22);
+        registerPart(specById("p15"), g);
+      })();
+
+      // p16: Con trượt tầm 2 (Stepped T-rail slider per 1000018738.png)
+      (function buildElevSlider2() {
+        const g = new THREE.Group();
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.32, 0.12), MATS.steel());
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.10, 0.16, 0.20), MATS.steel());
+        rib.position.z = 0.06;
+        g.add(bar, rib);
+        g.position.set(0.32, 0.04, 0.02);
+        registerPart(specById("p16"), g);
+      })();
+
+      // p17: Vòng răng (Rear silver graduated dial on +Z face — P/T)
+      (function buildDetentRing() {
+        const g = new THREE.Group();
+        const dialMat = new THREE.MeshStandardMaterial({ map: texSilverDial, metalness: 0.65, roughness: 0.28 });
+        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.215, 0.056, 28), [MATS.silverDial(), dialMat, MATS.silverDial()]);
+        dial.rotation.x = Math.PI / 2;
+        g.add(dial);
+        g.position.set(-0.44, 0.08, 0.672);
+        registerPart(specById("p17"), g);
+      })();
+
+      // p18: Trục tầm hướng (Front silver graduated dial + threaded screw shaft on +Z face — X/L)
+      (function buildAdjShaft() {
+        const g = new THREE.Group();
+        const dialMat = new THREE.MeshStandardMaterial({ map: texSilverDial, metalness: 0.65, roughness: 0.28 });
+        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.215, 0.056, 28), [MATS.silverDial(), dialMat, MATS.silverDial()]);
+        dial.rotation.x = Math.PI / 2;
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.54, 14), MATS.steel());
+        shaft.rotation.x = Math.PI / 2;
+        shaft.position.z = -0.27;
+        g.add(dial, shaft);
+        g.position.set(0.28, 0.08, 0.672);
+        registerPart(specById("p18"), g);
+      })();
+
+      // p19: Ty đẩy
+      (function buildPlunger() {
+        const g = new THREE.Group();
+        const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.26, 12), MATS.brass());
+        pin.rotation.x = Math.PI / 2;
+        g.add(pin);
+        g.position.set(-0.08, 0.10, 0.48);
+        registerPart(specById("p19"), g);
+      })();
+
+      // p20: Lò xo ty đẩy
+      (function buildPlungerSpring() {
+        const g = new THREE.Group();
+        const sp = makeSpring(0.040, 0.18, 5, 0.011, MATS.steel());
+        sp.rotation.x = Math.PI / 2;
+        g.add(sp);
+        g.position.set(-0.08, -0.06, 0.44);
+        registerPart(specById("p20"), g);
+      })();
+
+      // p21: Gioăng (Shaft O-ring)
+      (function buildShaftOring() {
+        const g = new THREE.Group();
+        g.add(new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.022, 10, 20), MATS.rubber()));
+        g.position.set(0.28, 0.08, 0.60);
+        registerPart(specById("p21"), g);
+      })();
+
+      // p22: Tấm ép chữ L (Flat L-bracket with 3 screw holes per 1000018738.png)
+      (function buildLPlate() {
+        const g = new THREE.Group();
+        const arm1 = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.055, 0.13), MATS.brass());
+        arm1.position.set(0, 0.15, 0);
+        const arm2 = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.36, 0.13), MATS.brass());
+        arm2.position.set(-0.19, 0, 0);
+        g.add(arm1, arm2);
+        g.position.set(-0.05, 0.18, -0.28);
+        registerPart(specById("p22"), g);
+      })();
+
+      // p23: Lò xo tầm hướng (Larger helical return spring per 1000018738.png)
+      (function buildReturnSpring() {
+        const g = new THREE.Group();
+        const sp = makeSpring(0.075, 0.44, 7, 0.015, MATS.steel());
+        sp.rotation.z = Math.PI / 2;
+        g.add(sp);
+        g.position.set(0.24, 0.14, -0.28);
+        registerPart(specById("p23"), g);
+      })();
+
+      /* ===================== STATE, CAMERA PRESETS & INTERACTION ===================== */
+      const STATE = {
+        explode: 0,
+        targetExplode: 0,
+        xray: false,
+        cadWire: false,
+        showRay: false,
+        heatmap: "real",
+        hiddenIds: new Set(),
+        filterSub: "all",
+        selectedId: null,
+        theme: "light",
+        reticleMode: 1,
+        brightness: 6,
+        camAnim: null
+      };
+
+      /* ===================== ACCESSIBILITY HELPERS (REDUCED MOTION & LIVE ANNOUNCER) ===================== */
+      const reducedMotionMQ = window.matchMedia ? window.matchMedia("(prefers-reduced-motion: reduce)") : { matches: false };
+      const prefersReducedMotion = () => Boolean(reducedMotionMQ && reducedMotionMQ.matches);
+      const srAnnouncer = document.getElementById("sr-announcer");
+      function announceSR(msg) {
+        if (!srAnnouncer || !msg) return;
+        srAnnouncer.textContent = "";
+        setTimeout(() => { srAnnouncer.textContent = msg; }, 20);
+      }
+
+      /* ===================== 650 NM OPTICAL RAY PATH (3D VISUALIZER) ===================== */
+      const rayGroup = new THREE.Group();
+      rayGroup.visible = false;
+      rootGroup.add(rayGroup);
+
+      const rayCoreMat = new THREE.MeshBasicMaterial({ color: 0xff1e1e });
+      const rayHaloMat = new THREE.MeshBasicMaterial({ color: 0xff3b30, transparent: true, opacity: 0.26, depthWrite: false });
+      const rayNodeMat = new THREE.MeshBasicMaterial({ color: 0xff453a });
+      const raySegments = [];
+      const rayNodes = [];
+      const _upVec = new THREE.Vector3(0, 1, 0);
+      const _dirVec = new THREE.Vector3();
+
+      for (let i = 0; i < 4; i++) {
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 1, 10), rayCoreMat);
+        const halo = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 1, 10), rayHaloMat);
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.056, 0.14, 12), rayCoreMat);
+        rayGroup.add(core, halo, cone);
+        raySegments.push({ core, halo, cone });
+      }
+      for (let i = 0; i < 5; i++) {
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(i === 0 || i === 4 ? 0.055 : 0.044, 14, 14), rayNodeMat);
+        rayGroup.add(dot);
+        rayNodes.push(dot);
+      }
+
+      const partGroupById = (id) => {
+        const found = partNodes.find((n) => n.spec.id === id);
+        return found ? found.group : null;
+      };
+
+      function updateOpticalRayGeometry() {
+        rayGroup.visible = STATE.showRay;
+        if (!STATE.showRay) return;
+        const gLed = partGroupById("p07");
+        const gRet = partGroupById("p13");
+        const gPrism = partGroupById("p01");
+        const gMirror = partGroupById("p02");
+        const gLens = partGroupById("p03");
+        if (!gLed || !gRet || !gPrism || !gMirror || !gLens) return;
+
+        // 5 optical waypoints: Mạch LED -> Bệ kính vạch -> Lăng kính 45° -> Gương cầu -> Mắt xạ thủ (qua Thấu kính)
+        const pLed = gLed.position.clone().add(new THREE.Vector3(-0.06, 0, 0));
+        const pRet = gRet.position.clone();
+        const pPrism = gPrism.position.clone();
+        const pMirror = gMirror.position.clone();
+        const pEye = gLens.position.clone().add(new THREE.Vector3(-1.15, 0, 0));
+        const pts = [pLed, pRet, pPrism, pMirror, pEye];
+
+        pts.forEach((pt, idx) => rayNodes[idx].position.copy(pt));
+        for (let i = 0; i < 4; i++) {
+          const a = pts[i];
+          const b = pts[i + 1];
+          _dirVec.subVectors(b, a);
+          const len = Math.max(0.001, _dirVec.length());
+          const mid = a.clone().add(b).multiplyScalar(0.5);
+          const quat = new THREE.Quaternion().setFromUnitVectors(_upVec, _dirVec.clone().normalize());
+
+          const seg = raySegments[i];
+          seg.core.position.copy(mid);
+          seg.core.quaternion.copy(quat);
+          seg.core.scale.set(1, len, 1);
+
+          seg.halo.position.copy(mid);
+          seg.halo.quaternion.copy(quat);
+          seg.halo.scale.set(1, len, 1);
+
+          seg.cone.position.copy(a).lerp(b, 0.56);
+          seg.cone.quaternion.copy(quat);
+        }
+      }
+
+      const CAM_PRESETS = {
+        right34: { pos: [2.6, 2.1, 6.4], target: [0.35, 0.42, 0] },
+        sideRight: { pos: [0.35, 0.55, 7.6], target: [0.35, 0.45, 0] },
+        top: { pos: [0.35, 7.8, 0.05], target: [0.35, 0.35, 0] },
+        left: { pos: [-0.2, 0.85, -6.8], target: [0.35, 0.42, 0] },
+        rear: { pos: [-6.0, 1.25, 0.05], target: [0.2, 1.05, 0] }
+      };
+
+      function animateCameraTo(presetKey) {
+        const p = CAM_PRESETS[presetKey];
+        if (!p) return;
+        if (prefersReducedMotion()) {
+          STATE.camAnim = null;
+          camera.position.set(p.pos[0], p.pos[1], p.pos[2]);
+          controls.target.set(p.target[0], p.target[1], p.target[2]);
+          controls.update();
+        } else {
+          STATE.camAnim = {
+            endPos: new THREE.Vector3(p.pos[0], p.pos[1], p.pos[2]),
+            endTarget: new THREE.Vector3(p.target[0], p.target[1], p.target[2])
+          };
+        }
+        document.querySelectorAll(".cam-pill").forEach((b) => {
+          const active = b.dataset.cam === presetKey;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-pressed", String(active));
+        });
+        requestRender();
+      }
+
+      const explodeSlider = document.getElementById("explode-slider");
+      const explodeVal = document.getElementById("explode-val");
+      const drawer = document.getElementById("parts-drawer");
+      const drawerList = document.getElementById("drawer-list");
+      const inspector = document.getElementById("inspector-card");
+      const hoverTip = document.getElementById("hover-tip");
+
+      const statusBanner = document.getElementById("status-banner");
+      const showAllBtn = document.getElementById("btn-show-all");
+      const showAllLabel = document.getElementById("show-all-label");
+      const hidePartBtn = document.getElementById("btn-hide-part");
+      const hidePartLabel = document.getElementById("hide-part-label");
+      const _tmpHeatColor = new THREE.Color();
+
+      function updateStatusBanner() {
+        const parts = [];
+        if (STATE.heatmap === "pa1" || STATE.heatmap === "pa2") {
+          const title = STATE.heatmap === "pa1" ? "PA1: KBN-M1A (Tối ưu điện tử · giữ thân)" : "PA2: KBN-M2 (Vỏ ống CNC 7075-T6 < 200 g)";
+          parts.push(`<strong style="color:var(--label);">${title}</strong>`);
+          parts.push(`<span class="legend-chip"><span class="legend-dot" style="background:#ff3b30;"></span>Loại bỏ/Thay</span>`);
+          parts.push(`<span class="legend-chip"><span class="legend-dot" style="background:#ff9500;"></span>Nâng cấp</span>`);
+          parts.push(`<span class="legend-chip"><span class="legend-dot" style="background:#34c759;"></span>Giữ nguyên</span>`);
+        }
+        if (STATE.showRay) {
+          parts.push(`<span class="legend-chip"><span class="legend-dot" style="background:#ff1e1e; box-shadow:0 0 6px #ff1e1e;"></span>Tia LED 650 nm: Mạch LED &rarr; Bệ kính vạch &rarr; Lăng kính 45&deg; &rarr; Gương cầu &rarr; Mắt xạ thủ</span>`);
+        }
+        statusBanner.innerHTML = parts.join('<span style="opacity:0.35;">|</span>');
+        statusBanner.classList.toggle("visible", parts.length > 0);
+      }
+
+      function updateHiddenUI() {
+        const count = STATE.hiddenIds.size;
+        showAllBtn.classList.toggle("visible", count > 0);
+        showAllLabel.textContent = `Hiện tất cả (${count} ẩn)`;
+        if (STATE.selectedId) {
+          const isHid = STATE.hiddenIds.has(STATE.selectedId);
+          hidePartBtn.classList.toggle("is-hidden", isHid);
+          hidePartBtn.setAttribute("aria-pressed", String(isHid));
+          hidePartLabel.textContent = isHid ? "Hiện chi tiết này (đang ẩn)" : "Ẩn chi tiết này";
+        }
+        drawerList.querySelectorAll(".drawer-row").forEach((row) => {
+          const pid = row.dataset.partId;
+          const isHid = STATE.hiddenIds.has(pid);
+          row.classList.toggle("is-hidden", isHid);
+          const eyeBtn = row.querySelector(".drawer-eye-btn");
+          if (eyeBtn) {
+            eyeBtn.title = isHid ? "Hiện chi tiết này" : "Ẩn chi tiết này";
+            eyeBtn.innerHTML = isHid
+              ? '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><line x1="1" y1="1" x2="23" y2="23"/></svg>'
+              : '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+          }
+        });
+      }
+
+      function togglePartVisibility(id) {
+        if (!id) return;
+        const spec = specById(id);
+        const nowHidden = !STATE.hiddenIds.has(id);
+        if (nowHidden) STATE.hiddenIds.add(id);
+        else STATE.hiddenIds.delete(id);
+        if (spec) announceSR(nowHidden ? `Đã ẩn ${spec.name}` : `Đã hiện lại ${spec.name}`);
+        updateHiddenUI();
+        updateMaterialsVisual();
+      }
+
+      function updateInspectorUpgradeBadge(spec) {
+        const badgeEl = document.getElementById("insp-upgrade-badge");
+        if (!spec || !badgeEl) return;
+        const map = UPGRADE_MAP[spec.id];
+        if (!map) {
+          badgeEl.innerHTML = "";
+          return;
+        }
+        if (STATE.heatmap === "pa1" || STATE.heatmap === "pa2") {
+          const st = map[STATE.heatmap];
+          const hc = HEAT_COLORS[st];
+          const modeName = STATE.heatmap === "pa1" ? "PA1 · KBN-M1A" : "PA2 · KBN-M2";
+          badgeEl.innerHTML = `<span class="upgrade-badge ${st}">${modeName}: ${hc.label}</span>`;
+        } else {
+          badgeEl.innerHTML = `<span class="upgrade-badge ${map.pa1}">M1A: ${HEAT_COLORS[map.pa1].label}</span> <span class="upgrade-badge ${map.pa2}">M2: ${HEAT_COLORS[map.pa2].label}</span>`;
+        }
+      }
+
+      let cachedVisibleMeshes = [];
+
+      function updateMaterialsVisual() {
+        cachedVisibleMeshes = [];
+        partNodes.forEach(({ spec, group }) => {
+          const isSelected = STATE.selectedId === spec.id;
+          const isHidden = STATE.hiddenIds.has(spec.id);
+          const inFilter = STATE.filterSub === "all" || STATE.filterSub === spec.sub;
+          const isHousing = spec.sub === "04";
+          const heatStatus = (STATE.heatmap === "pa1" || STATE.heatmap === "pa2") && UPGRADE_MAP[spec.id]
+            ? UPGRADE_MAP[spec.id][STATE.heatmap]
+            : null;
+
+          const vis = !isHidden && (inFilter || isSelected);
+          group.visible = vis;
+          group.traverse((child) => {
+            if (!child.isMesh) return;
+            if (vis && child.userData && child.userData.partId) {
+              cachedVisibleMeshes.push(child);
+            }
+            const mats = Array.isArray(child.material) ? child.material : [child.material];
+            mats.forEach((mat) => {
+              const bCol = mat.userData && mat.userData._baseColor ? mat.userData._baseColor : null;
+              const bEm = mat.userData && mat.userData._baseEmissive ? mat.userData._baseEmissive : child.userData.baseEmissive;
+              const bOp = mat.userData && typeof mat.userData._baseOpacity === "number" ? mat.userData._baseOpacity : child.userData.baseOpacity;
+              const bTr = mat.userData && typeof mat.userData._baseTransparent === "boolean" ? mat.userData._baseTransparent : child.userData.baseTransparent;
+
+              const prevTr = mat.transparent;
+              const prevWf = mat.wireframe;
+              mat.wireframe = STATE.cadWire;
+
+              if (bCol && mat.color) {
+                if (heatStatus && !isSelected) {
+                  _tmpHeatColor.setHex(HEAT_COLORS[heatStatus].hex);
+                  mat.color.copy(bCol).lerp(_tmpHeatColor, 0.56);
+                } else {
+                  mat.color.copy(bCol);
+                }
+              }
+
+              if (isSelected) {
+                mat.emissive.setHex(0x0066ff);
+                mat.emissiveIntensity = 0.58;
+                mat.opacity = 1.0;
+                mat.transparent = bTr;
+              } else {
+                if (heatStatus) {
+                  mat.emissive.setHex(HEAT_COLORS[heatStatus].em);
+                  mat.emissiveIntensity = 0.34;
+                } else {
+                  mat.emissive.copy(bEm);
+                  mat.emissiveIntensity = spec.id === "p07" ? 0.95 : 0;
+                }
+                if (STATE.xray && isHousing) {
+                  mat.transparent = true;
+                  mat.opacity = 0.16;
+                } else if (STATE.selectedId && !isSelected) {
+                  mat.transparent = true;
+                  mat.opacity = Math.min(bOp, 0.36);
+                } else {
+                  mat.transparent = bTr;
+                  mat.opacity = bOp;
+                }
+              }
+              if (mat.transparent !== prevTr || mat.wireframe !== prevWf) {
+                mat.needsUpdate = true;
+              }
+            });
+          });
+        });
+        updateOpticalRayGeometry();
+        updateStatusBanner();
+        requestRender();
+      }
+
+      function selectPart(id) {
+        STATE.selectedId = id;
+        const spec = specById(id);
+        if (!spec) {
+          inspector.classList.remove("open");
+          setSheetExpanded(false);
+          updateMaterialsVisual();
+          renderDrawerSelection();
+          return;
+        }
+        const sub = SUB_INFO[spec.sub];
+        document.getElementById("insp-kicker").textContent = sub.name;
+        document.getElementById("insp-title").textContent = spec.name;
+        document.getElementById("insp-sub-func").textContent = sub.func;
+        document.getElementById("insp-desc").textContent = spec.desc;
+        document.getElementById("insp-upgrade").textContent = spec.upgrade;
+        updateInspectorUpgradeBadge(spec);
+        updateHiddenUI();
+        if (window.innerWidth < 768) {
+          if (drawer.classList.contains("open")) {
+            drawer.classList.remove("open");
+            const dBtn = document.getElementById("btn-drawer");
+            dBtn.classList.remove("active");
+            dBtn.setAttribute("aria-expanded", "false");
+            dBtn.setAttribute("aria-pressed", "false");
+          }
+          setDockCollapsed(true);
+          setSheetExpanded(false);
+        }
+        inspector.classList.add("open");
+        announceSR(`Đang xem chi tiết ${spec.name}, thuộc ${sub.name}`);
+        if (spec.sub !== "04" && STATE.targetExplode < 0.25 && !STATE.xray && !STATE.cadWire) {
+          STATE.xray = true;
+          const xBtn = document.getElementById("btn-xray");
+          xBtn.classList.add("active");
+          xBtn.setAttribute("aria-pressed", "true");
+        }
+        updateMaterialsVisual();
+        renderDrawerSelection();
+        requestRender();
+      }
+
+      function buildDrawer() {
+        drawerList.innerHTML = "";
+        ["01", "02", "03", "04"].forEach((subCode) => {
+          const title = document.createElement("div");
+          title.className = "drawer-group-title";
+          title.textContent = SUB_INFO[subCode].name;
+          drawerList.appendChild(title);
+
+          PARTS_SPEC.filter((p) => p.sub === subCode).forEach((p, idx) => {
+            const row = document.createElement("div");
+            row.className = "drawer-row";
+            row.dataset.partId = p.id;
+
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "drawer-item";
+            btn.dataset.partId = p.id;
+            btn.innerHTML = `<span>${idx + 1}. ${p.name}</span><span style="font-size:11px; opacity:0.55;">&rsaquo;</span>`;
+            btn.addEventListener("click", () => selectPart(p.id));
+
+            const eyeBtn = document.createElement("button");
+            eyeBtn.type = "button";
+            eyeBtn.className = "drawer-eye-btn";
+            eyeBtn.title = "Ẩn chi tiết này";
+            eyeBtn.setAttribute("aria-label", `Ẩn hoặc hiện ${p.name}`);
+            eyeBtn.innerHTML = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+            eyeBtn.addEventListener("click", (ev) => {
+              ev.stopPropagation();
+              togglePartVisibility(p.id);
+            });
+
+            row.appendChild(btn);
+            row.appendChild(eyeBtn);
+            drawerList.appendChild(row);
+          });
+        });
+      }
+
+      function renderDrawerSelection() {
+        drawerList.querySelectorAll(".drawer-item").forEach((el) => {
+          el.classList.toggle("selected", el.dataset.partId === STATE.selectedId);
+        });
+      }
+
+      /* ===================== RAYCASTING ===================== */
+      const raycaster = new THREE.Raycaster();
+      const pointer = new THREE.Vector2();
+      let downPos = { x: 0, y: 0 };
+
+      function getHitPart(clientX, clientY) {
+        const rect = renderer.domElement.getBoundingClientRect();
+        pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+        pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+        raycaster.setFromCamera(pointer, camera);
+        const hits = raycaster.intersectObjects(cachedVisibleMeshes, false);
+        if (!hits.length) return null;
+        if (STATE.xray) {
+          const inner = hits.find((h) => specById(h.object.userData.partId).sub !== "04");
+          if (inner) return inner.object.userData.partId;
+        }
+        return hits[0].object.userData.partId;
+      }
+
+      renderer.domElement.addEventListener("pointerdown", (e) => {
+        STATE.camAnim = null;
+        downPos = { x: e.clientX, y: e.clientY };
+      });
+
+      function setDockCollapsed(collapsed) {
+        bottomDock.classList.toggle("collapsed", collapsed);
+        dockToggleBtn.innerHTML = collapsed ? "&#9652; Mở" : "&#9662; Gọn";
+        dockToggleBtn.setAttribute("aria-expanded", String(!collapsed));
+      }
+
+      renderer.domElement.addEventListener("pointerup", (e) => {
+        if (Math.hypot(e.clientX - downPos.x, e.clientY - downPos.y) > 6) return;
+        const hitId = getHitPart(e.clientX, e.clientY);
+        if (hitId) {
+          selectPart(hitId);
+        } else if (STATE.selectedId) {
+          selectPart(null);
+        } else if (window.innerWidth < 768) {
+          // Immersive Tap on iPhone: toggle compact dock to free >88% OLED screen
+          setDockCollapsed(!bottomDock.classList.contains("collapsed"));
+        }
+      });
+
+      renderer.domElement.addEventListener("pointermove", (e) => {
+        if (e.pointerType !== "mouse") return;
+        const hitId = getHitPart(e.clientX, e.clientY);
+        if (hitId) {
+          const spec = specById(hitId);
+          hoverTip.textContent = `${spec.sub} · ${spec.name}`;
+          hoverTip.style.left = `${e.clientX}px`;
+          hoverTip.style.top = `${e.clientY}px`;
+          hoverTip.classList.add("visible");
+        } else {
+          hoverTip.classList.remove("visible");
+        }
+      });
+
+      /* ===================== CONTROLS ===================== */
+      function formatExplodeLabel(val) {
+        if (val === 0) return "0% · Lắp ráp";
+        if (val <= 50) return `${val}% · Tầng 1 (4 cụm)`;
+        return `${val}% · Tầng 2 (30 chi tiết)`;
+      }
+
+      explodeSlider.addEventListener("input", () => {
+        const val = Number(explodeSlider.value);
+        STATE.targetExplode = val / 100;
+        explodeVal.textContent = formatExplodeLabel(val);
+        requestRender();
+      });
+
+      document.getElementById("cam-pills").addEventListener("click", (e) => {
+        const btn = e.target.closest(".cam-pill");
+        if (btn) animateCameraTo(btn.dataset.cam);
+      });
+
+      document.getElementById("sub-pills").addEventListener("click", (e) => {
+        const btn = e.target.closest(".sub-pill");
+        if (!btn) return;
+        STATE.filterSub = btn.dataset.sub;
+        document.querySelectorAll(".sub-pill").forEach((b) => b.classList.toggle("active", b === btn));
+        updateMaterialsVisual();
+      });
+
+      document.getElementById("btn-drawer").addEventListener("click", () => {
+        const isOpen = drawer.classList.toggle("open");
+        const dBtn = document.getElementById("btn-drawer");
+        dBtn.classList.toggle("active", isOpen);
+        dBtn.setAttribute("aria-expanded", String(isOpen));
+        dBtn.setAttribute("aria-pressed", String(isOpen));
+        if (isOpen && window.innerWidth < 768 && STATE.selectedId) {
+          inspector.classList.remove("open");
+        }
+      });
+
+      const bottomDock = document.getElementById("bottom-dock");
+      const dockToggleBtn = document.getElementById("btn-dock-toggle");
+      dockToggleBtn.addEventListener("click", () => {
+        setDockCollapsed(!bottomDock.classList.contains("collapsed"));
+      });
+
+      // iOS Segmented Control Tabs inside Bottom Dock (Góc nhìn | Phân cụm | Nâng cấp)
+      document.getElementById("dock-tabs").addEventListener("click", (e) => {
+        const btn = e.target.closest(".seg-btn");
+        if (!btn) return;
+        const tab = btn.dataset.tab;
+        document.querySelectorAll("#dock-tabs .seg-btn").forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle("active", active);
+          b.setAttribute("aria-selected", String(active));
+        });
+        document.querySelectorAll(".dock-tab-panel").forEach((p) => {
+          p.classList.toggle("active", p.dataset.panel === tab);
+        });
+      });
+
+      // 2-Stage iOS Bottom Sheet Expand/Peek + Swipe Gestures (Up = Expand, Down = Peek/Close, Left/Right = Prev/Next)
+      const sheetExpandBtn = document.getElementById("btn-sheet-expand");
+      function setSheetExpanded(exp) {
+        inspector.classList.toggle("expanded", exp);
+        if (sheetExpandBtn) sheetExpandBtn.setAttribute("aria-expanded", String(exp));
+      }
+      if (sheetExpandBtn) {
+        sheetExpandBtn.addEventListener("click", () => {
+          setSheetExpanded(!inspector.classList.contains("expanded"));
+        });
+      }
+
+      let inspSwipe = { active: false, x: 0, y: 0 };
+      inspector.addEventListener("pointerdown", (e) => {
+        if (e.target.closest("button") && !e.target.closest("#btn-sheet-expand")) return;
+        inspSwipe = { active: true, x: e.clientX, y: e.clientY };
+      });
+      inspector.addEventListener("pointerup", (e) => {
+        if (!inspSwipe.active || !STATE.selectedId) return;
+        inspSwipe.active = false;
+        const dx = e.clientX - inspSwipe.x;
+        const dy = e.clientY - inspSwipe.y;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.3) {
+          const idx = PARTS_SPEC.findIndex((p) => p.id === STATE.selectedId);
+          const nextIdx = dx < 0
+            ? (idx + 1) % PARTS_SPEC.length
+            : (idx - 1 + PARTS_SPEC.length) % PARTS_SPEC.length;
+          selectPart(PARTS_SPEC[nextIdx].id);
+        } else if (window.innerWidth < 768 && Math.abs(dy) > 46 && Math.abs(dy) > Math.abs(dx) * 1.3) {
+          if (dy < 0) {
+            setSheetExpanded(true);
+          } else if (inspector.classList.contains("expanded")) {
+            setSheetExpanded(false);
+          } else {
+            selectPart(null);
+          }
+        }
+      });
+
+      document.getElementById("close-drawer").addEventListener("click", () => {
+        drawer.classList.remove("open");
+        const dBtn = document.getElementById("btn-drawer");
+        dBtn.classList.remove("active");
+        dBtn.setAttribute("aria-expanded", "false");
+        dBtn.setAttribute("aria-pressed", "false");
+      });
+
+      document.getElementById("btn-xray").addEventListener("click", () => {
+        STATE.xray = !STATE.xray;
+        const xBtn = document.getElementById("btn-xray");
+        xBtn.classList.toggle("active", STATE.xray);
+        xBtn.setAttribute("aria-pressed", String(STATE.xray));
+        announceSR(STATE.xray ? "Đã bật chế độ X-Ray" : "Đã tắt chế độ X-Ray");
+        updateMaterialsVisual();
+      });
+
+      document.getElementById("btn-cad").addEventListener("click", () => {
+        STATE.cadWire = !STATE.cadWire;
+        const cBtn = document.getElementById("btn-cad");
+        cBtn.classList.toggle("active", STATE.cadWire);
+        cBtn.setAttribute("aria-pressed", String(STATE.cadWire));
+        announceSR(STATE.cadWire ? "Đã bật khung dây CAD" : "Đã tắt khung dây CAD");
+        updateMaterialsVisual();
+      });
+
+      document.getElementById("btn-ray").addEventListener("click", () => {
+        STATE.showRay = !STATE.showRay;
+        const rBtn = document.getElementById("btn-ray");
+        rBtn.classList.toggle("active", STATE.showRay);
+        rBtn.setAttribute("aria-pressed", String(STATE.showRay));
+        if (STATE.showRay && !STATE.xray && !STATE.cadWire && STATE.targetExplode < 0.2) {
+          STATE.xray = true;
+          const xBtn = document.getElementById("btn-xray");
+          xBtn.classList.add("active");
+          xBtn.setAttribute("aria-pressed", "true");
+        }
+        announceSR(STATE.showRay ? "Đã bật đường truyền tia quang học 650 nm" : "Đã tắt tia quang học 650 nm");
+        updateMaterialsVisual();
+      });
+
+      document.getElementById("heatmap-pills").addEventListener("click", (e) => {
+        const btn = e.target.closest(".heat-pill");
+        if (!btn) return;
+        STATE.heatmap = btn.dataset.heat;
+        document.querySelectorAll(".heat-pill").forEach((b) => b.classList.toggle("active", b === btn));
+        if (STATE.selectedId) {
+          updateInspectorUpgradeBadge(specById(STATE.selectedId));
+        }
+        updateMaterialsVisual();
+      });
+
+      hidePartBtn.addEventListener("click", () => {
+        if (STATE.selectedId) togglePartVisibility(STATE.selectedId);
+      });
+
+      showAllBtn.addEventListener("click", () => {
+        STATE.hiddenIds.clear();
+        updateHiddenUI();
+        updateMaterialsVisual();
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        animateCameraTo("right34");
+        STATE.targetExplode = 0;
+        explodeSlider.value = "0";
+        explodeVal.textContent = formatExplodeLabel(0);
+        STATE.xray = false;
+        STATE.cadWire = false;
+        STATE.showRay = false;
+        STATE.heatmap = "real";
+        STATE.hiddenIds.clear();
+        ["btn-xray", "btn-cad", "btn-ray"].forEach((bid) => {
+          const el = document.getElementById(bid);
+          el.classList.remove("active");
+          el.setAttribute("aria-pressed", "false");
+        });
+        announceSR("Đã đặt lại góc nhìn và toàn bộ trạng thái mặc định");
+        document.querySelectorAll(".heat-pill").forEach((b) => b.classList.toggle("active", b.dataset.heat === "real"));
+        STATE.filterSub = "all";
+        document.querySelectorAll(".sub-pill").forEach((b) => b.classList.toggle("active", b.dataset.sub === "all"));
+        updateHiddenUI();
+        selectPart(null);
+      });
+
+      document.getElementById("close-inspector").addEventListener("click", () => selectPart(null));
+
+      document.getElementById("btn-prev-part").addEventListener("click", () => {
+        const idx = PARTS_SPEC.findIndex((p) => p.id === STATE.selectedId);
+        selectPart(PARTS_SPEC[(idx - 1 + PARTS_SPEC.length) % PARTS_SPEC.length].id);
+      });
+
+      document.getElementById("btn-next-part").addEventListener("click", () => {
+        const idx = PARTS_SPEC.findIndex((p) => p.id === STATE.selectedId);
+        selectPart(PARTS_SPEC[(idx + 1) % PARTS_SPEC.length].id);
+      });
+
+      function applyTheme(t) {
+        STATE.theme = t;
+        document.documentElement.setAttribute("data-theme", t);
+        document.getElementById("btn-theme").setAttribute("aria-pressed", String(t === "dark"));
+        gridHelper.material.opacity = t === "dark" ? 0.16 : 0.24;
+        requestRender();
+        document.getElementById("theme-svg").innerHTML = t === "dark"
+          ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>'
+          : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+      }
+
+      document.getElementById("btn-theme").addEventListener("click", () => {
+        applyTheme(STATE.theme === "dark" ? "light" : "dark");
+      });
+
+      /* ===================== RETICLE SIMULATOR ===================== */
+      const reticleModal = document.getElementById("reticle-modal");
+      const reticleSvg = document.getElementById("reticle-svg");
+      const brightSlider = document.getElementById("bright-slider");
+      const brightVal = document.getElementById("bright-val");
+      const brightNote = document.getElementById("bright-note");
+
+      function renderReticle() {
+        const m = STATE.reticleMode;
+        const lv = STATE.brightness;
+        const opacity = (0.18 + (lv / 9) * 0.82).toFixed(2);
+        const glow = (1.5 + lv * 0.7).toFixed(1);
+        let parts = `<defs><filter id="rGlow"><feGaussianBlur stdDeviation="${glow}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+        parts += `<g stroke="#ff2d20" fill="#ff2d20" opacity="${opacity}" filter="url(#rGlow)" stroke-linecap="round">`;
+        parts += `<circle cx="60" cy="60" r="2.8" stroke="none"/>`;
+        if (m === 2 || m === 4) {
+          parts += `<line x1="60" y1="18" x2="60" y2="46" stroke-width="1.8"/>`;
+          parts += `<line x1="60" y1="74" x2="60" y2="102" stroke-width="1.8"/>`;
+          parts += `<line x1="18" y1="60" x2="46" y2="60" stroke-width="1.8"/>`;
+          parts += `<line x1="74" y1="60" x2="102" y2="60" stroke-width="1.8"/>`;
+        }
+        if (m === 3 || m === 4) {
+          parts += `<circle cx="60" cy="60" r="24" fill="none" stroke-width="2" stroke-dasharray="11 7.8"/>`;
+        }
+        parts += `</g>`;
+        reticleSvg.innerHTML = parts;
+        brightVal.textContent = `Mức ${lv}`;
+        if (lv === 3) {
+          brightNote.textContent = "Mức 3: Khoảng cách phía trước không phát hiện điểm đỏ là 30 m (tài liệu Z181).";
+        } else if (lv === 6) {
+          brightNote.textContent = "Mức 6: Thời gian sử dụng liên tục gốc > 50 giờ (01 pin AA 1,5V).";
+        } else if (lv === 9) {
+          brightNote.textContent = "Mức 9: Cường độ tối đa ban ngày gắt (dòng tiêu thụ cực đại ≤ 30 mA).";
+        } else {
+          brightNote.textContent = `Mức sáng ${lv}/9 · LED bước sóng 650 ± 15 nm · Thị sai ≤ 2 MOA.`;
+        }
+      }
+
+      let lastFocusedBeforeModal = null;
+      function openReticleModal() {
+        lastFocusedBeforeModal = document.activeElement;
+        reticleModal.classList.add("open");
+        reticleModal.setAttribute("aria-hidden", "false");
+        renderReticle();
+        document.getElementById("close-reticle").focus();
+      }
+      function closeReticleModal() {
+        if (!reticleModal.classList.contains("open")) return;
+        reticleModal.classList.remove("open");
+        reticleModal.setAttribute("aria-hidden", "true");
+        if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function") {
+          lastFocusedBeforeModal.focus();
+        }
+      }
+      document.getElementById("btn-reticle").addEventListener("click", openReticleModal);
+      document.getElementById("close-reticle").addEventListener("click", closeReticleModal);
+      reticleModal.addEventListener("click", (e) => {
+        if (e.target === reticleModal) closeReticleModal();
+      });
+
+      // Focus Trap inside Reticle Modal + Global Keyboard Shortcuts
+      document.addEventListener("keydown", (e) => {
+        const modalOpen = reticleModal.classList.contains("open");
+        if (modalOpen) {
+          if (e.key === "Escape") {
+            e.preventDefault();
+            closeReticleModal();
+            return;
+          }
+          if (e.key === "Tab") {
+            const focusables = Array.from(reticleModal.querySelectorAll('button, input, [tabindex]:not([tabindex="-1"])'))
+              .filter((el) => !el.disabled && el.offsetParent !== null);
+            if (!focusables.length) return;
+            const first = focusables[0];
+            const last = focusables[focusables.length - 1];
+            if (e.shiftKey && document.activeElement === first) {
+              e.preventDefault();
+              last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+              e.preventDefault();
+              first.focus();
+            }
+          }
+          return;
+        }
+
+        if (e.key === "Escape") {
+          if (STATE.selectedId) {
+            selectPart(null);
+          } else if (drawer.classList.contains("open")) {
+            drawer.classList.remove("open");
+            const dBtn = document.getElementById("btn-drawer");
+            dBtn.classList.remove("active");
+            dBtn.setAttribute("aria-expanded", "false");
+            dBtn.setAttribute("aria-pressed", "false");
+          } else if (document.body.classList.contains("is-embedded") && window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "KBN_CLOSE_3D" }, "*");
+          }
+          return;
+        }
+
+        const tag = document.activeElement ? document.activeElement.tagName : "";
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        if (e.ctrlKey || e.metaKey || e.altKey) return;
+
+        if (e.key === "ArrowLeft") {
+          e.preventDefault();
+          const idx = STATE.selectedId ? PARTS_SPEC.findIndex((p) => p.id === STATE.selectedId) : 0;
+          selectPart(PARTS_SPEC[(idx - 1 + PARTS_SPEC.length) % PARTS_SPEC.length].id);
+        } else if (e.key === "ArrowRight") {
+          e.preventDefault();
+          const idx = STATE.selectedId ? PARTS_SPEC.findIndex((p) => p.id === STATE.selectedId) : -1;
+          selectPart(PARTS_SPEC[(idx + 1) % PARTS_SPEC.length].id);
+        } else {
+          const k = e.key.toLowerCase();
+          if (k === "x") {
+            e.preventDefault();
+            document.getElementById("btn-xray").click();
+          } else if (k === "c") {
+            e.preventDefault();
+            document.getElementById("btn-cad").click();
+          } else if (k === "l") {
+            e.preventDefault();
+            document.getElementById("btn-ray").click();
+          } else if (k === "h") {
+            e.preventDefault();
+            if (STATE.selectedId) {
+              togglePartVisibility(STATE.selectedId);
+            } else if (STATE.hiddenIds.size > 0) {
+              showAllBtn.click();
+            }
+          } else if (k === "r") {
+            e.preventDefault();
+            document.getElementById("btn-reset").click();
+          }
+        }
+      });
+      document.getElementById("reticle-modes").addEventListener("click", (e) => {
+        const btn = e.target.closest(".mode-btn");
+        if (!btn) return;
+        STATE.reticleMode = Number(btn.dataset.mode);
+        document.querySelectorAll("#reticle-modes .mode-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        renderReticle();
+      });
+      brightSlider.addEventListener("input", () => {
+        STATE.brightness = Number(brightSlider.value);
+        renderReticle();
+      });
+
+      /* ===================== ON-DEMAND RENDERING ENGINE ===================== */
+      let rafId = null;
+      const lastCamPos = new THREE.Vector3();
+      const lastTarget = new THREE.Vector3();
+
+      function requestRender() {
+        if (rafId !== null) return;
+        rafId = requestAnimationFrame(renderFrame);
+      }
+
+      let dprRestoreTimer = null;
+      function enterFastInteractionMode() {
+        if (dprRestoreTimer) {
+          clearTimeout(dprRestoreTimer);
+          dprRestoreTimer = null;
+        }
+        document.body.classList.add("is-interacting");
+        if (renderer.getPixelRatio() !== LOW_DPR) {
+          renderer.setPixelRatio(LOW_DPR);
+        }
+      }
+      function scheduleCrispRestore() {
+        if (dprRestoreTimer) clearTimeout(dprRestoreTimer);
+        dprRestoreTimer = setTimeout(() => {
+          dprRestoreTimer = null;
+          document.body.classList.remove("is-interacting");
+          if (renderer.getPixelRatio() !== HIGH_DPR) {
+            renderer.setPixelRatio(HIGH_DPR);
+          }
+          requestRender();
+        }, 140);
+      }
+
+      controls.addEventListener("start", enterFastInteractionMode);
+      controls.addEventListener("end", scheduleCrispRestore);
+      controls.addEventListener("change", requestRender);
+      explodeSlider.addEventListener("pointerdown", enterFastInteractionMode);
+      explodeSlider.addEventListener("pointerup", scheduleCrispRestore);
+      explodeSlider.addEventListener("pointercancel", scheduleCrispRestore);
+
+      window.addEventListener("resize", () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        requestRender();
+      });
+
+      function renderFrame() {
+        rafId = null;
+        let keepGoing = false;
+
+        // Smooth 2-stage explode convergence (only updates transforms when explode actually changes)
+        const prevExplode = STATE.explode;
+        const diffEx = STATE.targetExplode - STATE.explode;
+        if (prefersReducedMotion()) {
+          STATE.explode = STATE.targetExplode;
+        } else if (Math.abs(diffEx) > 0.0006) {
+          STATE.explode += diffEx * 0.14;
+          keepGoing = true;
+        } else if (STATE.explode !== STATE.targetExplode) {
+          STATE.explode = STATE.targetExplode;
+        }
+
+        if (STATE.explode !== prevExplode) {
+          const t1 = Math.min(1, STATE.explode * 2);
+          const t2 = Math.max(0, (STATE.explode - 0.5) * 2);
+          const s1 = t1 * t1 * (3 - 2 * t1);
+          const s2 = t2 * t2 * (3 - 2 * t2);
+          partNodes.forEach(({ group }) => {
+            const base = group.userData.basePos;
+            const e1 = group.userData.explodeVec1;
+            const e2 = group.userData.explodeVec2;
+            group.position.set(
+              base.x + e1.x * s1 + e2.x * s2,
+              base.y + e1.y * s1 + e2.y * s2,
+              base.z + e1.z * s1 + e2.z * s2
+            );
+          });
+          if (STATE.showRay) {
+            updateOpticalRayGeometry();
+          }
+        }
+
+        // Smooth camera preset animation
+        if (STATE.camAnim) {
+          camera.position.lerp(STATE.camAnim.endPos, 0.12);
+          controls.target.lerp(STATE.camAnim.endTarget, 0.12);
+          if (camera.position.distanceTo(STATE.camAnim.endPos) < 0.025 && controls.target.distanceTo(STATE.camAnim.endTarget) < 0.025) {
+            camera.position.copy(STATE.camAnim.endPos);
+            controls.target.copy(STATE.camAnim.endTarget);
+            STATE.camAnim = null;
+          } else {
+            keepGoing = true;
+          }
+        }
+
+        lastCamPos.copy(camera.position);
+        lastTarget.copy(controls.target);
+        controls.update();
+        if (lastCamPos.distanceToSquared(camera.position) > 1e-7 || lastTarget.distanceToSquared(controls.target) > 1e-7) {
+          keepGoing = true;
+        }
+
+        renderer.render(scene, camera);
+        if (keepGoing) {
+          rafId = requestAnimationFrame(renderFrame);
+        }
+      }
+
+      const backReportBtn = document.getElementById("btn-back-report");
+      if (backReportBtn) {
+        backReportBtn.addEventListener("click", () => {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "KBN_CLOSE_3D" }, "*");
+          }
+        });
+      }
+
+      const _origApplyTheme = applyTheme;
+      applyTheme = function (t, silent) {
+        _origApplyTheme(t);
+        if (!silent && window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "KBN_THEME_CHANGED", theme: t }, "*");
+        }
+      };
+
+      window.addEventListener("message", (ev) => {
+        const msg = ev.data;
+        if (!msg || msg.type !== "KBN_CMD") return;
+        if (msg.action === "embeddedMode") {
+          document.body.classList.toggle("is-embedded", Boolean(msg.active));
+          document.documentElement.classList.toggle("in-host-frame", Boolean(msg.inHostFrame));
+        } else if (msg.action === "theme" && (msg.theme === "light" || msg.theme === "dark")) {
+          applyTheme(msg.theme, true);
+        } else if (msg.action === "selectPart" && msg.partId) {
+          STATE.heatmap = "real";
+          document.querySelectorAll(".heat-pill").forEach((b) => b.classList.toggle("active", b.dataset.heat === "real"));
+          STATE.filterSub = "all";
+          document.querySelectorAll(".sub-pill").forEach((b) => b.classList.toggle("active", b.dataset.sub === "all"));
+          STATE.hiddenIds.delete(msg.partId);
+          updateHiddenUI();
+          selectPart(msg.partId);
+        } else if (msg.action === "heatmap" && msg.mode) {
+          selectPart(null);
+          STATE.heatmap = msg.mode;
+          document.querySelectorAll(".heat-pill").forEach((b) => b.classList.toggle("active", b.dataset.heat === msg.mode));
+          const heatTabBtn = document.querySelector('#dock-tabs .seg-btn[data-tab="heat"]');
+          if (heatTabBtn) heatTabBtn.click();
+          setDockCollapsed(false);
+          updateMaterialsVisual();
+        } else if (msg.action === "ray") {
+          selectPart(null);
+          STATE.showRay = true;
+          const rBtn = document.getElementById("btn-ray");
+          rBtn.classList.add("active");
+          rBtn.setAttribute("aria-pressed", "true");
+          STATE.xray = true;
+          const xBtn = document.getElementById("btn-xray");
+          xBtn.classList.add("active");
+          xBtn.setAttribute("aria-pressed", "true");
+          animateCameraTo("sideRight");
+          updateMaterialsVisual();
+        } else if (msg.action === "reticle") {
+          openReticleModal();
+        } else if (msg.action === "reset") {
+          document.getElementById("btn-reset").click();
+        }
+      });
+
+      buildDrawer();
+      applyTheme("light", true);
+      updateMaterialsVisual();
+      requestRender();
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "KBN_3D_READY" }, "*");
+      }
+    })();
+  </script>
+</body>
+</html>

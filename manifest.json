@@ -1,21 +1,22 @@
 {
-  "name": "KBN-M1 • Chẩn Đoán & Sáng Kiến",
-  "short_name": "KBN-M1",
+  "name": "KBN-M1 · Luận Chứng, 3D & Xưởng Sáng Kiến (Z181)",
+  "short_name": "KBN-M1 Z181",
+  "description": "Hồ sơ Luận chứng kỹ thuật V2.0, Mô hình 3D tương tác 30 chi tiết và Xưởng Chẩn đoán & Sáng kiến cải tiến KBN-M1 (Nhà máy Z181).",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0b0f14",
-  "theme_color": "#0b0f14",
   "orientation": "portrait-primary",
+  "background_color": "#f5f5f7",
+  "theme_color": "#f5f5f7",
   "icons": [
     {
-      "src": "./icon-192.png",
+      "src": "./icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "./icon-512.png",
+      "src": "./icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
