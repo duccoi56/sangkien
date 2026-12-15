@@ -1743,6 +1743,31 @@
       font-size: 14px;
       cursor: pointer;
     }
+
+    /* === iPhone Standalone PWA Safe-Area Fix (Notch / Dynamic Island & Home Indicator) === */
+    .ios-navbar {
+      height: calc(var(--nav-h) + env(safe-area-inset-top, 0px)) !important;
+      padding-top: env(safe-area-inset-top, 0px) !important;
+      padding-left: max(14px, env(safe-area-inset-left, 0px)) !important;
+      padding-right: max(14px, env(safe-area-inset-right, 0px)) !important;
+      padding-bottom: 0 !important;
+      border-bottom: 0.5px solid var(--separator);
+    }
+    .tab-pane {
+      padding-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 12px) !important;
+      padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 28px) !important;
+    }
+    #workshop-stage {
+      padding-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 14px) !important;
+      padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 28px) !important;
+    }
+    .ios-tabbar {
+      height: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px)) !important;
+      padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    }
+    #workshop-tabbar {
+      grid-template-columns: repeat(4, 1fr) !important;
+    }
   </style>
 </head>
 <body>
