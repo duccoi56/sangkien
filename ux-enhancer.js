@@ -1,0 +1,400 @@
+/**
+ * KBN-M1 Unified UX/UI Enhancer (iPhone 13 Pro Max & Z181 Shop-Floor / Briefing)
+ * - Group 1: Sticky 1st-column tables + scroll-fade + Card/Table toggle, Shop Mode sync & Wake Lock, Zero-jitter floating scroll pill
+ * - Group 2: Interactive P01-P30 Part Bottom Sheet (3D X-Ray + FMEA cross-filter + Innovation cross-filter), iOS keyboard guard for Sticky Detail Bar
+ * - Group 3: Briefing Mode (Trình chiếu Hội đồng) + Verified Data Progress Bar sync
+ */
+(function (global) {
+  'use strict';
+
+  let wakeLockSentinel = null;
+
+  async function syncWakeLock(active) {
+    try {
+      if (!('wakeLock' in navigator)) return;
+      if (active) {
+        if (!wakeLockSentinel) {
+          wakeLockSentinel = await navigator.wakeLock.request('screen');
+          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+        }
+      } else if (wakeLockSentinel) {
+        await wakeLockSentinel.release();
+        wakeLockSentinel = null;
+      }
+    } catch (e) { /* Safe fallback on unsupported browsers */ }
+  }
+
+  // Re-acquire Wake Lock when returning to foreground on iOS Safari PWA
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'visible' && document.body.classList.contains('shop-mode')) {
+      syncWakeLock(true);
+    }
+  });
+
+  function setShopModeGlobal(enabled, silent) {
+    const on = !!enabled;
+    document.body.classList.toggle('shop-mode', on);
+    try { localStorage.setItem('kbn_shop_mode', on ? '1' : '0'); } catch (e) {}
+    document.querySelectorAll('[data-shop-mode-toggle], #btn-shop-mode').forEach((btn) => {
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', String(on));
+      if (btn.dataset.shopModeToggle === 'pill') {
+        btn.textContent = on ? 'Chế độ Xưởng: BẬT' : 'Chế độ Xưởng';
+      }
+    });
+    syncWakeLock(on);
+    if (!silent && global.kbnShowToast) {
+      global.kbnShowToast(on ? 'Đã bật Chế độ Xưởng (chữ lớn, giữ sáng)' : 'Đã tắt Chế độ Xưởng');
+    }
+  }
+  global.kbnSetShopMode = setShopModeGlobal;
+
+  /* =========================================================
+   * GROUP 1A: Wide Table Sticky-Column Scroll-Fade + Vertical Card Toggle
+   * (Runs non-invasively at runtime so #tab-stage HTML stays 100% Zero-Loss)
+   * ========================================================= */
+  function enhanceWideTables() {
+    const wraps = document.querySelectorAll('.table-wrap');
+    wraps.forEach((wrap, idx) => {
+      if (wrap.dataset.uxEnhanced === '1') return;
+      const table = wrap.querySelector('table');
+      if (!table) return;
+      const headerRow = table.querySelector('thead tr');
+      if (!headerRow) return;
+      const headers = Array.from(headerRow.querySelectorAll('th'));
+      // Guard edge case: skip tables with <3 columns or colspan headers
+      if (headers.length < 3 || headers.some((th) => th.colSpan > 1)) return;
+      const bodyRows = Array.from(table.querySelectorAll('tbody tr'));
+      if (bodyRows.length === 0) return;
+
+      wrap.dataset.uxEnhanced = '1';
+      wrap.classList.add('ux-sticky-table');
+
+      // Update right scroll-fade indicator dynamically
+      function updateFade() {
+        const scrollable = wrap.scrollWidth > wrap.clientWidth + 4;
+        const atEnd = wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 4;
+        wrap.classList.toggle('ux-has-more-right', scrollable && !atEnd);
+      }
+      wrap.addEventListener('scroll', updateFade, { passive: true });
+      window.addEventListener('resize', updateFade, { passive: true });
+      setTimeout(updateFade, 120);
+
+      // Build companion Vertical Card view (lossless, toggleable)
+      const colLabels = headers.map((th) => th.textContent.trim());
+      const cardsEl = document.createElement('div');
+      cardsEl.className = 'ux-table-cards';
+      cardsEl.id = 'ux-table-cards-' + idx;
+      cardsEl.style.display = 'none';
+
+      const cardsHtml = bodyRows.map((tr) => {
+        const cells = Array.from(tr.querySelectorAll('td, th'));
+        if (cells.length < 2) return '';
+        const titleHtml = cells[0].innerHTML;
+        const rowsHtml = cells.slice(1).map((td, ci) => {
+          const label = colLabels[ci + 1] || ('Cột ' + (ci + 2));
+          return '<div class="ux-tc-row"><span class="ux-tc-label">' + label + '</span><span class="ux-tc-val">' + td.innerHTML + '</span></div>';
+        }).join('');
+        return '<div class="ux-tc-card"><div class="ux-tc-title">' + titleHtml + '</div>' + rowsHtml + '</div>';
+      }).join('');
+      cardsEl.innerHTML = cardsHtml;
+
+      // Insert compact toggle bar right before .table-wrap
+      const bar = document.createElement('div');
+      bar.className = 'ux-table-toolbar';
+      bar.innerHTML =
+        '<span class="ux-table-hint">Vuốt bảng ngang hoặc đổi dạng thẻ dọc</span>' +
+        '<button type="button" class="ux-table-mode-btn" data-mode="table">Xem dạng thẻ dọc</button>';
+
+      const modeBtn = bar.querySelector('.ux-table-mode-btn');
+      modeBtn.addEventListener('click', () => {
+        const toCards = modeBtn.dataset.mode === 'table';
+        modeBtn.dataset.mode = toCards ? 'cards' : 'table';
+        modeBtn.textContent = toCards ? 'Xem bảng ngang' : 'Xem dạng thẻ dọc';
+        modeBtn.classList.toggle('active', toCards);
+        wrap.style.display = toCards ? 'none' : '';
+        cardsEl.style.display = toCards ? 'grid' : 'none';
+        if (!toCards) setTimeout(updateFade, 50);
+      });
+
+      wrap.parentNode.insertBefore(bar, wrap);
+      wrap.parentNode.insertBefore(cardsEl, wrap.nextSibling);
+    });
+  }
+
+  /* =========================================================
+   * GROUP 1B: Zero-Jitter Floating Scroll Pill in Workshop
+   * ========================================================= */
+  function initScrollPill() {
+    const wsStage = document.getElementById('workshop-stage');
+    if (!wsStage || document.getElementById('ws-scroll-pill')) return;
+
+    const pill = document.createElement('div');
+    pill.id = 'ws-scroll-pill';
+    pill.className = 'ws-scroll-pill';
+    pill.innerHTML =
+      '<button type="button" class="ws-sp-btn" id="ws-sp-top">↑ Đầu trang</button>' +
+      '<button type="button" class="ws-sp-btn" id="ws-sp-search">Tìm nhanh</button>' +
+      '<button type="button" class="ws-sp-btn" data-shop-mode-toggle="mini" aria-pressed="false">Xưởng</button>';
+    document.body.appendChild(pill);
+
+    let ticking = false;
+    function updatePill() {
+      ticking = false;
+      const inWorkshop = document.body.getAttribute('data-workspace') === 'workshop';
+      const inDetail = !!(document.getElementById('btn-inno-back') || document.getElementById('btn-fmea-back'));
+      const show = inWorkshop && !inDetail && wsStage.scrollTop > 220;
+      pill.classList.toggle('visible', show);
+    }
+
+    wsStage.addEventListener('scroll', () => {
+      if (!ticking) {
+        ticking = true;
+        requestAnimationFrame(updatePill);
+      }
+    }, { passive: true });
+
+    document.getElementById('ws-sp-top').addEventListener('click', () => {
+      wsStage.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    document.getElementById('ws-sp-search').addEventListener('click', () => {
+      wsStage.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(() => {
+        const activePane = document.querySelector('#workshop-stage .ws-pane.active');
+        const input = activePane && activePane.querySelector('input[type="search"]');
+        if (input) input.focus();
+      }, 240);
+    });
+
+    // Keep pill hidden when workspace changes
+    const obs = new MutationObserver(updatePill);
+    obs.observe(document.body, { attributes: true, attributeFilter: ['data-workspace'] });
+  }
+
+  /* =========================================================
+   * GROUP 2A: Interactive P01-P30 Part Bottom Sheet
+   * ========================================================= */
+  function ensurePartSheet() {
+    let sheet = document.getElementById('kbn-part-sheet');
+    if (sheet) return sheet;
+
+    const backdrop = document.createElement('div');
+    backdrop.id = 'kbn-part-backdrop';
+    backdrop.className = 'kbn-sheet-backdrop';
+    backdrop.setAttribute('aria-hidden', 'true');
+
+    sheet = document.createElement('div');
+    sheet.id = 'kbn-part-sheet';
+    sheet.className = 'kbn-bottom-sheet';
+    sheet.setAttribute('role', 'dialog');
+    sheet.setAttribute('aria-modal', 'true');
+    sheet.setAttribute('aria-hidden', 'true');
+    sheet.innerHTML =
+      '<div class="kbn-sheet-handle" aria-hidden="true"></div>' +
+      '<div class="kbn-sheet-body" id="kbn-part-sheet-body"></div>';
+
+    document.body.appendChild(backdrop);
+    document.body.appendChild(sheet);
+
+    function closeSheet() {
+      backdrop.classList.remove('open');
+      sheet.classList.remove('open');
+      backdrop.setAttribute('aria-hidden', 'true');
+      sheet.setAttribute('aria-hidden', 'true');
+    }
+    backdrop.addEventListener('click', closeSheet);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet();
+    });
+
+    // Swipe down on sheet to close
+    let sy = 0;
+    sheet.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 1) sy = e.touches[0].clientY;
+    }, { passive: true });
+    sheet.addEventListener('touchend', (e) => {
+      if (e.changedTouches.length === 1 && (e.changedTouches[0].clientY - sy) > 55) closeSheet();
+    }, { passive: true });
+
+    sheet._close = closeSheet;
+    return sheet;
+  }
+
+  function openPartSheet(partId) {
+    const TRUTH = global.KBN_M1_TRUTH;
+    if (!TRUTH || !partId) return;
+    const pid = String(partId).toLowerCase();
+    const part = TRUTH.parts.find((p) => p.id === pid);
+    if (!part) return;
+    const sub = TRUTH.subsystems.find((s) => s.id === part.sub);
+
+    // Count related FMEA trees & initiatives live
+    const fmeaAll = (global.KBN_FMEA_DATA && global.KBN_FMEA_DATA.trees) ? global.KBN_FMEA_DATA.trees : [];
+    const fmeaCount = fmeaAll.filter((t) => (t.partIds || []).includes(pid)).length;
+    const innoAll = (global.KBN_INNO_DATA && global.KBN_INNO_DATA.items) ? global.KBN_INNO_DATA.items : [];
+    const innoCount = innoAll.filter((x) => (x.partIds || []).includes(pid)).length;
+
+    const sheet = ensurePartSheet();
+    const backdrop = document.getElementById('kbn-part-backdrop');
+    const body = document.getElementById('kbn-part-sheet-body');
+
+    body.innerHTML =
+      '<div class="kbn-sheet-head">' +
+        '<div>' +
+          '<div class="ws-kicker" style="margin-bottom:3px">' + pid.toUpperCase() + ' · ' + (sub ? sub.code + '. ' + sub.name : 'KBN-M1') + '</div>' +
+          '<h3 class="kbn-sheet-title">' + part.name + '</h3>' +
+        '</div>' +
+        '<button type="button" class="kbn-sheet-close" id="kbn-sheet-close-btn" aria-label="Đóng">×</button>' +
+      '</div>' +
+      '<p class="kbn-sheet-meta"><strong>Định hướng PA1 (M1A):</strong> ' + part.pa1 + '</p>' +
+      '<div class="kbn-sheet-actions">' +
+        '<button type="button" class="kbn-sheet-action primary" data-sheet-act="3d" data-pid="' + pid + '">' +
+          '<span>Mở trên Mô hình 3D (X-Ray)</span><span class="kbn-sheet-badge">3D ›</span>' +
+        '</button>' +
+        '<button type="button" class="kbn-sheet-action" data-sheet-act="fmea" data-pid="' + pid + '"' + (fmeaCount === 0 ? ' disabled' : '') + '>' +
+          '<span>Xem cây chẩn đoán FMEA liên quan</span><span class="kbn-sheet-badge">' + fmeaCount + ' cây ›</span>' +
+        '</button>' +
+        '<button type="button" class="kbn-sheet-action" data-sheet-act="inno" data-pid="' + pid + '"' + (innoCount === 0 ? ' disabled' : '') + '>' +
+          '<span>Xem sáng kiến cải tiến liên quan</span><span class="kbn-sheet-badge">' + innoCount + ' mục ›</span>' +
+        '</button>' +
+      '</div>';
+
+    document.getElementById('kbn-sheet-close-btn').addEventListener('click', () => sheet._close());
+    body.querySelectorAll('[data-sheet-act]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const act = btn.dataset.sheetAct;
+        const targetPid = btn.dataset.pid;
+        sheet._close();
+        if (act === '3d') {
+          // Trigger existing 3D deep-link listener
+          const tmp = document.createElement('button');
+          tmp.setAttribute('data-open-3d-part', targetPid);
+          tmp.style.display = 'none';
+          document.body.appendChild(tmp);
+          tmp.click();
+          tmp.remove();
+        } else if (act === 'fmea' && global.KBN_FMEA_ENGINE && global.KBN_FMEA_ENGINE.filterByPart) {
+          if (global.kbnSwitchWorkspace) global.kbnSwitchWorkspace('workshop', 'fmea');
+          global.KBN_FMEA_ENGINE.filterByPart(targetPid);
+          if (global.kbnShowToast) global.kbnShowToast('Đang lọc FMEA theo ' + targetPid.toUpperCase());
+        } else if (act === 'inno' && global.KBN_INNO_ENGINE && global.KBN_INNO_ENGINE.filterByPart) {
+          if (global.kbnSwitchWorkspace) global.kbnSwitchWorkspace('workshop', 'inno');
+          global.KBN_INNO_ENGINE.filterByPart(targetPid);
+          if (global.kbnShowToast) global.kbnShowToast('Đang lọc Sáng kiến theo ' + targetPid.toUpperCase());
+        }
+      });
+    });
+
+    backdrop.classList.add('open');
+    sheet.classList.add('open');
+    backdrop.setAttribute('aria-hidden', 'false');
+    sheet.setAttribute('aria-hidden', 'false');
+  }
+  global.kbnOpenPartSheet = openPartSheet;
+
+  /* =========================================================
+   * GROUP 2B: iOS Soft Keyboard Guard for Sticky Detail Bar
+   * ========================================================= */
+  let kbdBlurTimer = null;
+  document.addEventListener('focusin', (e) => {
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
+      clearTimeout(kbdBlurTimer);
+      document.body.classList.add('kbd-open');
+    }
+  });
+  document.addEventListener('focusout', (e) => {
+    if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) {
+      clearTimeout(kbdBlurTimer);
+      kbdBlurTimer = setTimeout(() => {
+        const active = document.activeElement;
+        if (!active || !/^(INPUT|TEXTAREA|SELECT)$/.test(active.tagName)) {
+          document.body.classList.remove('kbd-open');
+        }
+      }, 140);
+    }
+  });
+
+  /* =========================================================
+   * GROUP 3: Briefing Mode (Trình chiếu Hội đồng)
+   * ========================================================= */
+  function initBriefingMode() {
+    const btn = document.getElementById('btn-briefing-mode');
+    if (!btn) return;
+
+    let exitPill = document.getElementById('briefing-exit-pill');
+    if (!exitPill) {
+      exitPill = document.createElement('button');
+      exitPill.id = 'briefing-exit-pill';
+      exitPill.type = 'button';
+      exitPill.className = 'briefing-exit-pill';
+      exitPill.textContent = 'Thoát Trình chiếu ×';
+      document.body.appendChild(exitPill);
+    }
+
+    function setBriefing(on, silent) {
+      const active = !!on;
+      document.documentElement.classList.toggle('briefing-mode', active);
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+      exitPill.classList.toggle('visible', active);
+      if (!silent && global.kbnShowToast) {
+        global.kbnShowToast(active ? 'Chế độ Trình chiếu Hội đồng: BẬT' : 'Đã thoát Chế độ Trình chiếu');
+      }
+    }
+
+    btn.addEventListener('click', () => {
+      setBriefing(!document.documentElement.classList.contains('briefing-mode'));
+    });
+    exitPill.addEventListener('click', () => setBriefing(false));
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && document.documentElement.classList.contains('briefing-mode')) {
+        setBriefing(false);
+      }
+    });
+  }
+
+  /* =========================================================
+   * Global Delegated Clicks (Part Sheet + Shop Mode + Gaps Jump)
+   * ========================================================= */
+  document.addEventListener('click', (e) => {
+    const partBtn = e.target.closest('[data-part-sheet]');
+    if (partBtn) {
+      e.preventDefault();
+      e.stopPropagation();
+      openPartSheet(partBtn.dataset.partSheet);
+      return;
+    }
+    const shopToggle = e.target.closest('[data-shop-mode-toggle]');
+    if (shopToggle) {
+      e.preventDefault();
+      setShopModeGlobal(!document.body.classList.contains('shop-mode'));
+      return;
+    }
+    const gapsJump = e.target.closest('[data-jump-gaps]');
+    if (gapsJump) {
+      e.preventDefault();
+      if (global.kbnSwitchWorkspace) global.kbnSwitchWorkspace('workshop', 'fmea');
+      if (global.KBN_FMEA_ENGINE && global.KBN_FMEA_ENGINE.openGaps) {
+        global.KBN_FMEA_ENGINE.openGaps();
+      }
+      if (global.kbnShowToast) global.kbnShowToast('4 hạng mục cần đo thực nghiệm Z181');
+    }
+  });
+
+  function initAll() {
+    enhanceWideTables();
+    initScrollPill();
+    initBriefingMode();
+    try {
+      if (localStorage.getItem('kbn_shop_mode') === '1') {
+        setShopModeGlobal(true, true);
+      }
+    } catch (e) {}
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initAll);
+  } else {
+    initAll();
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

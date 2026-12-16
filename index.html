@@ -1744,30 +1744,371 @@
       cursor: pointer;
     }
 
-    /* === iPhone Standalone PWA Safe-Area Fix (Notch / Dynamic Island & Home Indicator) === */
+    /* === iPhone 13 Pro Max Flush Tabbar + Full Workshop UI/UX Parity === */
+    html, body {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      overscroll-behavior: none;
+    }
+    .ios-shell {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      max-width: 860px;
+      margin: 0 auto;
+      height: 100%;
+    }
     .ios-navbar {
+      position: fixed !important;
+      top: 0 !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      width: 100% !important;
+      max-width: 860px !important;
       height: calc(var(--nav-h) + env(safe-area-inset-top, 0px)) !important;
       padding-top: env(safe-area-inset-top, 0px) !important;
       padding-left: max(14px, env(safe-area-inset-left, 0px)) !important;
       padding-right: max(14px, env(safe-area-inset-right, 0px)) !important;
       padding-bottom: 0 !important;
       border-bottom: 0.5px solid var(--separator);
+      box-sizing: border-box !important;
+    }
+    .ios-toast {
+      position: fixed !important;
+      top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 10px) !important;
     }
     .tab-pane {
       padding-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 12px) !important;
-      padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 28px) !important;
+      padding-bottom: 78px !important;
     }
     #workshop-stage {
-      padding-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 14px) !important;
-      padding-bottom: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px) + 28px) !important;
+      padding-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 12px) !important;
+      padding-bottom: 78px !important;
     }
+    /* Flush bottom tabbar: zero dead white space underneath on iPhone 13 Pro Max */
     .ios-tabbar {
-      height: calc(var(--tab-h) + env(safe-area-inset-bottom, 0px)) !important;
-      padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+      position: fixed !important;
+      bottom: 0 !important;
+      left: 50% !important;
+      transform: translateX(-50%) !important;
+      width: 100% !important;
+      max-width: 860px !important;
+      height: 58px !important;
+      padding: 4px 0 6px !important;
+      align-items: center !important;
+      box-sizing: border-box !important;
     }
     #workshop-tabbar {
       grid-template-columns: repeat(4, 1fr) !important;
     }
+    /* Isolated workshop tab button class so Luận chứng JS never strips its active state */
+    .ws-tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--label-tertiary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      height: 100%;
+      width: 100%;
+      padding: 0;
+      margin: 0;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 500;
+      transition: color 0.16s ease, transform 0.14s ease;
+      position: relative;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ws-tab-btn svg {
+      width: 22px;
+      height: 22px;
+      stroke-width: 1.85;
+      flex-shrink: 0;
+    }
+    .ws-tab-btn.active {
+      color: var(--blue) !important;
+      font-weight: 600;
+    }
+    .ws-tab-btn:active {
+      transform: scale(0.92);
+    }
+    /* Apple HIG Segmented Control for Workshop (matches Luận chứng Phương án tab) */
+    .ws-segmented {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 2px;
+      padding: 3px;
+      margin-top: 12px;
+      border-radius: 11px;
+      background: var(--bg-tertiary);
+    }
+    .ws-seg-item {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--label-secondary);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      padding: 7px 6px;
+      border-radius: 8.5px;
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: background 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ws-seg-item.active {
+      background: var(--bg-elevated);
+      color: var(--label-primary);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.10);
+    }
+    [data-theme="dark"] .ws-seg-item.active {
+      background: #2c313d;
+      color: #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
+    }
+    /* Directional swipe animations for Workshop panes */
+    @keyframes wsSlideFromRight {
+      from { opacity: 0.35; transform: translateX(22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    @keyframes wsSlideFromLeft {
+      from { opacity: 0.35; transform: translateX(-22px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .ws-pane.slide-right { animation: wsSlideFromRight 0.22s var(--spring); }
+    .ws-pane.slide-left { animation: wsSlideFromLeft 0.22s var(--spring); }
+  
+    /* === UX Optimization Package (Groups 1, 2, 3) === */
+    .ux-table-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 8px 2px 6px;
+    }
+    .ux-table-hint { font-size: 11.5px; color: var(--label-tertiary); }
+    .ux-table-mode-btn {
+      appearance: none;
+      border: 1px solid var(--separator-strong);
+      background: var(--bg-elevated);
+      color: var(--blue);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      min-height: 30px;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .ux-table-mode-btn.active { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+    .table-wrap.ux-sticky-table { position: relative; -webkit-overflow-scrolling: touch; }
+    .table-wrap.ux-sticky-table.ux-has-more-right::after {
+      content: "";
+      position: sticky;
+      top: 0; right: 0; float: right;
+      width: 24px; height: 100%; margin-left: -24px;
+      pointer-events: none;
+      background: linear-gradient(to left, var(--bg-elevated) 10%, transparent);
+    }
+    .table-wrap.ux-sticky-table th:first-child,
+    .table-wrap.ux-sticky-table td:first-child {
+      position: sticky; left: 0; z-index: 2;
+      background: var(--bg-elevated);
+      box-shadow: 2px 0 6px -2px rgba(0, 0, 0, 0.08);
+    }
+    [data-theme="dark"] .table-wrap.ux-sticky-table th:first-child,
+    [data-theme="dark"] .table-wrap.ux-sticky-table td:first-child {
+      box-shadow: 2px 0 8px -2px rgba(0, 0, 0, 0.55);
+    }
+    .ux-table-cards { display: grid; gap: 10px; margin-bottom: 14px; }
+    .ux-tc-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--separator);
+      border-radius: 14px;
+      padding: 12px 14px;
+    }
+    .ux-tc-title {
+      font-size: 14px; font-weight: 700; color: var(--label-primary);
+      padding-bottom: 8px; margin-bottom: 8px;
+      border-bottom: 0.5px solid var(--separator);
+    }
+    .ux-tc-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: 12px; padding: 4px 0; font-size: 13px;
+    }
+    .ux-tc-label { color: var(--label-secondary); font-weight: 600; flex-shrink: 0; max-width: 44%; }
+    .ux-tc-val { color: var(--label-primary); text-align: right; }
+    .ws-scroll-pill {
+      position: fixed;
+      top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 8px);
+      left: 50%;
+      transform: translate(-50%, -18px);
+      z-index: 40;
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 4px; border-radius: 999px;
+      background: var(--bg-glass);
+      backdrop-filter: saturate(180%) blur(18px);
+      -webkit-backdrop-filter: saturate(180%) blur(18px);
+      border: 0.5px solid var(--separator-strong);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+      opacity: 0; pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.22s var(--spring);
+      will-change: transform, opacity;
+    }
+    .ws-scroll-pill.visible { opacity: 1; transform: translate(-50%, 0); pointer-events: auto; }
+    .ws-sp-btn {
+      appearance: none; border: none; background: transparent;
+      color: var(--label-primary); font-family: inherit;
+      font-size: 12px; font-weight: 600;
+      padding: 6px 11px; border-radius: 999px; cursor: pointer; white-space: nowrap;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .ws-sp-btn.active { background: var(--blue); color: #ffffff; }
+    body.shop-mode { font-size: 16.5px; }
+    body.shop-mode .ws-seg-item,
+    body.shop-mode .ws-filter-btn,
+    body.shop-mode .tool-toggle-btn,
+    body.shop-mode .ws-quick-pill,
+    body.shop-mode .inno-sb-btn {
+      min-height: 44px; font-size: 13.5px;
+    }
+    .kbn-part-btn {
+      appearance: none;
+      border: 1px solid rgba(0, 122, 255, 0.28);
+      cursor: pointer; font-family: inherit;
+      transition: transform 0.12s ease, background 0.15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .kbn-part-btn:active { transform: scale(0.92); background: var(--blue); color: #fff; }
+    .kbn-sheet-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(0, 0, 0, 0.36);
+      opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+    }
+    .kbn-sheet-backdrop.open { opacity: 1; pointer-events: auto; }
+    .kbn-bottom-sheet {
+      position: fixed; left: 50%; bottom: 0;
+      transform: translate(-50%, 104%);
+      width: 100%; max-width: 560px; z-index: 95;
+      background: var(--bg-elevated);
+      border-top-left-radius: 22px; border-top-right-radius: 22px;
+      border-top: 0.5px solid var(--separator-strong);
+      box-shadow: 0 -10px 36px rgba(0, 0, 0, 0.22);
+      padding: 10px 18px 22px; box-sizing: border-box;
+      transition: transform 0.28s var(--spring);
+    }
+    .kbn-bottom-sheet.open { transform: translate(-50%, 0); }
+    .kbn-sheet-handle {
+      width: 38px; height: 4.5px; border-radius: 999px;
+      background: var(--separator-strong); margin: 0 auto 12px;
+    }
+    .kbn-sheet-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+    .kbn-sheet-title { font-size: 18px; font-weight: 700; margin: 0; color: var(--label-primary); line-height: 1.3; }
+    .kbn-sheet-close {
+      appearance: none; border: none; width: 32px; height: 32px; border-radius: 50%;
+      background: var(--bg-tertiary); color: var(--label-secondary);
+      font-size: 18px; font-weight: 700; cursor: pointer; flex-shrink: 0;
+    }
+    .kbn-sheet-meta { font-size: 13px; color: var(--label-secondary); margin: 8px 0 14px; line-height: 1.45; }
+    .kbn-sheet-actions { display: grid; gap: 8px; }
+    .kbn-sheet-action {
+      appearance: none; border: 1px solid var(--separator);
+      background: var(--bg-grouped); color: var(--label-primary);
+      border-radius: 13px; padding: 12px 14px; min-height: 46px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: inherit; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+    .kbn-sheet-action.primary { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+    .kbn-sheet-action:disabled { opacity: 0.42; cursor: not-allowed; }
+    .kbn-sheet-action:not(:disabled):active { transform: scale(0.98); }
+    .kbn-sheet-badge { font-size: 12px; font-weight: 700; opacity: 0.88; }
+    .inno-sticky-bar {
+      position: fixed; bottom: 58px; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 860px; z-index: 30;
+      display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px;
+      padding: 8px 14px; box-sizing: border-box;
+      background: var(--bg-tabbar);
+      backdrop-filter: saturate(180%) blur(20px);
+      -webkit-backdrop-filter: saturate(180%) blur(20px);
+      border-top: 0.5px solid var(--separator);
+    }
+    body:not([data-workspace="workshop"]) .inno-sticky-bar,
+    #ws-pane-inno:not(.active) .inno-sticky-bar,
+    body.kbd-open .inno-sticky-bar { display: none !important; }
+    .inno-sb-btn {
+      appearance: none; border: 1px solid var(--separator-strong);
+      background: var(--bg-elevated); color: var(--label-primary);
+      font-family: inherit; font-size: 13px; font-weight: 700;
+      min-height: 44px; border-radius: 12px; cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+    .inno-sb-btn.primary { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+    .inno-sb-btn:active { transform: scale(0.97); }
+    .ws-quick-bar {
+      background: var(--bg-elevated); border: 1px solid var(--separator);
+      border-radius: 16px; padding: 12px 14px; margin-bottom: 12px;
+    }
+    .ws-prog-head {
+      display: flex; justify-content: space-between; align-items: baseline;
+      gap: 8px; font-size: 12.5px; color: var(--label-primary); margin-bottom: 7px;
+    }
+    .ws-prog-sub { font-size: 11.5px; color: var(--label-secondary); }
+    .ws-prog-track {
+      position: relative; height: 7px; border-radius: 999px;
+      background: var(--bg-tertiary); overflow: hidden; margin-bottom: 10px;
+    }
+    .ws-prog-fill-ms {
+      position: absolute; inset: 0 auto 0 0;
+      background: rgba(0, 122, 255, 0.32); border-radius: 999px; transition: width 0.3s ease;
+    }
+    .ws-prog-fill-ver {
+      position: absolute; inset: 0 auto 0 0;
+      background: var(--green); border-radius: 999px; transition: width 0.3s ease;
+    }
+    .ws-quick-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .ws-quick-pill {
+      appearance: none; border: 1px solid var(--separator);
+      background: var(--bg-grouped); color: var(--label-primary);
+      font-family: inherit; font-size: 12px; font-weight: 600;
+      padding: 7px 11px; border-radius: 999px; cursor: pointer; min-height: 34px;
+    }
+    .ws-quick-pill.warn { background: var(--orange-soft); color: var(--orange); border-color: rgba(201, 106, 0, 0.25); }
+    .ws-quick-pill.active { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+    #btn-briefing-mode.active { background: var(--blue); color: #ffffff; }
+    html.briefing-mode .gesture-hint,
+    html.briefing-mode .fmea-search-row,
+    html.briefing-mode .ws-quick-bar,
+    html.briefing-mode .ws-scroll-pill,
+    html.briefing-mode .ux-table-hint { display: none !important; }
+    html.briefing-mode body { font-size: 16px; }
+    html.briefing-mode .ws-title,
+    html.briefing-mode h1 { font-size: 26px !important; }
+    .briefing-exit-pill {
+      position: fixed; right: 14px; bottom: 68px; z-index: 65;
+      appearance: none; border: none;
+      background: var(--label-primary); color: var(--bg-elevated);
+      font-family: inherit; font-size: 12.5px; font-weight: 700;
+      padding: 9px 14px; border-radius: 999px;
+      box-shadow: 0 6px 22px rgba(0, 0, 0, 0.26); cursor: pointer;
+      opacity: 0; transform: translateY(12px); pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.22s var(--spring);
+    }
+    .briefing-exit-pill.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
   </style>
 </head>
 <body>
@@ -1786,6 +2127,11 @@
         <button class="btn-3d-nav" id="btn-open-3d" type="button" aria-label="Mở mô hình 3D tương tác KBN-M1">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
           <span>3D</span>
+        </button>
+        <button class="ios-icon-btn" id="btn-briefing-mode" type="button" aria-label="Chế độ Trình chiếu Hội đồng" title="Trình chiếu Hội đồng" aria-pressed="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
         </button>
         <button class="ios-icon-btn" id="theme-toggle" type="button" aria-label="Chuyển giao diện Sáng/Tối" title="Sáng / Tối">
           <svg id="theme-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -2208,6 +2554,10 @@
     <!-- Workspace 2: Xưởng Sáng Kiến & Chẩn Đoán (Phase 1 Shell powered by KBN_M1_TRUTH) -->
     <main id="workshop-stage" aria-label="Không gian Xưởng Sáng kiến và Chẩn đoán">
       <div class="ws-container">
+        <div class="gesture-hint" id="ws-gesture-hint" style="display:flex">
+          <span>« Vuốt ngang để đổi tab · Chạm mục xem chi tiết · Vuốt phải để trở về</span>
+          <button type="button" id="ws-gesture-close" aria-label="Đóng gợi ý" style="appearance:none;border:none;background:transparent;color:inherit;font-size:16px;font-weight:700;cursor:pointer;padding:0 4px;line-height:1">×</button>
+        </div>
         <!-- Tab 0: Sáng kiến -->
         <section class="ws-pane active" id="ws-pane-inno" data-ws-pane="inno">
           <div class="ws-hero-card">
@@ -2266,25 +2616,25 @@
     </main>
 
     <nav class="ios-tabbar" id="workshop-tabbar" aria-label="Điều hướng Xưởng Sáng kiến">
-      <button class="tab-btn active" type="button" data-ws-tab="inno">
+      <button class="ws-tab-btn active" type="button" data-ws-tab="inno">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/>
         </svg>
         <span>Sáng kiến</span>
       </button>
-      <button class="tab-btn" type="button" data-ws-tab="fmea">
+      <button class="ws-tab-btn" type="button" data-ws-tab="fmea">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
           <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/>
         </svg>
         <span>Chẩn đoán</span>
       </button>
-      <button class="tab-btn" type="button" data-ws-tab="tools">
+      <button class="ws-tab-btn" type="button" data-ws-tab="tools">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
           <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
         </svg>
         <span>Công cụ</span>
       </button>
-      <button class="tab-btn" type="button" data-ws-tab="stats">
+      <button class="ws-tab-btn" type="button" data-ws-tab="stats">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/>
         </svg>
@@ -3646,7 +3996,16 @@
       });
 
       if ("serviceWorker" in navigator && location.protocol === "https:") {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
+        let swReloaded = false;
+        navigator.serviceWorker.addEventListener("controllerchange", () => {
+          if (!swReloaded) {
+            swReloaded = true;
+            window.location.reload();
+          }
+        });
+        navigator.serviceWorker.register("./sw.js?v=9", { updateViaCache: "none" }).then((reg) => {
+          try { reg.update(); } catch (e) {}
+        }).catch(() => {});
       }
     })();
   </script>
@@ -3660,34 +4019,146 @@
       const WS_KEY = 'kbn_m1_active_workspace';
       const WS_TAB_KEY = 'kbn_m1_workshop_tab';
       const switcherBtns = document.querySelectorAll('#ws-switcher [data-ws]');
-      const wsTabBtns = document.querySelectorAll('#workshop-tabbar [data-ws-tab]');
-      const wsPanes = document.querySelectorAll('#workshop-stage [data-ws-pane]');
+      const wsTabBtns = Array.from(document.querySelectorAll('#workshop-tabbar [data-ws-tab]'));
+      const wsPanes = Array.from(document.querySelectorAll('#workshop-stage [data-ws-pane]'));
+      const wsStageEl = document.getElementById('workshop-stage');
+      const WS_TAB_ORDER = ['inno', 'fmea', 'tools', 'stats'];
+      const WS_TAB_TITLES = { inno: 'Sáng kiến', fmea: 'Chẩn đoán', tools: 'Công cụ', stats: 'Thống kê' };
+      let currentWsTab = null;
 
-      function setWorkspace(ws) {
-        const target = ws === 'workshop' ? 'workshop' : 'luan-chung';
-        document.body.setAttribute('data-workspace', target);
-        switcherBtns.forEach((btn) => {
-          const active = btn.dataset.ws === target;
-          btn.classList.toggle('active', active);
-          btn.setAttribute('aria-selected', String(active));
+      // Shared iOS Toast helper for both Luận chứng and Xưởng SK
+      let kbnToastTimer = null;
+      window.kbnShowToast = function (msg) {
+        const toast = document.getElementById('ios-toast');
+        if (!toast || !msg) return;
+        toast.textContent = msg;
+        toast.classList.add('show');
+        clearTimeout(kbnToastTimer);
+        kbnToastTimer = setTimeout(() => toast.classList.remove('show'), 1900);
+      };
+
+      // Dismissible Workshop gesture hint banner (persisted)
+      const wsHintEl = document.getElementById('ws-gesture-hint');
+      const wsHintClose = document.getElementById('ws-gesture-close');
+      try {
+        if (wsHintEl && localStorage.getItem('kbn_ws_hint_hidden') === '1') {
+          wsHintEl.style.display = 'none';
+        }
+      } catch (e) {}
+      if (wsHintClose && wsHintEl) {
+        wsHintClose.addEventListener('click', () => {
+          wsHintEl.style.display = 'none';
+          try { localStorage.setItem('kbn_ws_hint_hidden', '1'); } catch (e) {}
         });
-        try { localStorage.setItem(WS_KEY, target); } catch (e) {}
       }
 
-      function setWorkshopTab(tabName) {
-        const valid = ['inno', 'fmea', 'tools', 'stats'];
-        const target = valid.includes(tabName) ? tabName : 'inno';
+      function setWorkspace(ws) {
+        const isWorkshop = ws === 'workshop';
+        document.body.setAttribute('data-workspace', isWorkshop ? 'workshop' : 'luan-chung');
+        switcherBtns.forEach((b) => {
+          const active = b.dataset.ws === (isWorkshop ? 'workshop' : 'luan-chung');
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        const navTitle = document.getElementById('nav-inline-title');
+        if (navTitle && isWorkshop) {
+          navTitle.textContent = WS_TAB_TITLES[currentWsTab || 'inno'] || 'Xưởng SK';
+        }
+        try { localStorage.setItem(WS_KEY, isWorkshop ? 'workshop' : 'luan-chung'); } catch (e) {}
+      }
+
+      function setWorkshopTab(tabKey, slideDir) {
+        const target = WS_TAB_ORDER.includes(tabKey) ? tabKey : 'inno';
+        // Tap already-active tab -> close open detail or smooth scroll to top (native iOS UITabBarController)
+        if (currentWsTab !== null && target === currentWsTab && !slideDir) {
+          const backBtn = (target === 'inno' && document.getElementById('btn-inno-back')) ||
+                          (target === 'fmea' && document.getElementById('btn-fmea-back'));
+          if (backBtn) {
+            backBtn.click();
+          } else if (wsStageEl) {
+            wsStageEl.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+          return;
+        }
+        const prevIdx = currentWsTab ? WS_TAB_ORDER.indexOf(currentWsTab) : -1;
+        const nextIdx = WS_TAB_ORDER.indexOf(target);
+        const dir = slideDir || (prevIdx !== -1 && nextIdx > prevIdx ? 'right' : (prevIdx !== -1 && nextIdx < prevIdx ? 'left' : ''));
+        currentWsTab = target;
+
         wsTabBtns.forEach((b) => b.classList.toggle('active', b.dataset.wsTab === target));
-        wsPanes.forEach((p) => p.classList.toggle('active', p.dataset.wsPane === target));
+        wsPanes.forEach((p) => {
+          const isTarget = p.dataset.wsPane === target;
+          p.classList.toggle('active', isTarget);
+          p.classList.remove('slide-right', 'slide-left');
+          if (isTarget && dir) {
+            void p.offsetWidth;
+            p.classList.add(dir === 'right' ? 'slide-right' : 'slide-left');
+          }
+        });
+        if (wsStageEl) wsStageEl.scrollTop = 0;
+        const navTitle = document.getElementById('nav-inline-title');
+        if (navTitle && document.body.getAttribute('data-workspace') === 'workshop') {
+          navTitle.textContent = WS_TAB_TITLES[target] || 'Xưởng SK';
+        }
         try { localStorage.setItem(WS_TAB_KEY, target); } catch (e) {}
       }
 
+      window.kbnSwitchWorkspace = function (ws, tabKey) { setWorkspace(ws); if (ws === 'workshop' && tabKey) setWorkshopTab(tabKey); };
       switcherBtns.forEach((btn) => {
         btn.addEventListener('click', () => setWorkspace(btn.dataset.ws));
       });
       wsTabBtns.forEach((btn) => {
         btn.addEventListener('click', () => setWorkshopTab(btn.dataset.wsTab));
       });
+
+      // Horizontal swipe navigation + swipe-right-to-go-back inside Xưởng SK (mirrors Luận chứng)
+      if (wsStageEl) {
+        let touchStartX = 0, touchStartY = 0, touchStartTime = 0, swipeBlocked = false;
+        wsStageEl.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          const t = e.target;
+          swipeBlocked = !!(t && t.closest && t.closest('.ws-sub-filter, .table-wrap, input, textarea, select, [data-no-swipe]'));
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+          touchStartTime = Date.now();
+        }, { passive: true });
+
+        wsStageEl.addEventListener('touchend', (e) => {
+          if (swipeBlocked || e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          const dt = Date.now() - touchStartTime;
+          if (dt > 550 || Math.abs(dx) < 58 || Math.abs(dx) < Math.abs(dy) * 1.45) return;
+
+          // Priority 1: Swipe right while in a detail view -> Go back (like iOS UINavigationController)
+          if (dx > 0) {
+            const innoBack = currentWsTab === 'inno' ? document.getElementById('btn-inno-back') : null;
+            const fmeaBack = currentWsTab === 'fmea' ? document.getElementById('btn-fmea-back') : null;
+            if (innoBack) {
+              innoBack.click();
+              window.kbnShowToast('Đã quay lại danh sách Sáng kiến');
+              return;
+            }
+            if (fmeaBack) {
+              fmeaBack.click();
+              window.kbnShowToast('Đã quay lại danh sách 44 cây FMEA');
+              return;
+            }
+          }
+
+          // Priority 2: Swipe left/right to switch between the 4 Workshop tabs
+          const idx = WS_TAB_ORDER.indexOf(currentWsTab || 'inno');
+          if (dx < 0 && idx < WS_TAB_ORDER.length - 1) {
+            const next = WS_TAB_ORDER[idx + 1];
+            setWorkshopTab(next, 'right');
+            window.kbnShowToast(WS_TAB_TITLES[next]);
+          } else if (dx > 0 && idx > 0) {
+            const prev = WS_TAB_ORDER[idx - 1];
+            setWorkshopTab(prev, 'left');
+            window.kbnShowToast(WS_TAB_TITLES[prev]);
+          }
+        }, { passive: true });
+      }
 
       // Render Ground-Truth 30 parts with direct 3D deep-links
       let activeSub = 'all';
@@ -3782,5 +4253,6 @@
   <script src="./fmea-engine.js"></script>
   <script src="./data-inno.js"></script>
   <script src="./inno-engine.js"></script>
+  <script src="./ux-enhancer.js"></script>
 </body>
 </html>

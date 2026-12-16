@@ -268,13 +268,33 @@
         <div class="ws-kicker">Xưởng Sáng Kiến 2 Tầng · Dữ liệu chuẩn Z181</div>
         <h1 class="ws-title">Kho Sáng Kiến Cải Tiến KBN-M1</h1>
         <p class="ws-sub">Gồm <strong>Tầng 1</strong> (Thiết kế PA1/PA2 từ Luận chứng) và <strong>Tầng 2</strong> (50 khung Đồ gá phân xưởng). Số liệu ước tính cũ hiển thị dạng <em>chữ mờ tham khảo</em> và bị khóa khỏi báo cáo ROI cho tới khi bạn xác nhận số đo thực tế.</p>
-        <div class="ws-sub-filter" style="margin-top:12px;margin-bottom:0">
-          <button type="button" class="ws-filter-btn${activeTier === 'all' ? ' active' : ''}" data-inno-tier="all">Tất cả (${all.length})</button>
-          <button type="button" class="ws-filter-btn${activeTier === '1' ? ' active' : ''}" data-inno-tier="1">Tầng 1: Thiết kế (${t1Count})</button>
-          <button type="button" class="ws-filter-btn${activeTier === '2' ? ' active' : ''}" data-inno-tier="2">Tầng 2: Đồ gá (${t2Count})</button>
-          <button type="button" class="ws-filter-btn${activeTier === 'verified' ? ' active' : ''}" data-inno-tier="verified">★ Đã xác thực (${verifiedCount})</button>
+        <div class="ws-segmented" role="tablist" aria-label="Chọn tầng sáng kiến">
+          <button type="button" class="ws-seg-item${activeTier === 'all' ? ' active' : ''}" data-inno-tier="all">Tất cả (${all.length})</button>
+          <button type="button" class="ws-seg-item${activeTier === '1' ? ' active' : ''}" data-inno-tier="1">Tầng 1 (${t1Count})</button>
+          <button type="button" class="ws-seg-item${activeTier === '2' ? ' active' : ''}" data-inno-tier="2">Tầng 2 (${t2Count})</button>
         </div>
       </div>
+
+      ${(() => {
+        const st = computeVerifiedStats();
+        const pctVer = st.totalCount ? Math.round((st.verifiedCount / st.totalCount) * 100) : 0;
+        const pctMs = st.totalCount ? Math.round((st.withMilestones / st.totalCount) * 100) : 0;
+        const shopOn = document.body.classList.contains('shop-mode');
+        return `<div class="ws-quick-bar" id="ws-quick-bar">
+          <div class="ws-prog-head">
+            <span>Tiến độ xác minh thực tế: <strong>${st.verifiedCount}/${st.totalCount}</strong> (${pctVer}%)</span>
+            <span class="ws-prog-sub">Đang thử nghiệm: ${st.withMilestones}</span>
+          </div>
+          <div class="ws-prog-track" role="progressbar" aria-valuenow="${pctVer}" aria-valuemin="0" aria-valuemax="100">
+            <div class="ws-prog-fill-ms" style="width:${Math.max(pctVer, pctMs)}%"></div>
+            <div class="ws-prog-fill-ver" style="width:${pctVer}%"></div>
+          </div>
+          <div class="ws-quick-actions">
+            <button type="button" class="ws-quick-pill warn" data-jump-gaps="1">4 hạng mục cần đo thực nghiệm ›</button>
+            <button type="button" class="ws-quick-pill${shopOn ? ' active' : ''}" data-shop-mode-toggle="pill" aria-pressed="${shopOn}">${shopOn ? 'Chế độ Xưởng: BẬT' : 'Chế độ Xưởng'}</button>
+          </div>
+        </div>`;
+      })()}
 
       <div class="fmea-search-row">
         <input type="search" id="inno-search-input" class="fmea-search" placeholder="Tìm sáng kiến, PA1/PA2, mã chi tiết p01–p30..." value="${esc(searchQuery)}">
@@ -304,7 +324,7 @@
                 </div>
                 <div class="ws-row-title">${esc(item.title)}</div>
                 ${refHint}
-                <div class="fmea-tags-row">${(item.partIds || []).slice(0, 3).map((pid) => `<span class="fmea-part-tag">${pid.toUpperCase()}</span>`).join('')}</div>
+                <div class="fmea-tags-row">${(item.partIds || []).slice(0, 3).map((pid) => `<button type="button" class="fmea-part-tag kbn-part-btn" data-part-sheet="${esc(pid)}" title="Chạm xem chi tiết 3D / FMEA / Sáng kiến">${pid.toUpperCase()}</button>`).join('')}</div>
               </div>
               <span class="fmea-chevron">›</span>
             </div>
@@ -429,6 +449,11 @@
           </div>
         ` : ''}
       </article>
+      <div style="height:68px" aria-hidden="true"></div>
+      <div class="inno-sticky-bar" id="inno-sticky-bar" role="region" aria-label="Thao tác nhanh sáng kiến">
+        <button type="button" class="inno-sb-btn primary" id="btn-sticky-save">Lưu số đo & Điểm</button>
+        <button type="button" class="inno-sb-btn" id="btn-sticky-word">Xuất Word (.doc)</button>
+      </div>
     `;
   }
 
@@ -574,9 +599,22 @@
         if (tBtn) { activeTier = tBtn.dataset.innoTier; renderInnoPane(); return; }
         const dBtn = e.target.closest('[data-inno-domain]');
         if (dBtn) { activeDomain = dBtn.dataset.innoDomain; renderInnoPane(); return; }
-        const openRow = e.target.closest('[data-open-inno]');
+        if (e.target.closest('.kbn-part-btn')) return;
+      const openRow = e.target.closest('[data-open-inno]');
         if (openRow) { selectedId = openRow.dataset.openInno; renderInnoPane(); return; }
         if (e.target.id === 'btn-inno-back') { selectedId = null; renderInnoPane(); return; }
+      if (e.target.id === 'btn-sticky-save') {
+        const realBtn = document.getElementById('btn-save-actual-verify');
+        if (realBtn) realBtn.click();
+        if (global.kbnShowToast) global.kbnShowToast('Đã lưu số đo & điểm hội đồng');
+        return;
+      }
+      if (e.target.id === 'btn-sticky-word') {
+        const realWord = document.getElementById('btn-export-word');
+        if (realWord) realWord.click();
+        if (global.kbnShowToast) global.kbnShowToast('Đang xuất Đề cương Word (.doc)');
+        return;
+      }
         if (e.target.id === 'btn-add-inno') {
           const m = document.getElementById('inno-add-modal');
           if (m) { m.classList.add('open'); m.setAttribute('aria-hidden', 'false'); }
@@ -732,11 +770,20 @@
     });
   }
 
+  function filterByPart(partId) {
+    selectedId = null;
+    activeTier = 'all';
+    activeDomain = 'Tất cả';
+    searchQuery = String(partId || '').toLowerCase();
+    renderInnoPane();
+  }
+
   global.KBN_INNO_ENGINE = {
     computeVerifiedStats,
     buildWordDocHtml,
     renderInnoPane,
-    renderStatsPane
+    renderStatsPane,
+    filterByPart
   };
 
   if (typeof document !== 'undefined') {

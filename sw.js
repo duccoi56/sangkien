@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kbn-m1-unified-pwa-v6';
+const CACHE_NAME = 'kbn-m1-unified-pwa-v9';
 const LOCAL_ASSETS = [
   './',
   './index.html',
@@ -9,6 +9,7 @@ const LOCAL_ASSETS = [
   './fmea-engine.js',
   './data-inno.js',
   './inno-engine.js',
+  './ux-enhancer.js',
   './manifest.json',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
@@ -49,7 +50,7 @@ self.addEventListener('fetch', (event) => {
 
   if (isNavOrData) {
     event.respondWith(
-      fetch(req).then((res) => {
+      fetch(req, { cache: 'no-store' }).then((res) => {
         if (res && res.ok) {
           const copy = res.clone();
           caches.open(CACHE_NAME).then((c) => c.put(req, copy));

@@ -139,7 +139,7 @@
           <div class="ws-card">
             ${filteredFmea.length === 0 ? '<div class="ws-row"><div class="ws-row-meta">Không tìm thấy ca lỗi phù hợp.</div></div>' : filteredFmea.map((item) => {
               const b = rpnBadge(item);
-              const chips = (item.partIds || []).slice(0, 3).map((pid) => `<span class="fmea-part-tag">${pid.toUpperCase()}</span>`).join('');
+              const chips = (item.partIds || []).slice(0, 3).map((pid) => `<button type="button" class="fmea-part-tag kbn-part-btn" data-part-sheet="${esc(pid)}" title="Chạm xem chi tiết 3D / FMEA / Sáng kiến">${pid.toUpperCase()}</button>`).join('');
               return `
                 <div class="ws-row fmea-item-row" data-open-fmea="${esc(item.id)}" role="button" tabindex="0">
                   <div class="ws-row-main">
@@ -201,10 +201,10 @@
         <div class="ws-kicker">Chẩn đoán dây chuyền · Giai đoạn 3</div>
         <h1 class="ws-title">44 Cây FMEA &amp; 19 Chuyên Đề Khoa Học</h1>
         <p class="ws-sub">Hỏi-đáp khoanh vùng nguyên nhân theo từng bước, ánh xạ trực tiếp tới 30 chi tiết 3D (p01–p30) và bổ sung chuyên đề ÔNĐ-1M, mạch Boost 650 nm.</p>
-        <div class="ws-sub-filter" style="margin-top:12px;margin-bottom:0">
-          <button type="button" class="ws-filter-btn${activeMode === 'fmea' ? ' active' : ''}" data-fmea-mode="fmea">44 Cây FMEA</button>
-          <button type="button" class="ws-filter-btn${activeMode === 'science' ? ' active' : ''}" data-fmea-mode="science">19 Chuyên đề SVG</button>
-          <button type="button" class="ws-filter-btn${activeMode === 'gaps' ? ' active' : ''}" data-fmea-mode="gaps">4 Hạng mục cần đo</button>
+        <div class="ws-segmented" role="tablist" aria-label="Chọn chế độ chẩn đoán">
+          <button type="button" class="ws-seg-item${activeMode === 'fmea' ? ' active' : ''}" data-fmea-mode="fmea">44 Cây FMEA</button>
+          <button type="button" class="ws-seg-item${activeMode === 'science' ? ' active' : ''}" data-fmea-mode="science">19 Chuyên đề</button>
+          <button type="button" class="ws-seg-item${activeMode === 'gaps' ? ' active' : ''}" data-fmea-mode="gaps">4 Cần đo</button>
         </div>
       </div>
       ${bodyHtml}
@@ -370,6 +370,7 @@
         renderFmeaPane();
         return;
       }
+      if (e.target.closest('.kbn-part-btn')) return;
       const openRow = e.target.closest('[data-open-fmea]');
       if (openRow) {
         const item = getAllFmea().find((x) => x.id === openRow.dataset.openFmea);
@@ -471,7 +472,19 @@
     });
   }
 
-  global.KBN_FMEA_ENGINE = { renderFmeaPane };
+  function filterByPart(partId) {
+    selectedFmeaId = null;
+    activeMode = 'fmea';
+    activeDomain = 'Tất cả';
+    searchQuery = String(partId || '').toLowerCase();
+    renderFmeaPane();
+  }
+  function openGaps() {
+    selectedFmeaId = null;
+    activeMode = 'gaps';
+    renderFmeaPane();
+  }
+  global.KBN_FMEA_ENGINE = { renderFmeaPane, filterByPart, openGaps };
 
   if (typeof document !== 'undefined') {
     const init = () => { bindEvents(); renderFmeaPane(); };
