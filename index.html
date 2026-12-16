@@ -3,6 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <script>
+    (function () {
+      function syncAppH() {
+        var standalone = window.navigator.standalone === true ||
+          (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+        var isLand = window.innerWidth > window.innerHeight;
+        var scrH = isLand ? Math.min(window.screen.width, window.screen.height)
+                          : Math.max(window.screen.width, window.screen.height);
+        var h = standalone ? Math.max(window.innerHeight, scrH) : window.innerHeight;
+        document.documentElement.style.setProperty('--app-h', h + 'px');
+      }
+      syncAppH();
+      window.addEventListener('resize', syncAppH);
+      window.addEventListener('orientationchange', function () { setTimeout(syncAppH, 120); });
+    })();
+  </script>
   <title>KBN-M1 · Luận Chứng, 3D & Xưởng Sáng Kiến (Z181)</title>
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -1746,20 +1762,31 @@
 
     /* === iPhone 13 Pro Max Flush Tabbar + Full Workshop UI/UX Parity === */
     html, body {
-      position: fixed;
-      inset: 0;
+      position: relative;
+      margin: 0;
+      padding: 0;
       width: 100%;
-      height: 100%;
+      height: var(--app-h, 100vh) !important;
+      min-height: var(--app-h, 100vh) !important;
       overflow: hidden;
       overscroll-behavior: none;
+      background: var(--bg-grouped);
     }
     .ios-shell {
-      position: fixed;
-      inset: 0;
+      position: relative;
       width: 100%;
       max-width: 860px;
       margin: 0 auto;
-      height: 100%;
+      height: var(--app-h, 100vh) !important;
+      overflow: hidden;
+    }
+    .spatial-3d-overlay {
+      position: fixed !important;
+      top: 0 !important;
+      left: 0 !important;
+      right: 0 !important;
+      bottom: auto !important;
+      height: var(--app-h, 100vh) !important;
     }
     .ios-navbar {
       position: fixed !important;
@@ -1788,12 +1815,14 @@
       padding-top: calc(var(--nav-h) + env(safe-area-inset-top, 0px) + 12px) !important;
       padding-bottom: 78px !important;
     }
-    /* Flush bottom tabbar: zero dead white space underneath on iPhone 13 Pro Max */
+    /* Flush bottom tabbar: pinned to physical bottom of --app-h (zero white gap on iPhone 13 Pro Max) */
     .ios-tabbar {
-      position: fixed !important;
+      position: absolute !important;
       bottom: 0 !important;
-      left: 50% !important;
-      transform: translateX(-50%) !important;
+      top: auto !important;
+      left: 0 !important;
+      right: 0 !important;
+      transform: none !important;
       width: 100% !important;
       max-width: 860px !important;
       height: 58px !important;
@@ -2038,7 +2067,7 @@
     .kbn-sheet-action:not(:disabled):active { transform: scale(0.98); }
     .kbn-sheet-badge { font-size: 12px; font-weight: 700; opacity: 0.88; }
     .inno-sticky-bar {
-      position: fixed; bottom: 58px; left: 50%; transform: translateX(-50%);
+      position: fixed; top: calc(var(--app-h, 100vh) - 118px); bottom: auto; left: 50%; transform: translateX(-50%);
       width: 100%; max-width: 860px; z-index: 30;
       display: grid; grid-template-columns: 1.25fr 1fr; gap: 8px;
       padding: 8px 14px; box-sizing: border-box;
@@ -2099,7 +2128,7 @@
     html.briefing-mode .ws-title,
     html.briefing-mode h1 { font-size: 26px !important; }
     .briefing-exit-pill {
-      position: fixed; right: 14px; bottom: 68px; z-index: 65;
+      position: fixed; right: 14px; top: calc(var(--app-h, 100vh) - 108px); bottom: auto; z-index: 65;
       appearance: none; border: none;
       background: var(--label-primary); color: var(--bg-elevated);
       font-family: inherit; font-size: 12.5px; font-weight: 700;
@@ -4003,7 +4032,7 @@
             window.location.reload();
           }
         });
-        navigator.serviceWorker.register("./sw.js?v=9", { updateViaCache: "none" }).then((reg) => {
+        navigator.serviceWorker.register("./sw.js?v=10", { updateViaCache: "none" }).then((reg) => {
           try { reg.update(); } catch (e) {}
         }).catch(() => {});
       }
