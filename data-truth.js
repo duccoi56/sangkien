@@ -45,7 +45,7 @@
       { id: 'weight', label: 'Khối lượng', value: '~0,35 kg (không pin) / ~0,4 kg ±5% (có pin)', status: 'verified', group: 'Cơ khí' },
       { id: 'mount', label: 'Kiểu gá lắp & Vũ khí', value: 'Ray Picatinny (AK, STV-380, STV-215, STV-022)', status: 'verified', group: 'Cơ khí' },
       { id: 'env_temp', label: 'Môi trường làm việc', value: '-20 đến +50°C; < 100% RH', status: 'verified', group: 'Môi trường' },
-      { id: 'ip_corr', label: 'Chống nước & Chống ăn mòn', value: 'IPX7; TCVN 5273:2007 (ISO 1458:2002)', note: 'Một bảng cũ in nhầm TCVN 5023:2007; chuẩn Việt Nam tương đương ISO 1458:2002 (mạ niken) là TCVN 5273:2007', status: 'verified', group: 'Môi trường' }
+      { id: 'ip_corr', label: 'Chống nước & Chống ăn mòn', value: 'IPX7; TCVN 5024:2007 (ISO 1458:2002)', note: 'Một bảng cũ in nhầm TCVN 5023:2007 (mạ Ni-Cr, ISO 1456:2003); chuẩn Việt Nam tương đương ISO 1458:2002 (mạ niken) là TCVN 5024:2007', status: 'verified', group: 'Môi trường' }
     ]),
 
     // 4 Khoảng trống cần đo thực nghiệm trước khi chốt thiết kế cải tiến
@@ -71,7 +71,7 @@
       { id: 'p03', name: 'Thấu kính', sub: 's1', pa1: 'Giữ nguyên', pa2: 'Tối giản hệ quang 1 tầng' },
       { id: 'p04', name: 'Gioăng ép', sub: 's1', pa1: 'Nâng cấp vật liệu EPDM/FKM', pa2: 'Gioăng đúc liền rãnh chống nước ≥ 25 m' },
       { id: 'p05', name: 'Tấm ép', sub: 's1', pa1: 'Chuẩn hóa lực ép đồng đều', pa2: 'Lược giảm theo kết cấu thân ống' },
-      { id: 'p06', name: 'Mạch điều khiển', sub: 's2', pa1: 'Hợp nhất 1 bo PCB + Boost TI TPS61299 (95 nA) / TPS61099x', pa2: 'Bo điều khiển đơn tích hợp cảm biến rung tự ngủ/đánh thức' },
+      { id: 'p06', name: 'Mạch điều khiển', sub: 's2', pa1: 'Hợp nhất 1 bo PCB + Boost TI TPS61299 (95 nA) / TPS61099x', pa2: 'Dùng chung bo mạch luôn bật (Always-on) siêu tiết kiệm của PA1 (không phụ thuộc cảm biến rung MEMS)' },
       { id: 'p07', name: 'Mạch LED', sub: 's2', pa1: 'Chuyển Micro-LED 2 MOA đơn sắc hiệu suất cao', pa2: 'Cụm phát Micro-LED gắn trên giá xoay (pivoting emitter)' },
       { id: 'p08', name: 'Mạch nút bấm', sub: 's2', pa1: 'Tích hợp trực tiếp lên bo chính (giảm dây nối)', pa2: 'Phím màng kín nước tích hợp thân liền khối' },
       { id: 'p09', name: 'Công tắc chuyển chế độ', sub: 's2', pa1: 'Lược bỏ (triệt điểm rò nước & hỏng cơ khí)', pa2: 'Lược bỏ hoàn toàn' },

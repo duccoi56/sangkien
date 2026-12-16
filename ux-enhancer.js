@@ -7,26 +7,70 @@
 (function (global) {
   'use strict';
 
+  const UNIFIED_SHOP_KEY = 'kbn_shop_mode';
+  const LEGACY_SHOP_KEY = 'kbn_m1_shop_mode';
   let wakeLockSentinel = null;
+  let manualWakeLock = false;
+
+  function syncWakeLockButtons(statusText) {
+    const isOn = !!wakeLockSentinel;
+    document.querySelectorAll('#btn-wake-lock, [data-wake-lock-toggle]').forEach((btn) => {
+      btn.classList.toggle('active', isOn);
+      btn.setAttribute('aria-pressed', String(isOn));
+      if (statusText) {
+        btn.textContent = statusText;
+      } else {
+        btn.textContent = isOn ? 'Giữ sáng: BẬT' : 'Giữ sáng màn hình';
+      }
+    });
+  }
 
   async function syncWakeLock(active) {
+    if (!('wakeLock' in navigator)) {
+      syncWakeLockButtons('Giữ sáng: Không hỗ trợ');
+      return false;
+    }
     try {
-      if (!('wakeLock' in navigator)) return;
       if (active) {
         if (!wakeLockSentinel) {
           wakeLockSentinel = await navigator.wakeLock.request('screen');
-          wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+          wakeLockSentinel.addEventListener('release', () => {
+            wakeLockSentinel = null;
+            syncWakeLockButtons();
+          });
         }
+        syncWakeLockButtons();
+        return true;
       } else if (wakeLockSentinel) {
         await wakeLockSentinel.release();
         wakeLockSentinel = null;
+        syncWakeLockButtons();
       }
-    } catch (e) { /* Safe fallback on unsupported browsers */ }
+    } catch (e) {
+      syncWakeLockButtons('Giữ sáng: Chờ thao tác');
+    }
+    return false;
+  }
+
+  async function toggleWakeLockGlobal() {
+    if (!('wakeLock' in navigator)) {
+      syncWakeLockButtons('Giữ sáng: Không hỗ trợ');
+      return;
+    }
+    if (wakeLockSentinel) {
+      manualWakeLock = false;
+      await syncWakeLock(false);
+      if (global.kbnShowToast) global.kbnShowToast('Đã tắt Giữ sáng màn hình');
+    } else {
+      manualWakeLock = true;
+      const ok = await syncWakeLock(true);
+      if (ok && global.kbnShowToast) global.kbnShowToast('Đã bật Giữ sáng màn hình');
+    }
   }
 
   // Re-acquire Wake Lock when returning to foreground on iOS Safari PWA
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && document.body.classList.contains('shop-mode')) {
+    if (document.visibilityState === 'visible' && (manualWakeLock || document.body.classList.contains('shop-mode'))) {
       syncWakeLock(true);
     }
   });
@@ -34,20 +78,38 @@
   function setShopModeGlobal(enabled, silent) {
     const on = !!enabled;
     document.body.classList.toggle('shop-mode', on);
-    try { localStorage.setItem('kbn_shop_mode', on ? '1' : '0'); } catch (e) {}
+    try {
+      localStorage.setItem(UNIFIED_SHOP_KEY, on ? '1' : '0');
+      localStorage.removeItem(LEGACY_SHOP_KEY);
+    } catch (e) {}
     document.querySelectorAll('[data-shop-mode-toggle], #btn-shop-mode').forEach((btn) => {
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-pressed', String(on));
-      if (btn.dataset.shopModeToggle === 'pill') {
+      if (btn.dataset.shopModeToggle === 'pill' || btn.id === 'btn-shop-mode') {
         btn.textContent = on ? 'Chế độ Xưởng: BẬT' : 'Chế độ Xưởng';
       }
     });
-    syncWakeLock(on);
+    syncWakeLock(on || manualWakeLock);
     if (!silent && global.kbnShowToast) {
       global.kbnShowToast(on ? 'Đã bật Chế độ Xưởng (chữ lớn, giữ sáng)' : 'Đã tắt Chế độ Xưởng');
     }
   }
+
+  function syncShopAndWakeUI() {
+    const on = document.body.classList.contains('shop-mode');
+    document.querySelectorAll('[data-shop-mode-toggle], #btn-shop-mode').forEach((btn) => {
+      btn.classList.toggle('active', on);
+      btn.setAttribute('aria-pressed', String(on));
+      if (btn.dataset.shopModeToggle === 'pill' || btn.id === 'btn-shop-mode') {
+        btn.textContent = on ? 'Chế độ Xưởng: BẬT' : 'Chế độ Xưởng';
+      }
+    });
+    syncWakeLockButtons();
+  }
+
   global.kbnSetShopMode = setShopModeGlobal;
+  global.kbnToggleWakeLock = toggleWakeLockGlobal;
+  global.kbnSyncShopAndWakeUI = syncShopAndWakeUI;
 
   /* =========================================================
    * GROUP 1A: Wide Table Sticky-Column Scroll-Fade + Vertical Card Toggle
@@ -228,10 +290,20 @@
     if (!part) return;
     const sub = TRUTH.subsystems.find((s) => s.id === part.sub);
 
-    // Count related FMEA trees & initiatives live
-    const fmeaAll = (global.KBN_FMEA_DATA && global.KBN_FMEA_DATA.trees) ? global.KBN_FMEA_DATA.trees : [];
+    // Count related FMEA trees & initiatives live (including user-added items)
+    let customFmea = [];
+    let customInno = [];
+    try {
+      const rf = JSON.parse(localStorage.getItem('kbn_m1_custom_fmea_v1') || '[]');
+      if (Array.isArray(rf)) customFmea = rf;
+      const ri = JSON.parse(localStorage.getItem('kbn_m1_custom_inno_v1') || '[]');
+      if (Array.isArray(ri)) customInno = ri;
+    } catch (e) {}
+    const baseFmea = (global.KBN_FMEA_DATA && Array.isArray(global.KBN_FMEA_DATA.fmea)) ? global.KBN_FMEA_DATA.fmea : [];
+    const fmeaAll = customFmea.concat(baseFmea);
     const fmeaCount = fmeaAll.filter((t) => (t.partIds || []).includes(pid)).length;
-    const innoAll = (global.KBN_INNO_DATA && global.KBN_INNO_DATA.items) ? global.KBN_INNO_DATA.items : [];
+    const baseInno = Array.isArray(global.KBN_INNO_DATA) ? global.KBN_INNO_DATA : [];
+    const innoAll = customInno.concat(baseInno);
     const innoCount = innoAll.filter((x) => (x.partIds || []).includes(pid)).length;
 
     const sheet = ensurePartSheet();
@@ -386,8 +458,10 @@
     initScrollPill();
     initBriefingMode();
     try {
-      if (localStorage.getItem('kbn_shop_mode') === '1') {
+      if (localStorage.getItem(UNIFIED_SHOP_KEY) === '1' || localStorage.getItem(LEGACY_SHOP_KEY) === '1') {
         setShopModeGlobal(true, true);
+      } else {
+        syncShopAndWakeUI();
       }
     } catch (e) {}
   }

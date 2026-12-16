@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>KBN-M1 — Mô hình 3D Chuẩn Sơ đồ CAD (4 Phân cụm · 30 Chi tiết Z181)</title>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/build/three.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="./vendor/three.min.js"></script>
+  <script src="./vendor/OrbitControls.js"></script>
   <style>
     :root {
       --bg-canvas: #f5f5f7;
@@ -3255,6 +3255,14 @@
           document.querySelectorAll(".heat-pill").forEach((b) => b.classList.toggle("active", b.dataset.heat === "real"));
           STATE.filterSub = "all";
           document.querySelectorAll(".sub-pill").forEach((b) => b.classList.toggle("active", b.dataset.sub === "all"));
+          if (typeof msg.xray === "boolean") {
+            STATE.xray = msg.xray;
+            const xBtn = document.getElementById("btn-xray");
+            if (xBtn) {
+              xBtn.classList.toggle("active", STATE.xray);
+              xBtn.setAttribute("aria-pressed", String(STATE.xray));
+            }
+          }
           STATE.hiddenIds.delete(msg.partId);
           updateHiddenUI();
           selectPart(msg.partId);

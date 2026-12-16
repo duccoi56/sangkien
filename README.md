@@ -13,6 +13,6 @@
 - **Thống kê thực nghiệm & Sao lưu JSON:** Chỉ tính hiệu quả từ số liệu đã xác thực; hỗ trợ xuất/nhập bản sao lưu `.json`.
 
 ## 3. Hướng dẫn đưa lên GitHub Pages & cài lên iPhone
-1. Giải nén `KBN_M1_Unified_iOS_PWA.zip` và tải toàn bộ tệp (bao gồm thư mục `icons/`) lên nhánh `main` của kho GitHub.
+1. Giải nén `KBN_M1_Unified_iOS_PWA.zip` và tải toàn bộ tệp (bao gồm thư mục `icons/` và `vendor/`) lên nhánh `main` của kho GitHub.
 2. Vào **Settings → Pages** → **Branch** chọn `main` và `/ (root)` → **Save**.
 3. Mở đường dẫn GitHub Pages bằng **Safari trên iPhone** → bấm **Chia sẻ (Share)** → **Thêm vào Màn hình chính (Add to Home Screen)**.

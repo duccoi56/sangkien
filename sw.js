@@ -1,4 +1,4 @@
-const CACHE_NAME = 'kbn-m1-unified-pwa-v10';
+const CACHE_NAME = 'kbn-m1-unified-pwa-v13';
 const LOCAL_ASSETS = [
   './',
   './index.html',
@@ -11,23 +11,20 @@ const LOCAL_ASSETS = [
   './inno-engine.js',
   './ux-enhancer.js',
   './manifest.json',
+  './vendor/chart.umd.min.js',
+  './vendor/three.min.js',
+  './vendor/OrbitControls.js',
   './icons/apple-touch-icon.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon.svg'
 ];
-const CDN_ASSETS = [
-  'https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js',
-  'https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js',
-  'https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js'
-];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then(async (cache) => {
-      await cache.addAll(LOCAL_ASSETS);
-      await Promise.allSettled(CDN_ASSETS.map((url) => cache.add(url)));
-    }).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME)
+      .then((cache) => cache.addAll(LOCAL_ASSETS))
+      .then(() => self.skipWaiting())
   );
 });
 
@@ -42,13 +39,13 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
-  const isNavOrData =
-    req.mode === 'navigate' ||
-    (req.headers.get('accept') || '').includes('text/html') ||
-    req.url.endsWith('.js') && !req.url.includes('cdn.jsdelivr.net') ||
-    req.url.endsWith('/manifest.json');
 
-  if (isNavOrData) {
+  const isNavigation = req.mode === 'navigate' || (req.headers.get('accept') || '').includes('text/html');
+  const isLocalAppData =
+    !req.url.includes('/vendor/') &&
+    (req.url.endsWith('.js') || req.url.endsWith('/manifest.json'));
+
+  if (isNavigation || isLocalAppData) {
     event.respondWith(
       fetch(req, { cache: 'no-store' }).then((res) => {
         if (res && res.ok) {
@@ -56,11 +53,17 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((c) => c.put(req, copy));
         }
         return res;
-      }).catch(() => caches.match(req).then((c) => c || caches.match('./index.html')))
+      }).catch(() =>
+        caches.match(req).then((cached) => {
+          if (cached) return cached;
+          return isNavigation ? caches.match('./index.html') : Response.error();
+        })
+      )
     );
     return;
   }
 
+  // Cache-first for static vendor libraries, icons, and assets
   event.respondWith(
     caches.match(req).then((cached) => cached || fetch(req).then((res) => {
       if (res && res.ok) {
@@ -68,6 +71,6 @@ self.addEventListener('fetch', (event) => {
         caches.open(CACHE_NAME).then((c) => c.put(req, copy));
       }
       return res;
-    }).catch(() => caches.match('./index.html')))
+    }).catch(() => Response.error()))
   );
 });

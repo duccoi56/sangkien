@@ -28,7 +28,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="./vendor/chart.umd.min.js"></script>
   <style>
     :root {
       --bg-grouped: #f2f2f7;
@@ -2258,7 +2258,7 @@
             <div class="kpi-tile">
               <div class="kpi-label">Bảo vệ</div>
               <div class="kpi-value">IPX7</div>
-              <div class="kpi-sub">TCVN 5273:2007 (ISO 1458)</div>
+              <div class="kpi-sub">TCVN 5024:2007 (ISO 1458)</div>
             </div>
           </div>
 
@@ -2537,7 +2537,7 @@
               <li>Báo Quân đội nhân dân (11/2026) &amp; VietNamNet (11/2026), năng lực sản xuất và tỷ lệ nội địa hóa Nhà máy Z181: <a class="source-link" href="https://www.qdnd.vn/quoc-te/trien-lam-quoc-phong-quoc-te-viet-nam-2026/nha-may-z181-lan-dau-trinh-lang-nhieu-san-pham-tai-trien-lam-quoc-phong-quoc-te-viet-nam-2026-1064265" target="_blank" rel="noopener noreferrer">qdnd.vn</a> · <a class="source-link" href="https://vietnamnet.vn/viet-nam-tu-chu-che-tao-kinh-ngam-ban-nhanh-cho-sung-bo-binh-2579050.html" target="_blank" rel="noopener noreferrer">vietnamnet.vn</a>.</li>
               <li>Aimpoint Official Datasheets – CompM4/CompM4s (AA 80.000 h, sốc 500 g, 45 m) &amp; Micro T-2 (CR2032 50.000 h, 130 g): <a class="source-link" href="https://aimpoint.us/comp-m4-red-dot-reflex-sight-qrp2-mount/" target="_blank" rel="noopener noreferrer">aimpoint.us/comp-m4</a> · <a class="source-link" href="https://www.aimpoint.com/products/micro-t-2-2-moa-red-dot-reflex-sight-with-standard-mount-for-weaver-picatinny/" target="_blank" rel="noopener noreferrer">aimpoint.com/micro-t-2</a>.</li>
               <li>Sig Sauer Official Specs – ROMEO5 Gen II 1x20mm: <a class="source-link" href="https://www.sigsauer.com/romeo5-gen-ii-1x20-mm-2.html" target="_blank" rel="noopener noreferrer">sigsauer.com/romeo5-gen-ii</a>.</li>
-              <li>Tiêu chuẩn quốc tế ISO 1458:2002 (tương đương TCVN 5273:2007 về lớp mạ điện phân niken chống ăn mòn): <a class="source-link" href="https://cdn.standards.iteh.ai/samples/36746/8de6c4f6458a4974ac822ca6824c84c0/ISO-1458-2002.pdf" target="_blank" rel="noopener noreferrer">ISO 1458:2002</a>; Tiêu chuẩn quân sự MIL-STD-810H (Method 516.8 / 514.8) &amp; MIL-A-8625 Type III.</li>
+              <li>Tiêu chuẩn quốc tế ISO 1458:2002 (tương đương TCVN 5024:2007 về lớp mạ điện phân niken chống ăn mòn): <a class="source-link" href="https://cdn.standards.iteh.ai/samples/36746/8de6c4f6458a4974ac822ca6824c84c0/ISO-1458-2002.pdf" target="_blank" rel="noopener noreferrer">ISO 1458:2002</a>; Tiêu chuẩn quân sự MIL-STD-810H (Method 516.8 / 514.8) &amp; MIL-A-8625 Type III.</li>
               <li>Texas Instruments Datasheets – IC tăng áp siêu tiết kiệm TPS61299 (95 nA I<sub>q</sub>) &amp; TPS61099x (1 &mu;A I<sub>q</sub>): <a class="source-link" href="https://www.ti.com/product/TPS61299" target="_blank" rel="noopener noreferrer">ti.com/product/TPS61299</a> · <a class="source-link" href="https://www.ti.com/lit/ds/symlink/tps61099.pdf" target="_blank" rel="noopener noreferrer">ti.com/tps61099.pdf</a>.</li>
             </ol>
           </div>
@@ -2614,7 +2614,7 @@
           <div class="ws-hero-card">
             <div class="ws-kicker">Chẩn đoán dây chuyền · Giai đoạn 3</div>
             <h1 class="ws-title">Cây FMEA & Cơ chế Khoa học</h1>
-            <p class="ws-sub">40 cây chẩn đoán sự cố ánh xạ vào mã p01–p30 và 19 chuyên đề SVG (bổ sung tương thích ÔNĐ-1M & mạch Boost 650 nm) sẽ được nạp ở GĐ 3.</p>
+            <p class="ws-sub">44 cây chẩn đoán sự cố ánh xạ vào mã p01–p30 và 19 chuyên đề SVG (bổ sung tương thích ÔNĐ-1M & mạch Boost 650 nm) sẽ được nạp ở GĐ 3.</p>
           </div>
           <div class="ws-section-title">4 Khoảng trống cần đo thực nghiệm (Từ Luận chứng gốc)</div>
           <div class="ws-card" id="ws-gaps-list"></div>
@@ -2724,7 +2724,7 @@
           group: "Môi trường & Độ bền",
           icon: "MT",
           tone: "green",
-          verified: "Nhiệt độ -20 đến 50°C; độ ẩm < 100% RH; chống nước IPX7; chịu ăn mòn TCVN 5273:2007 (ISO 1458:2002).",
+          verified: "Nhiệt độ -20 đến 50°C; độ ẩm < 100% RH; chống nước IPX7; chịu ăn mòn TCVN 5024:2007 (ISO 1458:2002).",
           gap: "Khả năng chịu xung sốc trục X (mục tiêu 500 g), rung 10–150 Hz; phạm vi áp dụng ISO 1458 (mạ niken) vs. anod hóa cứng vỏ nhôm."
         }
       ];
@@ -2832,7 +2832,7 @@
           bullets: [
             "<strong>Lực quán tính trên ray Picatinny:</strong> Với xung giật dọc trục chuẩn thử nghiệm <strong>500 g</strong> (trục X, 0,7–1,1 ms theo Aimpoint CompM4/T-2), khối lượng ~0,4 kg của KBN-M1 tạo lực cắt quán tính (<strong>F = m &middot; a</strong>) lớn gấp 2,5–3 lần so với kính 130–155 g, trực tiếp làm tăng rủi ro xê dịch zero.",
             "<strong>Chuẩn hóa dải chỉnh theo dung sai súng thực tế:</strong> Dải chỉnh hiện tại &plusmn;15 MOA (&approx; &plusmn;43,6 cm ở 100 m) hẹp hơn nhiều so với mặt bằng &plusmn;40–68 MOA. Tuy nhiên, ngưỡng mục tiêu cụ thể (&plusmn;35 hay &plusmn;50 MOA) cần được chốt dựa trên <strong>số liệu đo thống kê độ lệch trục ray Picatinny trên súng STV-380</strong> (Z111), kết hợp chuẩn hóa bước chỉnh về <strong>0,5 MOA/click</strong> (~1,45 cm ở 100 m).",
-            "<strong>Làm rõ tiêu chuẩn chống ăn mòn &amp; vỏ nhôm:</strong> Tiêu chuẩn <strong>TCVN 5273:2007 (ISO 1458:2002)</strong> là chuẩn cho <em>lớp mạ điện phân niken</em> (phù hợp chi tiết thép/đồng bên trong). Với vỏ ngoài bằng hợp kim nhôm, bản nâng cấp cần quy định tách bạch chuẩn <strong>anod hóa cứng (MIL-A-8625 Type III)</strong>, thử nghiệm phun muối (ISO 9227) và thử nghiệm sốc/rung cơ học (500 g; 10–150 Hz)."
+            "<strong>Làm rõ tiêu chuẩn chống ăn mòn &amp; vỏ nhôm:</strong> Tiêu chuẩn <strong>TCVN 5024:2007 (ISO 1458:2002)</strong> là chuẩn cho <em>lớp mạ điện phân niken</em> (phù hợp chi tiết thép/đồng bên trong). Với vỏ ngoài bằng hợp kim nhôm, bản nâng cấp cần quy định tách bạch chuẩn <strong>anod hóa cứng (MIL-A-8625 Type III)</strong>, thử nghiệm phun muối (ISO 9227) và thử nghiệm sốc/rung cơ học (500 g; 10–150 Hz)."
           ]
         }
       ];
@@ -2888,7 +2888,7 @@
           code: "C",
           tone: "orange",
           title: "Phụ lục C · Cơ khí 0,5 MOA/click & Thân vỏ CNC (Kèm Hình 3)",
-          summary: "Ống phát nghiêng đồng tâm (L = 28,65 mm, P = 0,25 mm, 60 nấc/vòng), nhôm 6061/7075-T6, ngàm Picatinny 5,20 mm."
+          summary: "Ống phát nghiêng đồng tâm chuẩn quang học (P = 0,50 mm, 36 nấc/vòng, L₂/L₁ = 22/35 mm, f ≈ 60 mm), nhôm 6061/7075-T6, ngàm 5,20 mm."
         },
         {
           id: "app-d",
@@ -3190,7 +3190,7 @@
               <div class="block-flow">
                 <div class="block-node"><strong>1. 01 Pin AA</strong>NiMH 1,2V / Alk. 1,5V / Li 1,5V</div>
                 <div class="block-node accent"><strong>2. IC Boost Nano-Power</strong>TI TPS61299 (I<sub>q</sub>=95 nA)<br>V<sub>IN</sub> 0,5–5,5V &rarr; V<sub>OUT</sub> 2,5V</div>
-                <div class="block-node"><strong>3. MCU Siêu Tiết Kiệm</strong>Ngủ sâu &lt;1 &mu;A; PWM &ge;1–2 kHz<br>2 nút cao su (+ / &minus;, khóa nút)</div>
+                <div class="block-node"><strong>3. MCU Siêu Tiết Kiệm</strong>Ngủ sâu &lt;1 &mu;A (ngắt nút)<br>Điều dòng DC (mạng R / nguồn dòng gương)</div>
                 <div class="block-node accent"><strong>4. Micro-LED 650 nm</strong>Lỗ khẩu độ chấm đơn 2 MOA<br>12 mức (3–4 mức NV ÔNĐ-1M)</div>
               </div>
             </div>
@@ -3207,7 +3207,7 @@
                   <tbody>
                     <tr>
                       <td><strong>IC tăng áp chính / Dự phòng</strong></td>
-                      <td><strong>TI TPS61299 / TPS61299-Q1</strong> (V<sub>IN</sub> 0,5–5,5V, khởi động 0,7V, I<sub>q</sub> = 95 nA, &eta; tới 91% tại 10 &mu;A, -40 đến +125&deg;C). Dự phòng: <strong>TI TPS61099x</strong> (I<sub>q</sub> &approx; 1 &mu;A, &eta; tới 75% tại 10 &mu;A).</td>
+                      <td><strong>TI TPS61299 / TPS61299-Q1</strong> (V<sub>IN</sub> 0,5–5,5V, khởi động 0,7V, I<sub>q</sub> = 95 nA, &eta; tới 91% @ 10 &mu;A [đo tại 3,6V&rarr;5V]; với 1 pin AA 1,2–1,3V&rarr;2,5V ước tính bảo thủ &eta; &approx; 75–80%, -40 đến +125&deg;C). Dự phòng: <strong>TI TPS61099x</strong> (I<sub>q</sub> &approx; 1 &mu;A).</td>
                       <td>Khai thác cạn pin AA ngay cả khi điện áp sụt xuống 0,8V ở nhiệt độ thấp; dòng tĩnh không đáng kể so với tải LED.</td>
                     </tr>
                     <tr>
@@ -3224,7 +3224,7 @@
                 </table>
               </div>
             </div>
-            <div class="ios-section-footer">*Lưu ý thực tế: Thời lượng nhiều năm phụ thuộc thêm vào tỷ lệ tự xả và hạn bảo quản của từng loại pin (AA Lithium 1,5V có tốc độ tự xả thấp hơn và chịu lạnh -20&deg;C tốt hơn nhiều so với AA Alkaline).</div>
+            <div class="ios-section-footer">*Lưu ý thực tế: Để chạy liên tục nhiều năm mà không cần xung nhịp PWM cao, mạch dùng điều dòng DC (tránh dòng MCU tăng hàng trăm &mu;A khi phát PWM kHz). Khuyến nghị ưu tiên <strong>pin AA Lithium 1,5V (Li-FeS<sub>2</sub>)</strong> cho nhiệm vụ dài ngày: tự xả rất thấp, chịu lạnh -20&deg;C tốt và tránh rủi ro rò điện giải của pin Alkaline sau 2–3 năm.</div>
             <div class="edge-swipe-bar">Vuốt sang phải để trở về Phụ lục</div>
           `;
         }
@@ -3262,8 +3262,8 @@
                     </marker>
                   </defs>
                   <rect x="295" y="4" width="18" height="24" rx="2" fill="#cbd5e1" stroke="#1b365d" stroke-width="1.5"/>
-                  <text x="288" y="14" font-family="sans-serif" font-size="8.4" font-weight="bold" fill="#b45309" text-anchor="end">Vít chỉnh (P = 0,25 mm)</text>
-                  <text x="288" y="24" font-family="sans-serif" font-size="7.8" fill="#475569" text-anchor="end">60 nấc/vòng (&Delta;x = 4,17 &mu;m)</text>
+                  <text x="288" y="14" font-family="sans-serif" font-size="8.4" font-weight="bold" fill="#b45309" text-anchor="end">Vít chỉnh (P = 0,50 mm)</text>
+                  <text x="288" y="24" font-family="sans-serif" font-size="7.8" fill="#475569" text-anchor="end">36 nấc/vòng (&Delta;x = 13,89 &mu;m)</text>
                   <rect x="16" y="32" width="388" height="118" rx="8" fill="#f8fafc" stroke="#1b365d" stroke-width="1.8"/>
                   <text x="26" y="48" font-family="sans-serif" font-size="9" font-weight="bold" fill="#1b365d">Thân vỏ ống trụ nguyên khối CNC (6061-T6 / 7075-T6)</text>
                   <line x1="304" y1="28" x2="304" y2="79" stroke="#b45309" stroke-width="2" marker-end="url(#arr)"/>
@@ -3276,19 +3276,20 @@
                   <text x="270" y="132" font-family="sans-serif" font-size="8.2" font-weight="bold" fill="#0f766e" text-anchor="end">Lò xo lá hồi vị</text>
                   <text x="270" y="142" font-family="sans-serif" font-size="7.6" fill="#475569" text-anchor="end">(Triệt tiêu độ rơ)</text>
                   <line x1="84" y1="68" x2="304" y2="68" stroke="#1b365d" stroke-width="1.2" marker-start="url(#arrB)" marker-end="url(#arrB)"/>
-                  <text x="194" y="63" font-family="sans-serif" font-size="8.5" font-weight="bold" fill="#1b365d" text-anchor="middle">Tay đòn L = 28,65 mm</text>
+                  <text x="194" y="63" font-family="sans-serif" font-size="8.3" font-weight="bold" fill="#1b365d" text-anchor="middle">Đòn vít L₁ = 35 mm · Vị trí LED L₂ = 22 mm</text>
                   <rect x="424" y="32" width="260" height="118" rx="6" fill="#f0fdfa" stroke="#0f766e" stroke-width="1.4"/>
-                  <text x="436" y="50" font-family="sans-serif" font-size="9.2" font-weight="bold" fill="#0f766e">Kiểm chứng hình học 0,5 MOA/click</text>
-                  <text x="436" y="68" font-family="sans-serif" font-size="8.4" fill="#1e293b">&bull; &Delta;x = 0,25 mm / 60 = 4,167 &mu;m/click</text>
-                  <text x="436" y="84" font-family="sans-serif" font-size="8.4" fill="#1e293b">&bull; &theta; = &Delta;x / L = 0,0001454 rad</text>
-                  <text x="436" y="100" font-family="sans-serif" font-size="8.5" font-weight="bold" fill="#1b365d">&rArr; Chính xác 0,500 MOA/click</text>
-                  <text x="436" y="116" font-family="sans-serif" font-size="8.4" fill="#1e293b">&bull; Dải &plusmn;45 MOA (180 clicks = 3 vòng)</text>
-                  <text x="436" y="132" font-family="sans-serif" font-size="8.4" fill="#1e293b">&bull; Tổng hành trình vít chỉ 0,75 mm</text>
+                  <text x="436" y="48" font-family="sans-serif" font-size="9" font-weight="bold" fill="#0f766e">Kiểm chứng quang–cơ 0,5 MOA/click</text>
+                  <text x="436" y="64" font-family="sans-serif" font-size="8.1" fill="#1e293b">&bull; &Delta;x = 0,50/36 = 13,89 &mu;m/click (10&deg;/nấc)</text>
+                  <text x="436" y="79" font-family="sans-serif" font-size="8.1" fill="#1e293b">&bull; &Delta;y_LED = &Delta;x&middot;(L₂/L₁) = 8,73 &mu;m/click</text>
+                  <text x="436" y="94" font-family="sans-serif" font-size="8.1" fill="#1e293b">&bull; &Delta;&theta; = &Delta;y_LED / f (f = 60 mm) = 0,1455 mrad</text>
+                  <text x="436" y="110" font-family="sans-serif" font-size="8.4" font-weight="bold" fill="#1b365d">&rArr; 0,500 MOA/click (chốt L₂/L₁ theo f Zemax)</text>
+                  <text x="436" y="126" font-family="sans-serif" font-size="8.1" fill="#1e293b">&bull; Dải &plusmn;50 MOA (200 nấc = 5,56 vòng; vít 2,78 mm)</text>
+                  <text x="436" y="140" font-family="sans-serif" font-size="7.8" fill="#475569">&bull; Hành trình ngang LED chỉ &plusmn;0,87 mm</text>
                 </svg>
                 <div style="font-size:11.5px; color:#475569; text-align:center; margin-top:4px;">Hình 3: Sơ đồ nguyên lý và kiểm chứng hình học cơ cấu ống phát nghiêng đồng tâm chuẩn 0,5 MOA/click.</div>
               </div>
               <ul class="detail-body-list" style="margin-top:12px;">
-                <li><strong>Vật liệu &amp; Xử lý bề mặt (KBN-M2):</strong> Thân vỏ ống trụ nguyên khối CNC bằng hợp kim nhôm <strong>6061-T6</strong> hoặc <strong>7075-T6</strong>, phủ <strong>anod hóa cứng đen mờ MIL-A-8625 Type III</strong> (giữ chuẩn mạ niken TCVN 5273:2007 / ISO 1458:2002 cho các chi tiết thép/đồng bên trong).</li>
+                <li><strong>Vật liệu &amp; Xử lý bề mặt (KBN-M2):</strong> Thân vỏ ống trụ nguyên khối CNC bằng hợp kim nhôm <strong>6061-T6</strong> hoặc <strong>7075-T6</strong>, phủ <strong>anod hóa cứng đen mờ MIL-A-8625 Type III</strong> (giữ chuẩn mạ niken TCVN 5024:2007 / ISO 1458:2002 cho các chi tiết thép/đồng bên trong).</li>
                 <li><strong>Ngàm gá Ray Picatinny (MIL-STD-1913):</strong> Vấu chống giật (recoil lug) gia công liền khối rộng <strong>5,20 mm</strong> (khớp dung sai rãnh 5,23 mm của ray chuẩn), mô-men siết khuyến nghị &approx; 2,0 Nm; hệ gioăng O-ring kép EPDM/FKM tại nắp pin và 2 trục vít chỉnh.</li>
               </ul>
             </div>
@@ -3316,7 +3317,7 @@
                     <tr>
                       <td><strong>Thân vỏ &amp; Cơ khí</strong></td>
                       <td>Tận dụng 100% khuôn/đồ gá thân chính cũ; gia công bổ sung trục vít chỉnh 0,5 MOA/click tại xưởng cơ khí nội bộ.</td>
-                      <td>Phay CNC 5 trục thân ống trụ nguyên khối (nhôm 6061-T6 / 7075-T6) tại Z181 hoặc liên kết nhà máy Tổng cục CNQP; anod cứng MIL-A-8625 Type III (vỏ nhôm), mạ niken TCVN 5273:2007 (chi tiết thép/đồng bên trong).</td>
+                      <td>Phay CNC 5 trục thân ống trụ nguyên khối (nhôm 6061-T6 / 7075-T6) tại Z181 hoặc liên kết nhà máy Tổng cục CNQP; anod cứng MIL-A-8625 Type III (vỏ nhôm), mạ niken TCVN 5024:2007 (chi tiết thép/đồng bên trong).</td>
                     </tr>
                     <tr>
                       <td><strong>Quang học &amp; Phủ màng</strong></td>
@@ -3386,7 +3387,7 @@
                   </tr>
                   <tr>
                     <td><strong>Chống ăn mòn bề mặt</strong></td>
-                    <td>Thử phun muối <strong>ISO 9227</strong> (vỏ nhôm anod hóa Type III) và <strong>TCVN 5273:2007</strong> (chi tiết mạ niken bên trong).</td>
+                    <td>Thử phun muối <strong>ISO 9227</strong> (vỏ nhôm anod hóa Type III) và <strong>TCVN 5024:2007</strong> (chi tiết mạ niken bên trong).</td>
                     <td>Không bong rộp lớp phủ, không kẹt ren nắp pin và trục vít chỉnh.</td>
                   </tr>
                   <tr>
@@ -4032,7 +4033,7 @@
             window.location.reload();
           }
         });
-        navigator.serviceWorker.register("./sw.js?v=10", { updateViaCache: "none" }).then((reg) => {
+        navigator.serviceWorker.register("./sw.js?v=13", { updateViaCache: "none" }).then((reg) => {
           try { reg.update(); } catch (e) {}
         }).catch(() => {});
       }
