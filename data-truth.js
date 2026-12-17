@@ -7,8 +7,8 @@
   'use strict';
 
   const KBN_M1_TRUTH = Object.freeze({
-    version: '2.1-unified-phase1',
-    updatedAt: '2026-12-16',
+    version: '2.2-unified-hw1291',
+    updatedAt: '2026-12-18',
     policy: Object.freeze({
       unverifiedDefaultMode: 'dimmed_reference',
       excludeUnverifiedFromRoi: true,
@@ -53,7 +53,7 @@
       { id: 'gap_shock', label: 'Chịu xung giật dọc trục X', target: '500 g', status: 'needs_test', detail: 'Cần đo gia tốc giật thực tế trên AK/STV và kiểm chứng hiện tượng tách tiếp điểm pin AA (battery bounce) trong Ống lót pin (p26).' },
       { id: 'gap_vib', label: 'Thử nghiệm rung cơ học', target: '10–150 Hz', status: 'needs_test', detail: 'Chưa có phổ cộng hưởng thực đo của Cụm cơ khí (Con trượt tầm/hướng p12–p16) và mối kẹp Ray Picatinny (p25).' },
       { id: 'gap_ond1m', label: 'Phổ truyền qua thực tế với ÔNĐ-1M', target: '600–900 nm', status: 'needs_test', detail: 'Cần đo quang phổ kế tỷ lệ truyền qua T(%) và phản xạ R(%) của Lăng kính (p01) & Gương cầu (p02) khi ghép kính nhìn đêm ÔNĐ-1M.' },
-      { id: 'gap_teardown', label: 'Bố trí quang–cơ nội bộ & phôi kính', target: 'p01, p03, p13', status: 'needs_test', detail: 'Cần tháo mẫu đối chiếu vật liệu phôi thủy tinh, phương pháp định vị (ép cơ khí p04/p05 hay dán keo) và dung sai hốc Thấu kính (p03), Bệ kính vạch (p13).' }
+      { id: 'gap_teardown', label: 'Bố trí quang–cơ nội bộ & phôi kính', target: 'p01, p03, p13', status: 'needs_test', detail: 'Đã xác minh hình học nội bộ trên mẫu thực 1291 KBN: Gương cầu (p02) nằm ở mặt trên (+Y) dưới Nắp trên (p27, 6 vít), Thấu kính (p03) nằm ngang trên sàn quang học cùng Gioăng (p04), Tấm ép (p05) ép cạnh trái (-Z) bằng 2 vít cạnh, Mạch LED/Bệ kính vạch (p07/p13) đổ keo epoxy hướng lên trên. Còn cần đo thực nghiệm bán kính cong p02, thông số lớp phủ và vật liệu phôi thủy tinh.' }
     ]),
 
     // 4 Cụm chức năng chuẩn Z181
@@ -67,10 +67,10 @@
     // 30 Chi tiết chuẩn khớp 1-1 với ID mô hình 3D (p01..p30)
     parts: Object.freeze([
       { id: 'p01', name: 'Lăng kính', sub: 's1', pa1: 'Giữ nguyên (tối ưu lớp phủ)', pa2: 'Thay thế bằng thấu kính mặt cong đơn Narrow-Notch' },
-      { id: 'p02', name: 'Gương cầu', sub: 's1', pa1: 'Giữ nguyên (kiểm soát lớp phủ 650 nm)', pa2: 'Tích hợp vào thấu kính phản xạ đơn (T > 85–90% @ 700–900 nm)' },
-      { id: 'p03', name: 'Thấu kính', sub: 's1', pa1: 'Giữ nguyên', pa2: 'Tối giản hệ quang 1 tầng' },
+      { id: 'p02', name: 'Gương cầu', sub: 's1', pa1: 'Giữ nguyên vị trí mặt trên dưới p27 (kiểm soát lớp phủ 650 nm & ứng suất nắp p27)', pa2: 'Tích hợp vào thấu kính phản xạ đơn (T > 85–90% @ 700–900 nm)' },
+      { id: 'p03', name: 'Thấu kính', sub: 's1', pa1: 'Giữ nguyên bố trí nằm ngang trên sàn quang (kiểm soát đồng phẳng cùng p04)', pa2: 'Tối giản hệ quang 1 tầng' },
       { id: 'p04', name: 'Gioăng ép', sub: 's1', pa1: 'Nâng cấp vật liệu EPDM/FKM', pa2: 'Gioăng đúc liền rãnh chống nước ≥ 25 m' },
-      { id: 'p05', name: 'Tấm ép', sub: 's1', pa1: 'Chuẩn hóa lực ép đồng đều', pa2: 'Lược giảm theo kết cấu thân ống' },
+      { id: 'p05', name: 'Tấm ép', sub: 's1', pa1: 'Chuẩn hóa lực siết cân bằng 2 vít cạnh trái (-Z) & chống thấm ren IPX7', pa2: 'Lược giảm theo kết cấu thân ống' },
       { id: 'p06', name: 'Mạch điều khiển', sub: 's2', pa1: 'Hợp nhất 1 bo PCB + Boost TI TPS61299 (95 nA) / TPS61099x', pa2: 'Bo điều khiển đơn tích hợp cảm biến rung tự ngủ/đánh thức' },
       { id: 'p07', name: 'Mạch LED', sub: 's2', pa1: 'Chuyển Micro-LED 2 MOA đơn sắc hiệu suất cao', pa2: 'Cụm phát Micro-LED gắn trên giá xoay (pivoting emitter)' },
       { id: 'p08', name: 'Mạch nút bấm', sub: 's2', pa1: 'Tích hợp trực tiếp lên bo chính (giảm dây nối)', pa2: 'Phím màng kín nước tích hợp thân liền khối' },
@@ -90,9 +90,9 @@
       { id: 'p22', name: 'Tấm ép chữ L', sub: 's3', pa1: 'Giữ nguyên (kiểm soát độ phẳng)', pa2: 'Lược bỏ' },
       { id: 'p23', name: 'Lò xo tầm hướng', sub: 's3', pa1: 'Nâng ổn định lực hồi', pa2: 'Thay bằng kết cấu chống rơ không khe hở' },
       { id: 'p24', name: 'Thân chính', sub: 's4', pa1: 'Giữ thân gốc, bít kín lỗ công tắc chuyển chế độ', pa2: 'Thân ống liền khối CNC hợp kim nhôm 7075-T6 (< 200 g)' },
-      { id: 'p25', name: 'Cụm kẹp ray', sub: 's4', pa1: 'Siết chuẩn dung sai MIL-STD-1913 (AK/STV)', pa2: 'Đế kẹp nhanh tháo lắp lặp lại điểm ngắm (QD)' },
+      { id: 'p25', name: 'Cụm kẹp ray', sub: 's4', pa1: 'Siết chuẩn dung sai MIL-STD-1913 (AK/STV) & kiểm soát rãnh keo kín đáy p24–p25 (3 vít đáy)', pa2: 'Đế kẹp nhanh tháo lắp lặp lại điểm ngắm (QD)' },
       { id: 'p26', name: 'Ống lót pin', sub: 's4', pa1: 'Giữ 1 pin AA, bổ sung chống rung dọc trục', pa2: 'Khoang pin tích hợp thân ống kín nước' },
-      { id: 'p27', name: 'Nắp trên', sub: 's4', pa1: 'Chuẩn hóa mô-men siết chéo IPX7', pa2: 'Lược bỏ (thân ống kín nguyên khối)' },
+      { id: 'p27', name: 'Nắp trên', sub: 's4', pa1: 'Chuẩn hóa mô-men siết chéo 6 vít (từ cặp giữa ra 4 góc) bảo vệ gương p02 & IPX7', pa2: 'Lược bỏ (thân ống kín nguyên khối)' },
       { id: 'p28', name: 'Nắp pin', sub: 's4', pa1: 'Gioăng kín cải tiến & ren chống kẹt', pa2: 'Nắp pin kín áp suất cao' },
       { id: 'p29', name: 'Nắp chuyển mạch', sub: 's4', pa1: 'Lược bỏ cùng công tắc chuyển chế độ (p09)', pa2: 'Lược bỏ hoàn toàn' },
       { id: 'p30', name: 'Bệ nút bấm', sub: 's4', pa1: 'Tối ưu độ kín phím bấm 9 mức sáng', pa2: 'Tích hợp liền thân ống' }

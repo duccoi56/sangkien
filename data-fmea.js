@@ -51,8 +51,8 @@
       "s": 9,
       "o": 5,
       "d": 5,
-      "rootCause": "Khoảng cách quang học giữa Mạch LED / Bệ kính vạch và Gương cầu bị lệch tiêu cự; hoặc Gương cầu / Lăng kính bị biến dạng vi mô do lực ép không đều từ Tấm ép & Gioăng ép.",
-      "prevent": "Dùng chốt cữ kiểm soát khoảng cách quang học Cụm 01 – Cụm 03 trước khi cố định; kiểm soát lực ép đối xứng của Tấm ép và độ phẳng mặt tựa trong Thân chính.",
+      "rootCause": "Lệch chuỗi dung sai tiêu cự theo trục đứng Y (chiều cao đổ keo epoxy Mạch LED p07 / Bệ kính vạch p13 → độ đồng phẳng Thấu kính sàn p03 & Gioăng p04 → Gương cầu mặt trên p02); hoặc lệch góc ngang (yaw) / biến dạng quang học do siết không cân bằng 2 vít cạnh trái Tấm ép (p05) hoặc 6 vít Nắp trên (p27).",
+      "prevent": "Dùng chốt cữ bậc kiểm soát chuỗi tiêu cự trục đứng Y (p07/p13 → p03/p04 → p02) trước khi cố định; siết cân bằng 2 vít cạnh trái Tấm ép (p05) và siết chéo 6 vít Nắp trên (p27) từ cặp giữa ra 4 góc đúng mô-men.",
       "steps": [
         {
           "q": "Bước 1 — Kiểm tra gá kẹp & bệ chuẩn trực: Tháo lắp lại Cụm nắp đáy lên bệ chuẩn trực ray Picatinny, giá trị thị sai có còn vượt 2 phút góc không?",
@@ -60,13 +60,13 @@
           "yesNext": 1
         },
         {
-          "q": "Bước 2 — Kiểm tra ứng suất ép Cụm 01: Nới nhẹ Tấm ép / Gioăng ép (hoặc soi phân cực Lăng kính), độ lệch thị sai có thay đổi rõ rệt không?",
-          "yesResult": "Biến dạng quang học do ép quá lực: Kiểm tra độ phẳng bệ tựa trong Thân chính, thay Gioăng ép đạt chuẩn và siết lại Tấm ép đúng mô-men.",
+          "q": "Bước 2 — Kiểm tra lực ép cạnh p05 & nắp trên p27: Nới đều 2 vít cạnh trái Tấm ép (p05) hoặc 6 vít Nắp trên (p27) (kết hợp soi phân cực Lăng kính p01), độ lệch thị sai có thay đổi rõ rệt không?",
+          "yesResult": "Lệch yaw hoặc biến dạng quang do ép lệch lực: Kiểm tra độ phẳng bệ tựa trong Thân chính, thay Gioăng ép (p04) đạt chuẩn, siết cân bằng 2 vít cạnh Tấm ép (p05) và siết chéo 6 vít Nắp trên (p27) từ cặp giữa ra 4 góc đúng mô-men.",
           "noNext": 2
         },
         {
-          "q": "Bước 3 — Kiểm tra khoảng cách tiêu cự Gương cầu – Bệ kính vạch: Chêm căn vi lượng khoảng cách dọc trục, thị sai có giảm xuống dưới 2 phút góc không?",
-          "yesResult": "Lệch tiêu cự chuẩn trực: Hiệu chỉnh lại vị trí Bệ kính vạch / Mạch LED theo cữ bậc tiêu cự chuẩn.",
+          "q": "Bước 3 — Kiểm tra chuỗi tiêu cự trục đứng Y (p07/p13 → p03/p04 → p02): Kiểm tra độ đồng phẳng Thấu kính sàn p03/p04 và chêm căn vi lượng chiều cao dọc trục Y, thị sai có giảm xuống dưới 2 phút góc không?",
+          "yesResult": "Lệch chuỗi tiêu cự trục đứng Y: Hiệu chỉnh lại chiều cao đổ keo/định vị Bệ kính vạch (p13) – Mạch LED (p07) và độ phẳng sàn Thấu kính (p03) theo chốt cữ bậc chuẩn.",
           "noResult": "Sai dung sai bán kính cong Gương cầu hoặc góc Lăng kính: Tách lô quang học đầu vào để kiểm tra thay thế."
         }
       ],
@@ -74,7 +74,11 @@
         "p02",
         "p01",
         "p03",
-        "p13"
+        "p13",
+        "p04",
+        "p05",
+        "p07",
+        "p27"
       ],
       "mechKey": "kbn_optics_30m",
       "needsGlueVerify": false
@@ -124,8 +128,8 @@
       "s": 8,
       "o": 4,
       "d": 6,
-      "rootCause": "Độ ẩm không khí trong khoang Thân chính trước khi đóng Nắp trên vượt ngưỡng; Gioăng tại Nắp pin, Nắp chuyển mạch, Trục tầm hướng hoặc Gioăng ép Cụm 01 bị xoắn, xước hoặc dính bụi sợi.",
-      "prevent": "Lắp đóng kín Nắp trên trong môi trường kiểm soát độ ẩm thấp; kiểm tra bề mặt rãnh Gioăng bằng kính lúp và thử kín khí khô vi sai trước khi nhúng nước IPX7.",
+      "rootCause": "Độ ẩm không khí trong khoang Thân chính trước khi đóng Nắp trên (p27) vượt ngưỡng; hở làm kín tại 2 lỗ vít cạnh trái Tấm ép (p05), rãnh keo đen viền khoang đáy (p24–p25), hoặc Gioăng tại Nắp pin (p28), Nắp chuyển mạch (p29), Trục tầm hướng (p18), Gioăng ép (p04) bị xoắn, xước.",
+      "prevent": "Đóng kín Nắp trên (p27) theo trình tự siết chéo 6 vít trong môi trường độ ẩm thấp; bôi keo chống thấm ren 2 vít cạnh Tấm ép (p05), kiểm tra kín liên tục rãnh keo đen khoang đáy (p24–p25) và thử kín khí khô vi sai trước khi nhúng nước IPX7.",
       "steps": [
         {
           "q": "Bước 1 — Phân biệt đọng ẩm sẵn hay lọt nước ngoài: Đưa kính vào buồng lạnh -20°C không nhúng nước, mặt trong Lăng kính đã xuất hiện sương mờ chưa?",
@@ -133,8 +137,8 @@
           "noNext": 1
         },
         {
-          "q": "Bước 2 — Xác định vị trí rò IPX7: Thử áp suất dương khô nhẹ (hoặc thử kín khí vi sai), áp suất có sụt tại vùng Nắp trên, Nắp pin hay Nắp chuyển mạch không?",
-          "yesResult": "Hở làm kín Cụm 04: Kiểm tra độ phẳng Nắp trên, lực siết đều các vít Nắp trên và thay Gioăng Nắp pin / Nắp chuyển mạch.",
+          "q": "Bước 2 — Xác định vị trí rò IPX7 trên vỏ Cụm 04 & vít cạnh: Thử áp suất dương khô nhẹ (hoặc kín khí vi sai), áp suất có sụt tại viền Nắp trên (p27), 2 lỗ vít cạnh trái Tấm ép (p05), rãnh keo khoang đáy (p24–p25), Nắp pin hay Nắp chuyển mạch không?",
+          "yesResult": "Hở làm kín vỏ/vít xuyên thân: Kiểm tra độ phẳng & siết chéo 6 vít Nắp trên (p27) từ cặp giữa ra 4 góc, bôi chống thấm ren 2 vít cạnh p05, xử lý lại rãnh keo đen viền khoang đáy p24–p25 và thay Gioăng Nắp pin / Nắp chuyển mạch.",
           "noNext": 2
         },
         {
@@ -148,7 +152,9 @@
         "p04",
         "p21",
         "p27",
-        "p28"
+        "p28",
+        "p05",
+        "p25"
       ],
       "mechKey": "kbn_optics_30m",
       "needsGlueVerify": false
@@ -963,28 +969,28 @@
     },
     {
       "id": "k31",
-      "title": "Lọt nước thử IPX7 tại Nắp trên, Gioăng ép Cụm 01 hoặc Cụm nắp đáy",
+      "title": "Lọt nước thử IPX7 tại Nắp trên (p27), 2 lỗ vít cạnh (p05), Gioăng ép (p04) hoặc rãnh keo đáy (p24–p25)",
       "domain": "Cơ khí & Làm kín",
       "symptom": "Sản phẩm bị sụt áp trên máy thử kín khí khô hoặc xuất hiện nước thấm vào khoang Thân chính sau thử ngâm nước chuẩn IPX7.",
       "s": 8,
       "o": 4,
       "d": 6,
-      "rootCause": "Lực siết các vít trên Nắp trên không đều gây vênh mặt ép; Gioăng ép Cụm 01 bị xoắn hoặc lệch rãnh; bề mặt tiếp giáp giữa Thân chính và Cụm nắp đáy bị cấn ba-via hoặc thiếu keo/gioăng làm kín.",
-      "prevent": "Siết vít Nắp trên theo thứ tự chéo đúng mô-men chuẩn; kiểm tra rãnh Gioăng ép Cụm 01 bằng dưỡng; thực hiện sàng lọc thử kín khí khô vi sai trước khi thử ngâm nước IPX7.",
+      "rootCause": "Lực siết 6 vít Nắp trên (p27) không theo thứ tự chéo từ giữa ra ngoài gây vênh mặt ép; 2 lỗ vít cạnh trái giữ Tấm ép (p05) trên gân giữa thiếu keo chống thấm ren; rãnh keo đen viền khoang đáy p24–p25 (3 lỗ vít đáy) bị hở/khuyết keo hoặc Gioăng ép (p04) bị xoắn.",
+      "prevent": "Siết chéo 6 vít Nắp trên (p27) từ cặp giữa ra 4 góc đúng mô-men chuẩn; bôi chất chống thấm ren cho 2 vít cạnh p05; kiểm soát liên tục đường keo đen viền khoang đáy p24–p25 và sàng lọc bằng thử kín khí khô vi sai trước khi thử ngâm IPX7.",
       "steps": [
         {
           "q": "Bước 1 — Khoanh vùng điểm rò bằng thử áp thấp/bọt xà phòng: Bọt khí hoặc điểm rò có xuất hiện dọc theo viền Nắp trên của buồng lăng kính không?",
-          "yesResult": "Hở làm kín Nắp trên: Kiểm tra độ phẳng Nắp trên, vệ sinh rãnh gioăng/keo và siết lại các vít Nắp trên theo thứ tự chéo bằng tô-vít lực.",
+          "yesResult": "Hở làm kín Nắp trên (p27): Kiểm tra độ phẳng Nắp trên, vệ sinh rãnh gioăng/keo và siết lại 6 vít Nắp trên theo thứ tự chéo từ cặp vít giữa ra 4 góc bằng tô-vít lực (tránh ép lệch Gương cầu mặt trên p02).",
           "noNext": 1
         },
         {
-          "q": "Bước 2 — Kiểm tra viền quang học Cụm 01: Điểm rò có nằm tại mép tiếp giáp Thấu kính / Lăng kính với Thân chính không?",
-          "yesResult": "Lỗi Gioăng ép / Tấm ép Cụm 01: Kiểm tra xem Gioăng ép có bị xoắn, lệch rãnh hoặc đường keo bịt viền bị lỗ kim (pinhole) không.",
+          "q": "Bước 2 — Kiểm tra 2 lỗ vít cạnh Tấm ép (p05) & viền quang học Cụm 01: Điểm rò có nằm tại 2 lỗ vít cạnh trên gân giữa mặt trái (p05) hoặc mép tiếp giáp Thấu kính sàn (p03) / Lăng kính (p01) không?",
+          "yesResult": "Rò qua 2 lỗ vít cạnh p05 hoặc Gioăng ép p04: Tháo vệ sinh ren 2 vít cạnh Tấm ép (p05), bôi keo khóa/chống thấm ren và siết cân bằng mô-men; đồng thời kiểm tra Gioăng ép (p04) có bị xoắn, lệch rãnh hoặc lỗ kim keo (pinhole) không.",
           "noNext": 2
         },
         {
-          "q": "Bước 3 — Kiểm tra mặt lắp Cụm nắp đáy & Bệ nút bấm: Điểm rò có xuất hiện tại khe Cụm nắp đáy hoặc quanh Bệ nút bấm không?",
-          "yesResult": "Hở làm kín Cụm 04: Tháo kiểm tra mặt phẳng lắp Cụm nắp đáy, xử lý ba-via lỗ vít thông khoang và thay gioăng Bệ nút bấm.",
+          "q": "Bước 3 — Kiểm tra rãnh keo đen khoang đáy (p24–p25) & Bệ nút bấm (p30): Điểm rò có xuất hiện dọc khe Cụm nắp đáy (3 vít đáy) hoặc quanh Bệ nút bấm không?",
+          "yesResult": "Hở làm kín khoang đáy p24–p25 hoặc Bệ nút p30: Tháo kiểm tra mặt phẳng lắp Cụm nắp đáy (p25), xử lý ba-via 3 lỗ vít đáy, bơm phủ liên tục rãnh keo đen viền khoang đáy không đứt đoạn và kiểm tra gioăng Bệ nút bấm (p30).",
           "noResult": "Chuyển kiểm tra rò vi mô qua Trục tầm hướng (FMEA #12) hoặc Nắp pin / Nắp chuyển mạch."
         }
       ],
@@ -992,9 +998,10 @@
         "p27",
         "p04",
         "p25",
-        "p21"
+        "p21",
+        "p05"
       ],
-      "mechKey": "kbn_boost_650nm",
+      "mechKey": "kbn_ipx7_housing",
       "needsGlueVerify": false
     },
     {
@@ -1174,8 +1181,8 @@
       "s": 7,
       "o": 4,
       "d": 5,
-      "rootCause": "Lực ép từ Tấm ép và Gioăng ép lên Gương cầu / Thấu kính quá lớn hoặc phân bố không đều gây biến dạng bề mặt kính; hoặc phôi Thấu kính / Gương cầu đầu vào sai bán kính cong và độ đồng đều chiều dày.",
-      "prevent": "Kiểm tra 100% phôi Thấu kính và Gương cầu bằng bảng lưới kẻ ô (Distortion Grid) trước lắp; kiểm soát mô-men siết Tấm ép và độ cứng Shore của Gioăng ép.",
+      "rootCause": "Siết lệch lực giữa 2 vít cạnh trái Tấm ép (p05) lên Lăng kính (p01), siết lệch 6 vít Nắp trên (p27) gây ứng suất xuống Gương cầu mặt trên (p02), hoặc Gioăng ép (p04) nén không đều dưới Thấu kính sàn nằm ngang (p03); hoặc phôi quang đầu vào sai bán kính cong.",
+      "prevent": "Kiểm tra 100% phôi Thấu kính (p03) và Gương cầu (p02) bằng bảng lưới kẻ ô (Distortion Grid) trước lắp; siết cân bằng mô-men 2 vít cạnh Tấm ép (p05), siết chéo 6 vít Nắp trên (p27) từ cặp giữa ra 4 góc và kiểm soát độ cứng Shore của Gioăng ép (p04).",
       "steps": [
         {
           "q": "Bước 1 — Kiểm tra bằng bảng lưới kẻ ô (Distortion Grid): Soi KBN-M1 qua bảng lưới chuẩn ở khoảng cách quy định, các đường thẳng biên có bị uốn cong hoặc tỷ lệ kích thước lệch quá ±5% (ngoài 1±0,05x) không?",
@@ -1183,8 +1190,8 @@
           "yesNext": 1
         },
         {
-          "q": "Bước 2 — Kiểm tra ảnh hưởng lực ép Tấm ép & Gioăng ép: Nới đều lực Tấm ép của Cụm 01 rồi soi lại qua bảng lưới, hiện tượng méo ảnh có giảm rõ rệt không?",
-          "yesResult": "Biến dạng kính do ứng suất lắp ráp: Kiểm tra độ phẳng bệ tựa trong Thân chính, thay Gioăng ép đúng độ cứng và siết lại Tấm ép đúng lực chuẩn.",
+          "q": "Bước 2 — Kiểm tra ảnh hưởng lực ép Tấm ép cạnh (p05) & Nắp trên (p27): Nới đều 2 vít cạnh trái Tấm ép (p05) và 6 vít Nắp trên (p27) rồi soi lại qua bảng lưới, hiện tượng méo ảnh có giảm rõ rệt không?",
+          "yesResult": "Biến dạng kính do ứng suất lắp ráp: Kiểm tra độ phẳng bệ tựa trong Thân chính, thay Gioăng ép (p04) đúng độ cứng, siết cân bằng 2 vít cạnh Tấm ép (p05) và siết chéo 6 vít Nắp trên (p27) từ cặp giữa ra 4 góc đúng mô-men.",
           "noNext": 2
         },
         {
@@ -1198,7 +1205,8 @@
         "p05",
         "p01",
         "p02",
-        "p03"
+        "p03",
+        "p27"
       ],
       "mechKey": "kbn_optics_30m",
       "needsGlueVerify": false

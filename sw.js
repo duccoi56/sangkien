@@ -3,7 +3,7 @@
  * - Fixed CRITICAL CDN version mismatch so Chart.js (4.4.1) & Three.js (0.146.0) work 100% offline.
  * - Network-First with cache: 'no-store' for HTML/JS to prevent stale UI on GitHub Pages / iOS PWA.
  */
-const CACHE_NAME = 'kbn-m1-unified-pwa-v13';
+const CACHE_NAME = 'kbn-m1-unified-pwa-v14';
 
 const LOCAL_ASSETS = [
   './',

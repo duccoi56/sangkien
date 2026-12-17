@@ -158,10 +158,11 @@
       "p02",
       "p04",
       "p05",
-      "p21"
+      "p21",
+      "p03"
     ],
-    "problem": "Siết Tấm ép và Gioăng ép trong Cụm 01 theo cảm giác tay dễ tạo lực nén không đều lên Gương cầu và Thấu kính, gây lưỡng chiết ứng suất, méo hình biên hoặc lệch độ phóng đại khỏi 1±0,05 lần.",
-    "solution": "Thiết kế gá ép đàn hồi giới hạn lực kết hợp tô-vít lực đặt sẵn mô-men cho Tấm ép, bảo đảm Gioăng ép nén đều trong vùng tối ưu mà không truyền ứng suất cục bộ lên thủy tinh.",
+    "problem": "Trên mẫu thực 1291 KBN, Tấm ép (p05) nằm ở cạnh bên trái (-Z) cố định bằng 2 vít cạnh trên gân giữa; siết lệch lực giữa 2 vít cạnh hoặc nén không đều Gioăng ép (p04) dưới Thấu kính sàn (p03) sẽ đẩy lệch phương ngang (yaw) Lăng kính (p01), gây thị sai > 2 MOA, lưỡng chiết ứng suất và tạo khe rò ẩm IPX7 qua lỗ ren cạnh.",
+    "solution": "Thiết kế gá ép đàn hồi giới hạn lực kết hợp tô-vít lực đặt sẵn mô-men siết cân bằng 2 vít cạnh trái của Tấm ép (p05) kèm định lượng keo khóa/chống thấm ren IPX7, bảo đảm Lăng kính (p01) không lệch góc yaw và Gioăng ép (p04) nén đều không truyền ứng suất cục bộ.",
     "risk": "Lò xo trong gá đàn hồi có thể suy giảm lực sau thời gian dài chịu nhiệt trong lò sấy.",
     "fallback": "Chỉ dùng gá kẹp đàn hồi ở giai đoạn đính định vị và kiểm tra lực nén bằng cân lực mini định kỳ mỗi tháng.",
     "refEstimate": {
@@ -563,16 +564,18 @@
     "id": "i15",
     "tier": 2,
     "pathTag": "Quy trình & Đồ gá",
-    "title": "Quy trình siết lực chéo kiểm soát mô-men cho Nắp trên & Cụm nắp đáy đạt chuẩn chống nước IPX7",
+    "title": "Quy trình siết chéo 6 vít Nắp trên (bảo vệ p02), 2 vít cạnh Tấm ép & rãnh keo đáy IPX7",
     "domain": "Cơ khí & Làm kín",
     "partIds": [
       "p25",
       "p27",
       "p24",
-      "p01"
+      "p01",
+      "p02",
+      "p05"
     ],
-    "problem": "Nắp trên đỉnh buồng lăng kính và Cụm nắp đáy bắt nhiều vít nhỏ vào Thân chính nhôm; nếu siết không đúng thứ tự chéo hoặc lệch mô-men sẽ làm vênh mặt tiếp giáp, gây rò nước khi thử IPX7 hoặc trượt ren nhôm.",
-    "solution": "Ban hành sơ đồ siết chéo đánh số trực quan tại bàn lắp kết hợp bộ tô-vít lực phân màu theo cỡ vít và chấm mực chứng kiến (Torque Seal) cho 100% vít Cụm nắp đáy.",
+    "problem": "Nắp trên (p27) bắt 6 vít lục giác chìm ngay phía trên Gương cầu mặt trên (p02), Cụm nắp đáy (p25) ép lên rãnh keo đen viền khoang đáy bằng 3 vít đáy và Tấm ép (p05) bắt 2 vít xuyên cạnh trái; siết sai thứ tự hoặc lệch mô-men làm vênh mặt ép, gây ứng suất méo/nứt gương p02, rò nước IPX7 hoặc trượt ren nhôm.",
+    "solution": "Ban hành sơ đồ siết chéo đánh số trực quan tại bàn lắp: Nắp trên (p27) bắt buộc siết từ cặp vít giữa lan đều ra 4 góc bằng tô-vít lực phân màu để bảo vệ gương cầu p02; kiểm soát độ phủ liên tục của rãnh keo đen viền khoang đáy p24–p25 (3 vít đáy), bôi chống thấm ren 2 vít cạnh p05 và chấm mực chứng kiến (Torque Seal) 100%.",
     "risk": "Tô-vít lực sử dụng cường độ cao có thể trôi giá trị cài đặt sau thời gian dài.",
     "fallback": "Kiểm tra hiệu chuẩn nhanh mô-men tô-vít lực định kỳ đầu tuần và phân màu rõ từng cỡ vít chống cầm nhầm.",
     "refEstimate": {
@@ -603,10 +606,12 @@
       "p18",
       "p01",
       "p07",
-      "p27"
+      "p27",
+      "p05",
+      "p25"
     ],
-    "problem": "Thử chống nước IPX7 trực tiếp bằng nhúng nước nếu sản phẩm bị hở tại Nắp trên, Nắp pin hay Trục tầm hướng sẽ làm nước lọt vào hỏng Mạch điều khiển, Mạch LED và làm mờ Lăng kính.",
-    "solution": "Áp dụng thiết bị thử kín khí khô bằng phương pháp đo sụt áp vi sai áp suất thấp để sàng lọc 100% độ kín trước khi chuyển sang thử ngâm nước IPX7 lấy mẫu/nghiệm thu.",
+    "problem": "Thử chống nước IPX7 trực tiếp bằng nhúng nước nếu sản phẩm bị hở tại Nắp trên (p27), 2 lỗ vít cạnh Tấm ép (p05), rãnh keo đen khoang đáy (p24–p25), Nắp pin hay Trục tầm hướng sẽ làm nước lọt vào hỏng Mạch điều khiển (p06), Mạch LED (p07) và làm mờ Cụm quang.",
+    "solution": "Áp dụng thiết bị thử kín khí khô bằng phương pháp đo sụt áp vi sai áp suất thấp kết hợp danh mục khoanh vùng 6 điểm rò (viền p27, 2 lỗ vít cạnh p05, rãnh keo khoang đáy p24–p25, Nắp pin p28, Trục chỉnh p18, Bệ nút p30) để sàng lọc 100% trước khi thử ngâm nước IPX7.",
     "risk": "Chênh lệch nhiệt độ giữa sản phẩm mới sấy keo và phòng thử dễ gây báo rò giả.",
     "fallback": "Kết hợp bước cân bằng nhiệt 10 phút trước khi đo và kiểm chứng độ nhạy máy bằng mẫu rò chuẩn đầu ca.",
     "refEstimate": {
@@ -1268,15 +1273,17 @@
     "id": "i37",
     "tier": 2,
     "pathTag": "Quy trình & Đồ gá",
-    "title": "Chốt cữ bậc kiểm soát tiêu cự Mạch LED – Bệ kính vạch – Gương cầu triệt tiêu thị sai (< 2 phút góc)",
+    "title": "Chốt cữ bậc kiểm soát chuỗi dung sai tiêu cự trục đứng Y (p07/p13 → p03/p04 → p02) triệt tiêu thị sai (< 2′)",
     "domain": "Quang học & Chuẩn trực",
     "partIds": [
       "p13",
       "p02",
-      "p07"
+      "p07",
+      "p03",
+      "p04"
     ],
-    "problem": "Chỉnh tiêu cự bằng cách dò tay từng sản phẩm trên ống chuẩn trực mất nhiều thời gian và dễ để sót sai lệch thị sai vượt ngưỡng < 2 phút góc.",
-    "solution": "Chế tạo bộ chốt cữ bậc (Step-Pin Focus Gauge) và bộ đệm căn quang học phân màu (0,05 / 0,10 / 0,15 / 0,20 mm) giúp đưa nhanh cụm phát về đúng tiêu điểm của Gương cầu trước khi cố định.",
+    "problem": "Theo cấu trúc quang dọc trục đứng Y thực tế (Mạch LED p07 đổ keo epoxy hướng lên → Thấu kính sàn nằm ngang p03 & Gioăng p04 → Gương cầu p02 ở mặt trên → Lăng kính p01 45°), sai lệch chiều cao đổ keo p07/p13 hoặc độ nén không đồng phẳng của p03/p04 khiến chỉnh tiêu cự dò tay mất nhiều thời gian và dễ để sót thị sai vượt ngưỡng < 2 phút góc.",
+    "solution": "Chế tạo bộ chốt cữ bậc trục đứng Y (Step-Pin Vertical Focus Gauge) kiểm soát đồng thời chiều cao mặt phát keo epoxy p07/p13, độ đồng phẳng thấu kính sàn p03–p04 và bộ đệm căn quang học phân màu (0,05 / 0,10 / 0,15 / 0,20 mm) đưa cụm phát về đúng tiêu điểm Gương cầu mặt trên (p02).",
     "risk": "Dung sai bán kính cong giữa các lô Gương cầu khác nhau có thể làm dịch tiêu điểm danh định.",
     "fallback": "Đo xác định tiêu cự trung bình của từng lô Gương cầu đầu vào rồi chọn sẵn mã độ dày đệm căn tương ứng cho cả lô.",
     "refEstimate": {
