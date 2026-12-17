@@ -1,13 +1,14 @@
 /**
- * KBN-M1 Offline Engineering Calculators & Shop Floor Engine (Phase 2 — Calibrated Physics)
+ * KBN-M1 Offline Engineering Calculators & Shop Floor Engine (Phase 2)
  * Hiệu chuẩn 100% theo dữ liệu thực Z181 (window.KBN_M1_TRUTH)
  */
 (function (global) {
   'use strict';
 
+  const SHOP_KEY = 'kbn_m1_shop_mode';
+  let wakeLockObj = null;
   let potTimerId = null;
   let potRemainSec = 30 * 60;
-  let potEndAt = null; // Wall-clock timestamp (ms) to prevent iOS Safari background drift
   let potAlerted5m = false;
 
   // === Pure Physics Calculation Functions (Exported for Automated Boundary Testing) ===
@@ -20,36 +21,17 @@
     return { gA, gB };
   }
 
-  /**
-   * Giãn nở nhiệt CTE vỏ Nhôm – Thủy tinh
-   * @param {number} lenMm Chiều dài đặc trưng L0 (mm)
-   * @param {number} dT Độ lệch nhiệt từ nhiệt độ đóng rắn |T - T_cure| (°C) — VD: 22°C -> -20°C = 42°C
-   * @param {number} alphaAl CTE vỏ nhôm (ppm/°C)
-   * @param {number} alphaGlass CTE thủy tinh (ppm/°C)
-   * @param {string} [adhesiveType='epoxy_rigid'] 'epoxy_rigid' (giới hạn trượt 4%) | 'silicone_pu' (15%)
-   * @param {string} [mountSym='symmetric'] 'symmetric' (đối xứng 2 biên: ΔL/2) | 'one_side' (neo 1 đầu: ΔL)
-   */
-  function calcCte(lenMm, dT, alphaAl, alphaGlass, adhesiveType, mountSym) {
+  function calcCte(lenMm, dT, alphaAl, alphaGlass) {
     const L0 = Math.max(1, Number(lenMm) || 22);
-    const dt = Math.max(1, Number(dT) || 42);
+    const dt = Math.max(1, Number(dT) || 70);
     const aAl = Number.isFinite(Number(alphaAl)) ? Number(alphaAl) : 23.1;
     const aGl = Number.isFinite(Number(alphaGlass)) ? Number(alphaGlass) : 7.1;
-    const dLTotalUm = L0 * Math.abs(aAl - aGl) * dt * 0.001;
-    const isOneSide = mountSym === 'one_side';
-    const dLJointUm = isOneSide ? dLTotalUm : (dLTotalUm / 2);
-    const strainLimit = adhesiveType === 'silicone_pu' ? 0.15 : 0.04;
-    const tMinMm = Math.max(0.10, (dLJointUm / 1000) / strainLimit);
-    return {
-      dL_um: dLTotalUm,
-      dLJointUm,
-      strainLimitPct: strainLimit * 100,
-      tMinMm
-    };
+    const dL_um = L0 * Math.abs(aAl - aGl) * dt * 0.001;
+    // Giữ biến dạng trượt màng keo <= 15%, tối thiểu 0.10 mm
+    const tMinMm = Math.max(0.10, (dL_um / 1000) / 0.15);
+    return { dL_um, tMinMm };
   }
 
-  /**
-   * Quy đổi độ lệch tâm -> MOA, mrad, số nấc Vòng răng và kiểm tra biên theo đúng cấu hình
-   */
   function calcClicks(devMm, distM, stepCode) {
     const dev = Math.max(0, Number(devMm) || 0);
     const dist = Math.max(1, Number(distM) || 100);
@@ -64,157 +46,86 @@
 
     let status = 'ok';
     let message = 'Trong phạm vi hiệu chỉnh chuẩn KBN-M1 (±15 MOA).';
-
-    if (stepCode === '0.5_moa') {
-      if (moa > 50) {
-        status = 'error';
-        message = 'VƯỢT phạm vi hiệu chỉnh PA2 (±50 MOA)! Kiểm tra đồng trục ray Picatinny / thân vỏ CNC.';
-      } else if (moa > 35) {
-        status = 'warn';
-        message = 'Vượt biên PA1 (±35 MOA) nhưng vẫn trong dải PA2 (±50 MOA). Kiểm tra độ lệch ray STV-380.';
-      } else {
-        status = 'ok';
-        message = 'Trong phạm vi hiệu chỉnh nâng cấp PA1 (±35–40 MOA) & PA2 (±50 MOA).';
-      }
-    } else {
-      if (moa > 15) {
-        status = 'error';
-        message = 'VƯỢT phạm vi hiệu chỉnh KBN-M1 (±15 MOA)! Kiểm tra góc lắp Cụm 01 / Cụm kẹp ray (p25) hoặc cân nhắc nâng cấp PA1 (±35–40 MOA).';
-      } else if (moa > 12) {
-        status = 'warn';
-        message = 'Sát biên phạm vi hiệu chỉnh KBN-M1 (±15 MOA) — kiểm tra lại tâm cơ khí Cụm 03 trước khi siết chốt.';
-      }
+    if (moa > 15) {
+      status = 'error';
+      message = 'VƯỢT phạm vi hiệu chỉnh KBN-M1 (±15 MOA)! Kiểm tra góc lắp Cụm 01 / Cụm kẹp ray (p25) hoặc cân nhắc nâng cấp PA1 (±35–40 MOA).';
+    } else if (moa > 12) {
+      status = 'warn';
+      message = 'Sát biên phạm vi hiệu chỉnh KBN-M1 (±15 MOA) — kiểm tra lại tâm cơ khí Cụm 03 trước khi siết chốt.';
     }
     return { mrad, moa, clicks, status, message };
   }
 
-  /**
-   * Kiểm tra tỷ lệ nén O-Ring (phân biệt Tĩnh vs. Động xoay) và tỷ lệ điền đầy rãnh (Gland Fill)
-   */
-  function calcORing(csMm, grooveMm, sealMode, grooveWidthMm) {
+  function calcORing(csMm, grooveMm) {
     const cs = Math.max(0.1, Number(csMm) || 1.5);
     const dep = Math.max(0.05, Number(grooveMm) || 1.2);
-    const width = Math.max(0.1, Number(grooveWidthMm) || (cs * 1.35));
-    const mode = sealMode === 'dynamic' ? 'dynamic' : 'static';
-
     const pct = ((cs - dep) / cs) * 100;
-    const fillPct = ((Math.PI * 0.25 * cs * cs) / (width * dep)) * 100;
-
     let status = 'ok';
-    let message = '';
-
-    if (mode === 'dynamic') {
-      if (pct < 8) {
-        status = 'error';
-        message = 'Quá lỏng (< 8% — nguy cơ rò nước trục xoay p18)';
-      } else if (pct < 10) {
-        status = 'warn';
-        message = 'Hơi lỏng (8–10% — sát biên dưới làm kín động)';
-      } else if (pct <= 15) {
-        status = 'ok';
-        message = 'Đạt tối ưu động xoay Trục tầm hướng (10–15%)';
-      } else if (pct <= 18) {
-        status = 'warn';
-        message = 'Hơi chặt cho trục xoay (15–18% — tăng lực vặn & mài mòn)';
-      } else {
-        status = 'error';
-        message = 'Quá chặt (> 18% — dễ kẹt/xoắn gioăng trục p18)';
-      }
-    } else {
-      if (pct < 12) {
-        status = 'error';
-        message = 'Quá lỏng (< 12% — nguy cơ rò nước IPX7)';
-      } else if (pct < 15) {
-        status = 'warn';
-        message = 'Hơi lỏng (12–15% — sát biên dưới IPX7)';
-      } else if (pct <= 25) {
-        status = 'ok';
-        message = 'Đạt tối ưu tĩnh IPX7 (15–25%)';
-      } else if (pct <= 28) {
-        status = 'warn';
-        message = 'Hơi chặt (25–28% — kiểm tra lực ép lắp)';
-      } else {
-        status = 'error';
-        message = 'Quá chặt (> 28% — dễ rách/cắt gioăng khi lắp)';
-      }
-    }
-
-    if (fillPct > 85) {
+    let message = 'Đạt tối ưu tĩnh IPX7 (15–25%)';
+    if (pct < 12) {
       status = 'error';
-      message += ' • ĐẦY RÃNH > 85% (nguy cơ kẹt/đùn gioăng ở +50°C)';
-    } else if (fillPct > 80) {
-      if (status === 'ok') status = 'warn';
-      message += ' • Điền đầy rãnh sát ngưỡng (80–85%)';
+      message = 'Quá lỏng (< 12% — nguy cơ rò nước IPX7)';
+    } else if (pct < 15) {
+      status = 'warn';
+      message = 'Hơi lỏng (12–15% — sát biên dưới IPX7)';
+    } else if (pct <= 25) {
+      status = 'ok';
+      message = 'Đạt tối ưu tĩnh IPX7 (15–25%)';
+    } else if (pct <= 26) {
+      status = 'warn';
+      message = 'Hơi chặt (25–26% — kiểm tra lực ép lắp)';
+    } else {
+      status = 'error';
+      message = 'Quá chặt (> 26% — dễ xoắn/rách gioăng)';
     }
-
-    return { pct, fillPct, mode, status, message };
+    return { pct, status, message };
   }
 
   /**
-   * Kiểm chuẩn nguồn 1 pin AA có tính đến mạch Boost Converter (tải công suất không đổi theo Wh)
-   * và dải điện áp thực của Alkaline / NiMH / Lithium AA.
+   * Kiểm chuẩn nguồn 1 pin AA (1,2–1,5 VDC) có tính đến mạch nâng áp Boost Converter
+   * cho LED 650±15 nm (Vf ~ 1,8–2,2 V > Vpin)
    */
   function calcAaBoost(opts) {
     const mode = opts.mode === 'led_load' ? 'led_load' : 'pin_direct';
-    const chem = opts.chem === 'nimh' ? 'nimh' : (opts.chem === 'lithium' ? 'lithium' : 'alkaline');
-    const vNomMap = { alkaline: 1.25, nimh: 1.20, lithium: 1.50 };
-    const vNom = vNomMap[chem];
-
     const vPin = Math.max(0.5, Number(opts.vPin) || 1.45);
     const capMah = Math.max(100, Number(opts.capMah) || 2200);
     const vfLed = Math.max(1.5, Number(opts.vfLed) || 2.0);
     const eta = Math.min(0.98, Math.max(0.40, (Number(opts.etaPct) || 80) / 100));
-    const iqUa = Math.max(0, Number.isFinite(Number(opts.iqUa)) ? Number(opts.iqUa) : 50);
-    const iqMa = iqUa / 1000;
+    const rawIq = opts.iqMa === '' || opts.iqMa == null ? 0.05 : Number(opts.iqMa);
+    const iqMa = Number.isFinite(rawIq) ? Math.max(0, rawIq) : 0.05;
 
     let iPinMa = 0;
     let iLedMa = 0;
     if (mode === 'led_load') {
-      iLedMa = Math.max(0.001, Number(opts.iInputMa) || 10);
+      iLedMa = Math.max(0.01, Number(opts.iInputMa) || 10);
       iPinMa = (vfLed * iLedMa) / (eta * vPin) + iqMa;
     } else {
-      iPinMa = Math.max(0.001, Number(opts.iInputMa) || 20);
+      iPinMa = Math.max(0.01, Number(opts.iInputMa) || 20);
       iLedMa = Math.max(0, ((iPinMa - iqMa) * eta * vPin) / vfLed);
     }
 
-    // Năng lượng khả dụng (mWh) & Công suất rút trung bình tại V_nom (mW)
-    const energyMwh = vNom * capMah;
-    const pLedMw = vfLed * iLedMa;
-    const pInAvgMw = (pLedMw / eta) + (vNom * iqMa);
-    const estHours = pInAvgMw > 0 ? (energyMwh / pInAvgMw) : 0;
-
-    // Dòng rút tại ngưỡng pin yếu 1,2V
-    const iPinAt12V = (vfLed * iLedMa) / (eta * 1.2) + iqMa;
-
-    // Đối chiếu PA1 (TPS61299 Iq=95nA, tải đầu ra 30–60 µA @ 2,5V -> P_out=75..150 µW, η=80% -> P_in ~ 0.14 mW trung bình)
-    const pa1PInMw = 0.14; // ~0.14 mW (~45 µA @ 2.5V qua boost 80%)
-    const pa1Hours = energyMwh / pa1PInMw;
+    const estHours = capMah / iPinMa;
+    // Dòng rút tại cuối chu kỳ pin 1.2V (khi pin yếu)
+    const iPinAt12V = mode === 'led_load'
+      ? (vfLed * iLedMa) / (eta * 1.2) + iqMa
+      : iPinMa * (vPin / 1.2);
 
     const errs = [];
-    const warns = [];
-    if (vPin < 1.1 || vPin > 1.8) errs.push('Áp pin ngoài dải 1,10–1,80 VDC (Alkaline/NiMH/Lithium)');
-    else if (vPin < 1.2) warns.push('Áp pin thấp (< 1,20 V — pin sắp cạn)');
+    if (vPin < 1.2 || vPin > 1.55) errs.push('Áp pin ngoài dải 1,2–1,55 VDC');
     if (iPinMa > 30) errs.push('Dòng rút pin > 30 mA (vượt chuẩn Z181)');
     if (estHours < 50) errs.push('Thời gian chạy < 50 giờ (không đạt mức 6)');
-    if (chem === 'alkaline' && estHours > 17500) {
-      warns.push('Chạy > 2 năm nên dùng pin AA Lithium 1,5V để tránh rò điện giải Alkaline');
-    }
 
-    const status = errs.length > 0 ? 'error' : (warns.length > 0 ? 'warn' : 'ok');
-    const message = errs.length > 0
-      ? ('KHÔNG ĐẠT: ' + errs.join(' • '))
-      : (warns.length > 0 ? ('ĐẠT (Lưu ý): ' + warns.join(' • ')) : 'ĐẠT chuẩn nguồn KBN-M1 (Z181)');
+    // Đối chiếu nhanh PA1 (TPS61299 Iq=95nA, Micro-LED trung bình 0.12 mA quy đổi về pin)
+    const pa1Hours = capMah / 0.12;
 
     return {
       iPinMa,
       iLedMa,
       iPinAt12V,
-      energyWh: energyMwh / 1000,
-      pInAvgMw,
       estHours,
       pa1Hours,
-      status,
-      message
+      status: errs.length === 0 ? 'ok' : 'error',
+      message: errs.length === 0 ? 'ĐẠT chuẩn nguồn KBN-M1 (Z181)' : 'KHÔNG ĐẠT: ' + errs.join(' • ')
     };
   }
 
@@ -242,33 +153,51 @@
     return m + ':' + r;
   }
 
-  function syncPotLifeTick() {
-    if (!potEndAt) return;
-    const rem = Math.max(0, Math.ceil((potEndAt - Date.now()) / 1000));
-    potRemainSec = rem;
-    const c = document.getElementById('resPotClock');
-    if (c) c.textContent = formatMmSs(potRemainSec);
-    if (potRemainSec <= 300 && potRemainSec > 0 && !potAlerted5m) {
-      potAlerted5m = true;
-      playBeep(660, 200);
-      if (global.kbnShowToast) global.kbnShowToast('Cảnh báo Pot-Life: Còn dưới 5 phút!');
+  function applyShopMode(enabled) {
+    document.body.classList.toggle('shop-mode', !!enabled);
+    const btn = document.getElementById('btn-shop-mode');
+    if (btn) {
+      btn.classList.toggle('active', !!enabled);
+      btn.setAttribute('aria-pressed', String(!!enabled));
+      btn.textContent = enabled ? 'Chế độ Xưởng: BẬT' : 'Chế độ Xưởng';
     }
-    if (potRemainSec === 0) {
-      if (potTimerId) { clearInterval(potTimerId); potTimerId = null; }
-      potEndAt = null;
-      const startBtn = document.getElementById('btnPotStart');
-      if (startBtn) startBtn.textContent = 'Hết Pot-Life!';
-      playBeep(980, 450);
-      if (global.kbnShowToast) global.kbnShowToast('HẾT POT-LIFE! Không dùng mẻ keo đã quá hạn.');
-    }
+    try { localStorage.setItem(SHOP_KEY, enabled ? '1' : '0'); } catch (e) {}
   }
 
-  if (typeof document !== 'undefined') {
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible' && potEndAt) {
-        syncPotLifeTick();
+  async function toggleWakeLock() {
+    const btn = document.getElementById('btn-wake-lock');
+    if (!('wakeLock' in navigator)) {
+      if (btn) btn.textContent = 'Giữ sáng: Không hỗ trợ';
+      return;
+    }
+    try {
+      if (wakeLockObj) {
+        await wakeLockObj.release();
+        wakeLockObj = null;
+        if (btn) {
+          btn.classList.remove('active');
+          btn.setAttribute('aria-pressed', 'false');
+          btn.textContent = 'Giữ sáng màn hình';
+        }
+      } else {
+        wakeLockObj = await navigator.wakeLock.request('screen');
+        wakeLockObj.addEventListener('release', () => {
+          wakeLockObj = null;
+          if (btn) {
+            btn.classList.remove('active');
+            btn.setAttribute('aria-pressed', 'false');
+            btn.textContent = 'Giữ sáng màn hình';
+          }
+        });
+        if (btn) {
+          btn.classList.add('active');
+          btn.setAttribute('aria-pressed', 'true');
+          btn.textContent = 'Giữ sáng: BẬT';
+        }
       }
-    });
+    } catch (e) {
+      if (btn) btn.textContent = 'Giữ sáng: Chờ thao tác';
+    }
   }
 
   function renderToolsPane() {
@@ -280,23 +209,23 @@
       <div class="ws-hero-card">
         <div class="ws-kicker">Tính toán ngoại tuyến · Chuẩn Z181</div>
         <h1 class="ws-title">6 Công Cụ Đo Kiểm Phân Xưởng</h1>
-        <p class="ws-sub">Hiệu chuẩn theo vật lý thực nghiệm KBN-M1 (pin AA qua mạch Boost tính theo Wh, bước chỉnh theo đúng cấu hình M1/PA1/PA2, gioăng tĩnh/động kèm điền đầy rãnh, CTE theo loại keo).</p>
+        <p class="ws-sub">Hiệu chuẩn theo thông số thực KBN-M1 (pin AA 1,2–1,5 VDC qua mạch Boost 650 nm, bước chỉnh &lt; 0,7 MOA, phạm vi ±15 MOA, kín nước IPX7).</p>
         <div class="tool-bar-actions">
           <button type="button" class="tool-toggle-btn" id="btn-shop-mode" aria-pressed="false">Chế độ Xưởng</button>
           <button type="button" class="tool-toggle-btn" id="btn-wake-lock" aria-pressed="false">Giữ sáng màn hình</button>
         </div>
       </div>
 
-      <!-- Tool 1: AA Boost (Wh Energy Model) -->
+      <!-- Tool 5 (Ưu tiên lên đầu vì liên quan trực tiếp điểm nghẽn điện tử PA1) -->
       <article class="tool-card">
         <div class="tool-head">
           <div>
             <div class="tool-num">Công cụ 1 · Cụm 02 Điện tử</div>
-            <h2 class="tool-h">Kiểm Chuẩn Nguồn Pin AA &amp; Mạch Boost 650 nm (Theo Wh)</h2>
+            <h2 class="tool-h">Kiểm Chuẩn Nguồn Pin AA (1,2–1,5 VDC) &amp; Mạch Boost 650 nm</h2>
           </div>
           <button type="button" class="ws-3d-chip" data-open-3d-part="p06">Xem Mạch 3D</button>
         </div>
-        <p class="tool-desc">Mạch Boost là tải công suất không đổi nên dòng rút pin tăng dần khi áp xả tụt. Thời lượng được tính theo năng lượng thực dụng <strong>Wh / P<sub>in,tb</sub></strong>.</p>
+        <p class="tool-desc">LED đỏ 650±15 nm có điện áp thuận V<sub>f</sub> ≈ 1,8–2,2 V &gt; 1,5 V pin AA nên bắt buộc qua mạch nâng áp (Boost Converter). Dòng rút từ pin tăng khi áp pin sụt về 1,2 V.</p>
         <div class="tool-grid">
           <label class="tool-field">
             <span>Chế độ nhập dòng</span>
@@ -306,20 +235,12 @@
             </select>
           </label>
           <label class="tool-field">
-            <span>Loại pin AA (V<sub>tb</sub> xả)</span>
-            <select id="tAaChem">
-              <option value="alkaline">AA Alkaline (Vtb ≈ 1,25 V)</option>
-              <option value="nimh">AA NiMH sạc (Vtb ≈ 1,20 V)</option>
-              <option value="lithium">AA Lithium Li-FeS₂ (Vtb ≈ 1,50 V)</option>
-            </select>
-          </label>
-          <label class="tool-field">
             <span>Áp pin AA đo được (VDC)</span>
-            <input id="tAaVolt" type="number" step="0.05" value="1.45" min="0.8" max="1.9">
+            <input id="tAaVolt" type="number" step="0.05" value="1.45" min="0.8" max="1.7">
           </label>
           <label class="tool-field">
             <span id="tAaCurrLabel">Dòng rút pin AA đo được (mA)</span>
-            <input id="tAaCurr" type="number" step="0.5" value="20" min="0.01" max="100">
+            <input id="tAaCurr" type="number" step="0.5" value="20" min="0.05" max="100">
           </label>
           <label class="tool-field">
             <span>Dung lượng pin AA (mAh)</span>
@@ -333,21 +254,17 @@
             <span>Hiệu suất Boost η (%)</span>
             <input id="tAaEta" type="number" step="1" value="80" min="50" max="96">
           </label>
-          <label class="tool-field">
-            <span>Dòng tĩnh hệ thống I<sub>q</sub> (µA)</span>
-            <input id="tAaIq" type="number" step="5" value="50" min="0" max="5000">
-          </label>
         </div>
         <div class="tool-res-grid">
           <div class="tool-kpi"><span>Dòng rút pin (tại V đo)</span><strong id="resAaPinI">20.0 mA</strong></div>
           <div class="tool-kpi"><span>Dòng pin khi sụt 1,2 V</span><strong id="resAaPin12">24.2 mA</strong></div>
-          <div class="tool-kpi"><span>Thời gian chạy (theo Wh)</span><strong id="resAaHours">94.8 giờ</strong></div>
-          <div class="tool-kpi"><span>Tham chiếu PA1 (TPS61299)</span><strong id="resAaPa1">~19.643 giờ</strong></div>
+          <div class="tool-kpi"><span>Thời gian chạy ước tính</span><strong id="resAaHours">110.0 giờ</strong></div>
+          <div class="tool-kpi"><span>Tham chiếu PA1 (TPS61299)</span><strong id="resAaPa1">~18.333 giờ</strong></div>
         </div>
         <div class="tool-status" id="resAaStatus">ĐẠT chuẩn nguồn KBN-M1 (Z181)</div>
       </article>
 
-      <!-- Tool 2: Clicks -->
+      <!-- Tool 3: Clicks -->
       <article class="tool-card">
         <div class="tool-head">
           <div>
@@ -356,7 +273,7 @@
           </div>
           <button type="button" class="ws-3d-chip" data-open-3d-part="p17">Xem Vòng răng</button>
         </div>
-        <p class="tool-desc">Quy đổi độ lệch trên bia sang MOA, mrad và số nấc xoay kèm kiểm tra ngưỡng biên tự động theo từng cấu hình (KBN-M1 ±15 MOA; PA1 ±35–40 MOA; PA2 ±50 MOA).</p>
+        <p class="tool-desc">Quy đổi độ lệch trên bia sang MOA, mrad và số nấc xoay theo bước chuẩn KBN-M1 (&lt; 0,7 MOA/nấc) kèm kiểm tra ngưỡng biên ±15 MOA.</p>
         <div class="tool-grid">
           <label class="tool-field">
             <span>Độ lệch đo được (mm)</span>
@@ -369,8 +286,8 @@
           <label class="tool-field tool-field-full">
             <span>Giá trị 1 nấc xoay Vòng răng</span>
             <select id="tClkStep">
-              <option value="0.7_moa">0,7 MOA / nấc (~20,4 mm @ 100m) — Chuẩn KBN-M1 (±15 MOA)</option>
-              <option value="0.5_moa">0,5 MOA / nấc (~14,5 mm @ 100m) — Nâng cấp PA1 (±35) / PA2 (±50 MOA)</option>
+              <option value="0.7_moa">0,7 MOA / nấc (~20,4 mm @ 100m) — Chuẩn KBN-M1</option>
+              <option value="0.5_moa">0,5 MOA / nấc (~14,5 mm @ 100m) — Chuẩn nâng cấp PA1 / PA2</option>
               <option value="1.0_moa">1,0 MOA / nấc (~29,1 mm @ 100m)</option>
               <option value="0.2_mrad">0,2 mrad / nấc (20 mm @ 100m)</option>
               <option value="0.1_mrad">0,1 mrad / nấc (10 mm @ 100m)</option>
@@ -385,24 +302,17 @@
         <div class="tool-status" id="resClkStatus">Trong phạm vi hiệu chỉnh chuẩn KBN-M1 (±15 MOA).</div>
       </article>
 
-      <!-- Tool 3: O-Ring IPX7 (Static vs Dynamic + Gland Fill) -->
+      <!-- Tool 4: O-Ring IPX7 -->
       <article class="tool-card">
         <div class="tool-head">
           <div>
             <div class="tool-num">Công cụ 3 · Cụm 03 &amp; 04 Làm kín</div>
-            <h2 class="tool-h">Tỷ Lệ Nén &amp; Điền Đầy Rãnh Gioăng O-Ring (IPX7)</h2>
+            <h2 class="tool-h">Tỷ Lệ Nén Gioăng Làm Kín IPX7 (O-Ring)</h2>
           </div>
           <button type="button" class="ws-3d-chip" data-open-3d-part="p21">Xem Gioăng 3D</button>
         </div>
-        <p class="tool-desc">Phân tách tiêu chuẩn nén <strong>Tĩnh (15–25%)</strong> cho Nắp pin/Gioăng ép và <strong>Động xoay (10–15%)</strong> cho Trục tầm hướng (p18/p21), kèm kiểm tra độ đầy rãnh (&le; 80–85%).</p>
+        <p class="tool-desc">Kiểm tra tỷ lệ nén tĩnh tối ưu (15–25%) cho Trục tầm hướng (p18/p21), Nắp pin (p28) và Gioăng ép Cụm 01 (p04).</p>
         <div class="tool-grid">
-          <label class="tool-field tool-field-full">
-            <span>Vị trí &amp; Chế độ làm kín</span>
-            <select id="tOrMode">
-              <option value="static">Làm kín tĩnh (15–25%) — Nắp pin (p28), Gioăng ép (p04), Nắp trên (p27)</option>
-              <option value="dynamic">Làm kín động xoay (10–15%) — Trục tầm hướng (p18 / p21)</option>
-            </select>
-          </label>
           <label class="tool-field">
             <span>Đường kính dây gioăng CS (mm)</span>
             <input id="tOrCs" type="number" step="0.05" value="1.50" min="0.5" max="10">
@@ -411,19 +321,14 @@
             <span>Chiều sâu rãnh lắp G (mm)</span>
             <input id="tOrDepth" type="number" step="0.05" value="1.20" min="0.2" max="9">
           </label>
-          <label class="tool-field tool-field-full">
-            <span>Bề rộng rãnh lắp W (mm) — kiểm tra điền đầy rãnh</span>
-            <input id="tOrWidth" type="number" step="0.05" value="2.00" min="0.5" max="15">
-          </label>
         </div>
-        <div class="tool-res-grid three">
+        <div class="tool-res-grid two">
           <div class="tool-kpi"><span>Tỷ lệ nén (Squeeze)</span><strong id="resOrPct">20.0%</strong></div>
-          <div class="tool-kpi"><span>Điền đầy rãnh (Fill)</span><strong id="resOrFill">73.6%</strong></div>
-          <div class="tool-kpi"><span>Đánh giá</span><strong id="resOrStat">Đạt tối ưu</strong></div>
+          <div class="tool-kpi"><span>Đánh giá IPX7</span><strong id="resOrStat">Đạt tối ưu (15–25%)</strong></div>
         </div>
       </article>
 
-      <!-- Tool 4: Epoxy + Pot-Life -->
+      <!-- Tool 1: Epoxy + Pot-Life (With Z181 Assumption Guard) -->
       <article class="tool-card">
         <div class="tool-head">
           <div>
@@ -462,7 +367,7 @@
         </div>
       </article>
 
-      <!-- Tool 5: CTE (Adhesive Strain Limit & Symmetry) -->
+      <!-- Tool 2: CTE (With Z181 Assumption Guard) -->
       <article class="tool-card">
         <div class="tool-head">
           <div>
@@ -470,29 +375,15 @@
             <h2 class="tool-h">Giãn Nở Nhiệt (CTE) Vỏ Nhôm – Thủy Tinh</h2>
           </div>
         </div>
-        <div class="tool-caution">Mặc định tính từ nhiệt độ đóng rắn +22°C xuống -20°C (|ΔT| = 42°C) và α thủy tinh BK7 (7,1 ppm/°C). Cập nhật theo phôi kính &amp; keo thực tế khi tháo mẫu kiểm chứng.</div>
+        <div class="tool-caution">Tham số giả định cần thực đo: Hệ số α thủy tinh (mặc định 7,1 ppm/°C của BK7) và L<sub>0</sub> = 22 mm cần cập nhật theo vật liệu &amp; kích thước phôi kính thực tế khi tháo mẫu kiểm chứng.</div>
         <div class="tool-grid">
           <label class="tool-field">
-            <span>Loại keo / Đệm đàn hồi</span>
-            <select id="tCteAdh">
-              <option value="epoxy_rigid">Epoxy quang học cứng (giới hạn trượt 4%)</option>
-              <option value="silicone_pu">Silicone RTV / PU đàn hồi (giới hạn trượt 15%)</option>
-            </select>
-          </label>
-          <label class="tool-field">
-            <span>Kiểu cố định</span>
-            <select id="tCteSym">
-              <option value="symmetric">Đối xứng 2 biên / đồng tâm (ΔL/2 mỗi bên)</option>
-              <option value="one_side">Neo 1 đầu / bất đối xứng (toàn phần ΔL)</option>
-            </select>
-          </label>
-          <label class="tool-field">
-            <span>Chiều dài đặc trưng L<sub>0</sub> (mm)</span>
+            <span>Chiều dài tiếp xúc L<sub>0</sub> (mm)</span>
             <input id="tCteLen" type="number" step="1" value="22" min="1" max="150">
           </label>
           <label class="tool-field">
-            <span>Độ lệch nhiệt |ΔT| từ T<sub>đóng rắn</sub> (°C)</span>
-            <input id="tCteDt" type="number" step="1" value="42" min="5" max="120">
+            <span>Biên độ nhiệt ΔT (°C)</span>
+            <input id="tCteDt" type="number" step="5" value="70" min="5" max="120">
           </label>
           <label class="tool-field">
             <span>α vỏ Nhôm (ppm/°C)</span>
@@ -503,10 +394,9 @@
             <input id="tCteGl" type="number" step="0.1" value="7.1">
           </label>
         </div>
-        <div class="tool-res-grid three">
-          <div class="tool-kpi"><span>Tổng chênh lệch ΔL</span><strong id="resCteDl">14.8 µm</strong></div>
-          <div class="tool-kpi"><span>Dịch chuyển tại mối dán</span><strong id="resCteJoint">7.4 µm</strong></div>
-          <div class="tool-kpi"><span>Bề dày keo tối thiểu</span><strong id="resCteThick">0.18 mm</strong></div>
+        <div class="tool-res-grid two">
+          <div class="tool-kpi"><span>Chênh lệch giãn nở ΔL</span><strong id="resCteDl">24.6 µm</strong></div>
+          <div class="tool-kpi"><span>Khe đàn hồi / màng keo min</span><strong id="resCteThick">0.16 mm</strong></div>
         </div>
       </article>
 
@@ -527,7 +417,9 @@
     bindToolEvents();
     updateAllTools();
     renderSpecFilterTable('all');
-    if (global.kbnSyncShopAndWakeUI) global.kbnSyncShopAndWakeUI();
+    try {
+      if (localStorage.getItem(SHOP_KEY) === '1') applyShopMode(true);
+    } catch (e) {}
   }
 
   function renderSpecFilterTable(activeGroup) {
@@ -562,19 +454,15 @@
       if (lbl) lbl.textContent = mode === 'led_load' ? 'Dòng tải LED (mA)' : 'Dòng rút pin AA đo được (mA)';
       const r = calcAaBoost({
         mode,
-        chem: document.getElementById('tAaChem').value,
         vPin: document.getElementById('tAaVolt').value,
         iInputMa: document.getElementById('tAaCurr').value,
         capMah: document.getElementById('tAaCap').value,
         vfLed: document.getElementById('tAaVf').value,
-        etaPct: document.getElementById('tAaEta').value,
-        iqUa: document.getElementById('tAaIq').value
+        etaPct: document.getElementById('tAaEta').value
       });
-      document.getElementById('resAaPinI').textContent = r.iPinMa.toFixed(2) + ' mA';
-      document.getElementById('resAaPin12').textContent = r.iPinAt12V.toFixed(2) + ' mA';
-      document.getElementById('resAaHours').textContent = r.estHours >= 1000
-        ? (Math.round(r.estHours).toLocaleString('vi-VN') + ' giờ')
-        : (r.estHours.toFixed(1) + ' giờ');
+      document.getElementById('resAaPinI').textContent = r.iPinMa.toFixed(1) + ' mA';
+      document.getElementById('resAaPin12').textContent = r.iPinAt12V.toFixed(1) + ' mA';
+      document.getElementById('resAaHours').textContent = r.estHours.toFixed(1) + ' giờ';
       document.getElementById('resAaPa1').textContent = '~' + Math.round(r.pa1Hours).toLocaleString('vi-VN') + ' giờ';
       const st = document.getElementById('resAaStatus');
       st.textContent = r.message;
@@ -596,20 +484,10 @@
     // 3. O-Ring
     const csEl = document.getElementById('tOrCs');
     if (csEl) {
-      const r = calcORing(
-        csEl.value,
-        document.getElementById('tOrDepth').value,
-        document.getElementById('tOrMode').value,
-        document.getElementById('tOrWidth').value
-      );
+      const r = calcORing(csEl.value, document.getElementById('tOrDepth').value);
       const pEl = document.getElementById('resOrPct');
-      const fEl = document.getElementById('resOrFill');
       const sEl = document.getElementById('resOrStat');
       pEl.textContent = r.pct.toFixed(1) + '%';
-      if (fEl) {
-        fEl.textContent = r.fillPct.toFixed(1) + '%';
-        fEl.className = 'status-val ' + (r.fillPct > 85 ? 'error' : (r.fillPct > 80 ? 'warn' : 'ok'));
-      }
       sEl.textContent = r.message;
       pEl.className = 'status-val ' + r.status;
       sEl.className = 'status-val ' + r.status;
@@ -626,17 +504,8 @@
     // 5. CTE
     const cL = document.getElementById('tCteLen');
     if (cL) {
-      const r = calcCte(
-        cL.value,
-        document.getElementById('tCteDt').value,
-        document.getElementById('tCteAl').value,
-        document.getElementById('tCteGl').value,
-        document.getElementById('tCteAdh').value,
-        document.getElementById('tCteSym').value
-      );
+      const r = calcCte(cL.value, document.getElementById('tCteDt').value, document.getElementById('tCteAl').value, document.getElementById('tCteGl').value);
       document.getElementById('resCteDl').textContent = r.dL_um.toFixed(1) + ' µm';
-      const jEl = document.getElementById('resCteJoint');
-      if (jEl) jEl.textContent = r.dLJointUm.toFixed(1) + ' µm';
       document.getElementById('resCteThick').textContent = r.tMinMm.toFixed(2) + ' mm';
     }
   }
@@ -662,37 +531,45 @@
         return;
       }
       if (e.target.id === 'btn-shop-mode') {
-        if (global.kbnSetShopMode) global.kbnSetShopMode(!document.body.classList.contains('shop-mode'));
+        if (typeof global.kbnSetShopMode === 'function') {
+          global.kbnSetShopMode(!document.body.classList.contains('shop-mode'));
+        } else {
+          applyShopMode(!document.body.classList.contains('shop-mode'));
+        }
         return;
       }
       if (e.target.id === 'btn-wake-lock') {
-        if (global.kbnToggleWakeLock) global.kbnToggleWakeLock();
+        toggleWakeLock();
         return;
       }
       if (e.target.id === 'btnPotStart') {
         const btn = e.target;
         if (potTimerId) {
-          syncPotLifeTick();
           clearInterval(potTimerId);
           potTimerId = null;
-          potEndAt = null;
           btn.textContent = 'Tiếp tục';
         } else {
-          if (potRemainSec <= 0) {
-            const mins = Number(document.getElementById('tPotMins').value) || 30;
-            potRemainSec = Math.max(1, mins) * 60;
-            potAlerted5m = false;
-          }
-          potEndAt = Date.now() + potRemainSec * 1000;
           btn.textContent = 'Tạm dừng';
-          syncPotLifeTick();
-          potTimerId = setInterval(syncPotLifeTick, 500);
+          potTimerId = setInterval(() => {
+            potRemainSec = Math.max(0, potRemainSec - 1);
+            const c = document.getElementById('resPotClock');
+            if (c) c.textContent = formatMmSs(potRemainSec);
+            if (potRemainSec === 300 && !potAlerted5m) {
+              potAlerted5m = true;
+              playBeep(660, 200);
+            }
+            if (potRemainSec === 0) {
+              clearInterval(potTimerId);
+              potTimerId = null;
+              btn.textContent = 'Hết Pot-Life!';
+              playBeep(980, 450);
+            }
+          }, 1000);
         }
         return;
       }
       if (e.target.id === 'btnPotReset') {
         if (potTimerId) { clearInterval(potTimerId); potTimerId = null; }
-        potEndAt = null;
         potAlerted5m = false;
         const mins = Number(document.getElementById('tPotMins').value) || 30;
         potRemainSec = Math.max(1, mins) * 60;

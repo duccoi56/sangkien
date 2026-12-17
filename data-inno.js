@@ -694,13 +694,13 @@
     "id": "i19",
     "tier": 2,
     "pathTag": "Quy trình & Đồ gá",
-    "title": "Bộ dụng cụ vặn Nắp pin & Nắp chuyển mạch đầu nhựa Delrin chống trầy mạ (bảo vệ chuẩn TCVN 5024:2007 (ISO 1458:2002))",
+    "title": "Bộ dụng cụ vặn Nắp pin & Nắp chuyển mạch đầu nhựa Delrin chống trầy mạ (bảo vệ chuẩn TCVN 5273:2007 (ISO 1458:2002))",
     "domain": "Cơ khí & Làm kín",
     "partIds": [
       "p29",
       "p28"
     ],
-    "problem": "Dùng kìm hoặc dụng cụ kim loại vặn Nắp pin và Nắp chuyển mạch làm trầy xước lớp mạ Anodize hở phôi nhôm, dẫn đến ăn mòn cục bộ khi thử nghiệm theo TCVN 5024:2007 (ISO 1458:2002; bảng cũ in TCVN 5024:2007 (ISO 1458:2002)).",
+    "problem": "Dùng kìm hoặc dụng cụ kim loại vặn Nắp pin và Nắp chuyển mạch làm trầy xước lớp mạ Anodize hở phôi nhôm, dẫn đến ăn mòn cục bộ khi thử nghiệm theo TCVN 5273:2007 (ISO 1458:2002; bảng cũ in TCVN 5273:2007 (ISO 1458:2002)).",
     "solution": "Chế tạo bộ khóa vặn chuyên dụng có đầu tiếp xúc bằng nhựa kỹ thuật Delrin ôm khít khía Nắp pin và Nắp chuyển mạch, kèm khay rửa siêu âm phân ngăn tách riêng chi tiết nhôm và thép không gỉ.",
     "risk": "Đầu vặn nhựa Delrin mòn khía sau thời gian dài sử dụng.",
     "fallback": "Gia công sẵn đầu vặn dự phòng chi phí thấp để thay thế nhanh khi có dấu hiệu trượt khía.",

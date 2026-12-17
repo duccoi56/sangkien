@@ -44,124 +44,18 @@
       .replace(/"/g, '&quot;');
   }
 
-  // === IndexedDB Photo Storage (Prevents 5MB iOS Safari localStorage QuotaExceededError) ===
-  const MEDIA_DB_NAME = 'kbn_m1_media_db';
-  const MEDIA_STORE = 'photos';
-  let mediaDbPromise = null;
-  const photoCache = {}; // { [innoId]: string[] }
-
-  function notifyStorageError(ctxMsg, err) {
-    const isQuota = err && (err.name === 'QuotaExceededError' || err.code === 22 || err.code === 1014);
-    const msg = isQuota
-      ? 'Bộ nhớ trình duyệt đã đầy! Hãy vào tab Thống kê → Xuất bản sao lưu (.json) và xóa bớt ảnh cũ.'
-      : ('Không thể lưu dữ liệu (' + ctxMsg + '). Hãy xuất sao lưu JSON để tránh mất số liệu.');
-    if (global.kbnShowToast) global.kbnShowToast(msg);
-    else if (typeof console !== 'undefined' && console.warn) console.warn(msg, err);
-  }
-
-  function openMediaDb() {
-    if (mediaDbPromise) return mediaDbPromise;
-    if (typeof indexedDB === 'undefined') return Promise.resolve(null);
-    mediaDbPromise = new Promise((resolve) => {
-      try {
-        const req = indexedDB.open(MEDIA_DB_NAME, 1);
-        req.onupgradeneeded = () => {
-          const db = req.result;
-          if (!db.objectStoreNames.contains(MEDIA_STORE)) {
-            db.createObjectStore(MEDIA_STORE, { keyPath: 'id' });
-          }
-        };
-        req.onsuccess = () => resolve(req.result);
-        req.onerror = () => resolve(null);
-      } catch (e) {
-        resolve(null);
-      }
-    });
-    return mediaDbPromise;
-  }
-
-  function idbSavePhotos(innoId, photosArr) {
-    photoCache[innoId] = Array.isArray(photosArr) ? photosArr.slice(-6) : [];
-    return openMediaDb().then((db) => {
-      if (!db) return false;
-      return new Promise((resolve) => {
-        try {
-          const tx = db.transaction(MEDIA_STORE, 'readwrite');
-          tx.objectStore(MEDIA_STORE).put({ id: innoId, photos: photoCache[innoId] });
-          tx.oncomplete = () => resolve(true);
-          tx.onerror = (ev) => {
-            notifyStorageError('lưu ảnh IndexedDB', ev && ev.target && ev.target.error);
-            resolve(false);
-          };
-        } catch (err) {
-          notifyStorageError('lưu ảnh IndexedDB', err);
-          resolve(false);
-        }
-      });
-    });
-  }
-
-  function idbLoadAllPhotos() {
-    return openMediaDb().then((db) => {
-      if (!db) return photoCache;
-      return new Promise((resolve) => {
-        try {
-          const tx = db.transaction(MEDIA_STORE, 'readonly');
-          const req = tx.objectStore(MEDIA_STORE).getAll();
-          req.onsuccess = () => {
-            (req.result || []).forEach((rec) => {
-              if (rec && rec.id && Array.isArray(rec.photos)) {
-                photoCache[rec.id] = rec.photos;
-              }
-            });
-            resolve(photoCache);
-          };
-          req.onerror = () => resolve(photoCache);
-        } catch (e) {
-          resolve(photoCache);
-        }
-      });
-    });
-  }
-
-  function migrateLegacyLocalStoragePhotos() {
-    const map = loadActualMap();
-    const tasks = [];
-    let dirty = false;
-    Object.keys(map).forEach((id) => {
-      const rec = map[id];
-      if (rec && Array.isArray(rec.photos) && rec.photos.length > 0) {
-        photoCache[id] = rec.photos.slice(-6);
-        tasks.push(idbSavePhotos(id, photoCache[id]));
-        rec.photos = [];
-        dirty = true;
-      }
-    });
-    if (dirty && tasks.length > 0) {
-      Promise.all(tasks).then((results) => {
-        if (results.every(Boolean)) saveActualMap(map);
-      });
-    }
-  }
-
   function loadActualMap() {
     try { return JSON.parse(localStorage.getItem(USER_INNO_STATE_KEY) || '{}') || {}; }
     catch (e) { return {}; }
   }
   function saveActualMap(map) {
-    // Strip raw base64 photos from localStorage (stored in IndexedDB instead)
-    const lean = {};
-    Object.keys(map || {}).forEach((k) => {
-      const rec = map[k];
-      if (rec && typeof rec === 'object') {
-        lean[k] = Object.assign({}, rec, { photos: [] });
-      }
-    });
     try {
-      localStorage.setItem(USER_INNO_STATE_KEY, JSON.stringify(lean));
+      localStorage.setItem(USER_INNO_STATE_KEY, JSON.stringify(map));
       return true;
     } catch (e) {
-      notifyStorageError('lưu số đo thực tế', e);
+      if (global.kbnShowToast) {
+        global.kbnShowToast('Bộ nhớ đầy (5MB) — hãy xuất sao lưu JSON hoặc xóa bớt ảnh!');
+      }
       return false;
     }
   }
@@ -176,7 +70,9 @@
       localStorage.setItem(CUSTOM_INNO_KEY, JSON.stringify(arr));
       return true;
     } catch (e) {
-      notifyStorageError('lưu sáng kiến tự thêm', e);
+      if (global.kbnShowToast) {
+        global.kbnShowToast('Bộ nhớ đầy (5MB) — không thể lưu sáng kiến mới!');
+      }
       return false;
     }
   }
@@ -195,7 +91,7 @@
       milestones: Array.isArray(cur.milestones) && cur.milestones.length === 4 ? cur.milestones : [false, false, false, false],
       scores: cur.scores || { novelty: '', feasibility: '', efficiency: '', scalability: '', safety: '' },
       trials: Array.isArray(cur.trials) ? cur.trials : [],
-      photos: Array.isArray(photoCache[id]) ? photoCache[id] : (Array.isArray(cur.photos) ? cur.photos : [])
+      photos: Array.isArray(cur.photos) ? cur.photos : []
     };
   }
 
@@ -218,20 +114,16 @@
 
   // Strict Verified-Only ROI Calculator (Exported for automated testing)
   function computeVerifiedStats(allItems, actualMap) {
-    const items = Array.isArray(allItems) ? allItems : getAllInno();
-    const map = actualMap || loadActualMap();
     let verifiedCount = 0;
-    let withMilestones = 0;
     let totalHoursMonth = 0;
     let totalCostK = 0;
     let totalMonthlyValueK = 0;
     let totalTrials = 0;
 
-    items.forEach((item) => {
-      const act = map && map[item.id];
+    (allItems || []).forEach((item) => {
+      const act = actualMap && actualMap[item.id];
       if (!act) return;
       if (Array.isArray(act.trials)) totalTrials += act.trials.length;
-      if (Array.isArray(act.milestones) && act.milestones.some(Boolean)) withMilestones += 1;
       if (!act.verified) return; // HARD GATE: Never include dimmed refEstimate!
       verifiedCount += 1;
       const freq = Number(act.freq) || 0;
@@ -246,9 +138,7 @@
 
     const paybackMonths = totalMonthlyValueK > 0 ? (totalCostK / totalMonthlyValueK) : null;
     return {
-      totalCount: items.length,
       verifiedCount,
-      withMilestones,
       totalHoursMonth,
       totalCostK,
       totalMonthlyValueK,
@@ -323,7 +213,7 @@
   </table>
 
   <div class="note">
-    <strong>Ghi chú kiểm chứng chuẩn Z181:</strong> Các thông số nền KBN-M1 đối chiếu theo hồ sơ Nhà máy Z181 (AK, STV-380, STV-215, STV-022; ghép ÔNĐ-1M; 1 pin AA 1,2–1,5 VDC ≤ 30 mA ≥ 50 giờ; bước &lt; 0,7 MOA / ±15 MOA; IPX7; TCVN 5024:2007 / ISO 1458:2002).
+    <strong>Ghi chú kiểm chứng chuẩn Z181:</strong> Các thông số nền KBN-M1 đối chiếu theo hồ sơ Nhà máy Z181 (AK, STV-380, STV-215, STV-022; ghép ÔNĐ-1M; 1 pin AA 1,2–1,5 VDC ≤ 30 mA ≥ 50 giờ; bước &lt; 0,7 MOA / ±15 MOA; IPX7; TCVN 5273:2007 / ISO 1458:2002).
   </div>
 </body>
 </html>`;
@@ -402,7 +292,7 @@
       </div>
 
       ${(() => {
-        const st = computeVerifiedStats(all, actMap);
+        const st = computeVerifiedStats();
         const pctVer = st.totalCount ? Math.round((st.verifiedCount / st.totalCount) * 100) : 0;
         const pctMs = st.totalCount ? Math.round((st.withMilestones / st.totalCount) * 100) : 0;
         const shopOn = document.body.classList.contains('shop-mode');
@@ -711,14 +601,11 @@
           return;
         }
         if (e.target.id === 'inno-photo-input' && selectedId && e.target.files && e.target.files[0]) {
-          const targetId = selectedId;
           compressPhoto(e.target.files[0], (dataUrl) => {
-            const act = getActual(targetId);
-            const nextPhotos = act.photos.concat([dataUrl]).slice(-6);
-            idbSavePhotos(targetId, nextPhotos).then(() => {
-              renderInnoPane();
-              if (global.kbnShowToast) global.kbnShowToast('Đã lưu ảnh hiện trường (IndexedDB)');
-            });
+            const act = getActual(selectedId);
+            act.photos.push(dataUrl);
+            patchActual(selectedId, { photos: act.photos.slice(-6) });
+            renderInnoPane();
           });
         }
       });
@@ -735,7 +622,6 @@
       if (e.target.id === 'btn-sticky-save') {
         const realBtn = document.getElementById('btn-save-actual-verify');
         if (realBtn) realBtn.click();
-        if (global.kbnShowToast) global.kbnShowToast('Đã lưu số đo & điểm hội đồng');
         return;
       }
       if (e.target.id === 'btn-sticky-word') {
@@ -750,19 +636,28 @@
           return;
         }
         if (e.target.id === 'btn-save-actual-verify' && selectedId) {
-          const valOrNull = (id) => {
-            const v = document.getElementById(id).value;
-            return v === '' ? null : Number(v);
+          const valOrNull = (id, minVal, maxVal) => {
+            const el = document.getElementById(id);
+            const v = el ? el.value.trim() : '';
+            if (v === '') return null;
+            const n = Number(v);
+            if (!Number.isFinite(n)) return null;
+            let clamped = minVal != null ? Math.max(minVal, n) : n;
+            if (maxVal != null) clamped = Math.min(maxVal, clamped);
+            return clamped;
           };
-          patchActual(selectedId, {
+          const saved = patchActual(selectedId, {
             verified: true,
-            costK: valOrNull('actCostK'),
-            hourRateK: valOrNull('actRateK'),
-            freq: valOrNull('actFreq'),
-            mins: valOrNull('actMins'),
-            defectBefore: valOrNull('actDefBefore'),
-            defectAfter: valOrNull('actDefAfter')
+            costK: valOrNull('actCostK', 0),
+            hourRateK: valOrNull('actRateK', 0),
+            freq: valOrNull('actFreq', 0),
+            mins: valOrNull('actMins', 0),
+            defectBefore: valOrNull('actDefBefore', 0, 100),
+            defectAfter: valOrNull('actDefAfter', 0, 100)
           });
+          if (saved && saved._savedOk !== false && global.kbnShowToast) {
+            global.kbnShowToast('Đã lưu & xác nhận số liệu thực đo');
+          }
           renderInnoPane();
           renderStatsPane();
           return;
@@ -797,9 +692,9 @@
         const delPh = e.target.closest('[data-del-photo]');
         if (delPh && selectedId) {
           const act = getActual(selectedId);
-          const nextPhotos = act.photos.slice();
-          nextPhotos.splice(Number(delPh.dataset.delPhoto), 1);
-          idbSavePhotos(selectedId, nextPhotos).then(() => renderInnoPane());
+          act.photos.splice(Number(delPh.dataset.delPhoto), 1);
+          patchActual(selectedId, { photos: act.photos });
+          renderInnoPane();
           return;
         }
         if (e.target.id === 'btn-export-word' && selectedId) {
@@ -824,24 +719,16 @@
     if (statsPane) {
       statsPane.addEventListener('click', (e) => {
         if (e.target.id === 'btn-backup-json') {
-          idbLoadAllPhotos().then((allPhotos) => {
-            const actuals = loadActualMap();
-            Object.keys(allPhotos || {}).forEach((id) => {
-              if (Array.isArray(allPhotos[id]) && allPhotos[id].length > 0) {
-                actuals[id] = Object.assign({}, actuals[id] || {}, { photos: allPhotos[id] });
-              }
-            });
-            const payload = {
-              app: 'KBN-M1-Unified-Z181',
-              exportedAt: new Date().toISOString(),
-              actuals,
-              customInno: loadCustomInno(),
-              customFmea: JSON.parse(localStorage.getItem(CUSTOM_FMEA_KEY) || '[]')
-            };
-            downloadBlob('KBN_M1_Backup_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
-            const msg = document.getElementById('backup-status-msg');
-            if (msg) msg.textContent = 'Đã xuất tệp sao lưu JSON (kèm ảnh IndexedDB) thành công.';
-          });
+          const payload = {
+            app: 'KBN-M1-Unified-Z181',
+            exportedAt: new Date().toISOString(),
+            actuals: loadActualMap(),
+            customInno: loadCustomInno(),
+            customFmea: (() => { try { const a = JSON.parse(localStorage.getItem(CUSTOM_FMEA_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } })()
+          };
+          downloadBlob('KBN_M1_Backup_' + new Date().toISOString().slice(0, 10) + '.json', JSON.stringify(payload, null, 2), 'application/json;charset=utf-8');
+          const msg = document.getElementById('backup-status-msg');
+          if (msg) msg.textContent = 'Đã xuất tệp sao lưu JSON thành công.';
         }
       });
       statsPane.addEventListener('change', (e) => {
@@ -850,28 +737,19 @@
           reader.onload = () => {
             try {
               const obj = JSON.parse(reader.result);
-              const photoTasks = [];
-              if (obj.actuals && typeof obj.actuals === 'object') {
-                Object.keys(obj.actuals).forEach((id) => {
-                  const rec = obj.actuals[id];
-                  if (rec && Array.isArray(rec.photos) && rec.photos.length > 0) {
-                    photoTasks.push(idbSavePhotos(id, rec.photos));
-                  }
-                });
-                saveActualMap(obj.actuals);
+              if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
+                throw new Error('Invalid backup root');
               }
+              if (obj.actuals && typeof obj.actuals === 'object' && !Array.isArray(obj.actuals)) saveActualMap(obj.actuals);
               if (Array.isArray(obj.customInno)) saveCustomInno(obj.customInno);
               if (Array.isArray(obj.customFmea)) {
-                try { localStorage.setItem(CUSTOM_FMEA_KEY, JSON.stringify(obj.customFmea)); }
-                catch (e) { notifyStorageError('khôi phục FMEA tự thêm', e); }
+                try { localStorage.setItem(CUSTOM_FMEA_KEY, JSON.stringify(obj.customFmea)); } catch (e) {}
               }
-              Promise.all(photoTasks).then(() => {
-                renderInnoPane();
-                renderStatsPane();
-                if (global.KBN_FMEA_ENGINE) global.KBN_FMEA_ENGINE.renderFmeaPane();
-                const msg = document.getElementById('backup-status-msg');
-                if (msg) msg.textContent = 'Đã khôi phục dữ liệu & ảnh hiện trường từ bản sao lưu thành công!';
-              });
+              renderInnoPane();
+              renderStatsPane();
+              if (global.KBN_FMEA_ENGINE) global.KBN_FMEA_ENGINE.renderFmeaPane();
+              const msg = document.getElementById('backup-status-msg');
+              if (msg) msg.textContent = 'Đã khôi phục dữ liệu từ bản sao lưu thành công!';
             } catch (err) {
               const msg = document.getElementById('backup-status-msg');
               if (msg) msg.textContent = 'Tệp JSON không hợp lệ.';
@@ -938,7 +816,7 @@
   };
 
   if (typeof document !== 'undefined') {
-    const init = () => { bindEvents(); renderInnoPane(); renderStatsPane(); idbLoadAllPhotos().then(() => { migrateLegacyLocalStoragePhotos(); if (selectedId) renderInnoPane(); }); };
+    const init = () => { bindEvents(); renderInnoPane(); renderStatsPane(); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
   }

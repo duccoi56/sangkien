@@ -1,76 +1,54 @@
 /**
- * KBN-M1 Unified UX/UI Enhancer (iPhone 13 Pro Max & Z181 Shop-Floor / Briefing)
- * - Group 1: Sticky 1st-column tables + scroll-fade + Card/Table toggle, Shop Mode sync & Wake Lock, Zero-jitter floating scroll pill
- * - Group 2: Interactive P01-P30 Part Bottom Sheet (3D X-Ray + FMEA cross-filter + Innovation cross-filter), iOS keyboard guard for Sticky Detail Bar
- * - Group 3: Briefing Mode (Trình chiếu Hội đồng) + Verified Data Progress Bar sync
+ * KBN-M1 Unified UX/UI Enhancer (Audited & Hardened)
+ * - Single source of truth for Shop Mode ('kbn_m1_shop_mode') & WakeLockSentinel (zero duplicate locks)
+ * - Escaped HTML sinks in Part Bottom Sheet & Vertical Table Cards (XSS-safe)
+ * - Direct window.kbnOpen3D() invocation (zero DOM mutation hacks)
+ * - Single debounced window resize handler for table scroll-fade indicators
  */
 (function (global) {
   'use strict';
 
-  const UNIFIED_SHOP_KEY = 'kbn_shop_mode';
-  const LEGACY_SHOP_KEY = 'kbn_m1_shop_mode';
+  const SHOP_STORAGE_KEY = 'kbn_m1_shop_mode'; // Unified key shared with tools-engine.js
   let wakeLockSentinel = null;
-  let manualWakeLock = false;
+  let wakeLockPending = false;
+  const enhancedTableUpdaters = [];
+  let resizeDebounceId = null;
 
-  function syncWakeLockButtons(statusText) {
-    const isOn = !!wakeLockSentinel;
-    document.querySelectorAll('#btn-wake-lock, [data-wake-lock-toggle]').forEach((btn) => {
-      btn.classList.toggle('active', isOn);
-      btn.setAttribute('aria-pressed', String(isOn));
-      if (statusText) {
-        btn.textContent = statusText;
-      } else {
-        btn.textContent = isOn ? 'Giữ sáng: BẬT' : 'Giữ sáng màn hình';
-      }
-    });
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
   async function syncWakeLock(active) {
-    if (!('wakeLock' in navigator)) {
-      syncWakeLockButtons('Giữ sáng: Không hỗ trợ');
-      return false;
-    }
     try {
+      if (!('wakeLock' in navigator)) return;
       if (active) {
-        if (!wakeLockSentinel) {
-          wakeLockSentinel = await navigator.wakeLock.request('screen');
-          wakeLockSentinel.addEventListener('release', () => {
-            wakeLockSentinel = null;
-            syncWakeLockButtons();
-          });
+        if (!wakeLockSentinel && !wakeLockPending) {
+          wakeLockPending = true;
+          try {
+            wakeLockSentinel = await navigator.wakeLock.request('screen');
+            wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+          } finally {
+            wakeLockPending = false;
+          }
         }
-        syncWakeLockButtons();
-        return true;
       } else if (wakeLockSentinel) {
-        await wakeLockSentinel.release();
+        const s = wakeLockSentinel;
         wakeLockSentinel = null;
-        syncWakeLockButtons();
+        await s.release();
       }
     } catch (e) {
-      syncWakeLockButtons('Giữ sáng: Chờ thao tác');
-    }
-    return false;
-  }
-
-  async function toggleWakeLockGlobal() {
-    if (!('wakeLock' in navigator)) {
-      syncWakeLockButtons('Giữ sáng: Không hỗ trợ');
-      return;
-    }
-    if (wakeLockSentinel) {
-      manualWakeLock = false;
-      await syncWakeLock(false);
-      if (global.kbnShowToast) global.kbnShowToast('Đã tắt Giữ sáng màn hình');
-    } else {
-      manualWakeLock = true;
-      const ok = await syncWakeLock(true);
-      if (ok && global.kbnShowToast) global.kbnShowToast('Đã bật Giữ sáng màn hình');
+      wakeLockPending = false;
     }
   }
 
   // Re-acquire Wake Lock when returning to foreground on iOS Safari PWA
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && (manualWakeLock || document.body.classList.contains('shop-mode'))) {
+    if (document.visibilityState === 'visible' && document.body.classList.contains('shop-mode')) {
       syncWakeLock(true);
     }
   });
@@ -79,41 +57,27 @@
     const on = !!enabled;
     document.body.classList.toggle('shop-mode', on);
     try {
-      localStorage.setItem(UNIFIED_SHOP_KEY, on ? '1' : '0');
-      localStorage.removeItem(LEGACY_SHOP_KEY);
+      localStorage.setItem(SHOP_STORAGE_KEY, on ? '1' : '0');
+      localStorage.removeItem('kbn_shop_mode'); // Clean up legacy duplicate key
     } catch (e) {}
     document.querySelectorAll('[data-shop-mode-toggle], #btn-shop-mode').forEach((btn) => {
       btn.classList.toggle('active', on);
       btn.setAttribute('aria-pressed', String(on));
-      if (btn.dataset.shopModeToggle === 'pill' || btn.id === 'btn-shop-mode') {
+      if (btn.dataset.shopModeToggle === 'pill') {
+        btn.textContent = on ? 'Chế độ Xưởng: BẬT' : 'Chế độ Xưởng';
+      } else if (btn.id === 'btn-shop-mode') {
         btn.textContent = on ? 'Chế độ Xưởng: BẬT' : 'Chế độ Xưởng';
       }
     });
-    syncWakeLock(on || manualWakeLock);
+    syncWakeLock(on);
     if (!silent && global.kbnShowToast) {
       global.kbnShowToast(on ? 'Đã bật Chế độ Xưởng (chữ lớn, giữ sáng)' : 'Đã tắt Chế độ Xưởng');
     }
   }
-
-  function syncShopAndWakeUI() {
-    const on = document.body.classList.contains('shop-mode');
-    document.querySelectorAll('[data-shop-mode-toggle], #btn-shop-mode').forEach((btn) => {
-      btn.classList.toggle('active', on);
-      btn.setAttribute('aria-pressed', String(on));
-      if (btn.dataset.shopModeToggle === 'pill' || btn.id === 'btn-shop-mode') {
-        btn.textContent = on ? 'Chế độ Xưởng: BẬT' : 'Chế độ Xưởng';
-      }
-    });
-    syncWakeLockButtons();
-  }
-
   global.kbnSetShopMode = setShopModeGlobal;
-  global.kbnToggleWakeLock = toggleWakeLockGlobal;
-  global.kbnSyncShopAndWakeUI = syncShopAndWakeUI;
 
   /* =========================================================
    * GROUP 1A: Wide Table Sticky-Column Scroll-Fade + Vertical Card Toggle
-   * (Runs non-invasively at runtime so #tab-stage HTML stays 100% Zero-Loss)
    * ========================================================= */
   function enhanceWideTables() {
     const wraps = document.querySelectorAll('.table-wrap');
@@ -124,7 +88,6 @@
       const headerRow = table.querySelector('thead tr');
       if (!headerRow) return;
       const headers = Array.from(headerRow.querySelectorAll('th'));
-      // Guard edge case: skip tables with <3 columns or colspan headers
       if (headers.length < 3 || headers.some((th) => th.colSpan > 1)) return;
       const bodyRows = Array.from(table.querySelectorAll('tbody tr'));
       if (bodyRows.length === 0) return;
@@ -132,17 +95,16 @@
       wrap.dataset.uxEnhanced = '1';
       wrap.classList.add('ux-sticky-table');
 
-      // Update right scroll-fade indicator dynamically
       function updateFade() {
+        if (wrap.style.display === 'none') return;
         const scrollable = wrap.scrollWidth > wrap.clientWidth + 4;
         const atEnd = wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 4;
         wrap.classList.toggle('ux-has-more-right', scrollable && !atEnd);
       }
       wrap.addEventListener('scroll', updateFade, { passive: true });
-      window.addEventListener('resize', updateFade, { passive: true });
+      enhancedTableUpdaters.push(updateFade);
       setTimeout(updateFade, 120);
 
-      // Build companion Vertical Card view (lossless, toggleable)
       const colLabels = headers.map((th) => th.textContent.trim());
       const cardsEl = document.createElement('div');
       cardsEl.className = 'ux-table-cards';
@@ -154,14 +116,13 @@
         if (cells.length < 2) return '';
         const titleHtml = cells[0].innerHTML;
         const rowsHtml = cells.slice(1).map((td, ci) => {
-          const label = colLabels[ci + 1] || ('Cột ' + (ci + 2));
+          const label = esc(colLabels[ci + 1] || ('Cột ' + (ci + 2)));
           return '<div class="ux-tc-row"><span class="ux-tc-label">' + label + '</span><span class="ux-tc-val">' + td.innerHTML + '</span></div>';
         }).join('');
         return '<div class="ux-tc-card"><div class="ux-tc-title">' + titleHtml + '</div>' + rowsHtml + '</div>';
       }).join('');
       cardsEl.innerHTML = cardsHtml;
 
-      // Insert compact toggle bar right before .table-wrap
       const bar = document.createElement('div');
       bar.className = 'ux-table-toolbar';
       bar.innerHTML =
@@ -183,6 +144,16 @@
       wrap.parentNode.insertBefore(cardsEl, wrap.nextSibling);
     });
   }
+
+  // Single debounced resize listener for all enhanced tables (avoids listener fan-out)
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeDebounceId);
+    resizeDebounceId = setTimeout(() => {
+      for (let i = 0; i < enhancedTableUpdaters.length; i++) {
+        enhancedTableUpdaters[i]();
+      }
+    }, 120);
+  }, { passive: true });
 
   /* =========================================================
    * GROUP 1B: Zero-Jitter Floating Scroll Pill in Workshop
@@ -228,13 +199,12 @@
       }, 240);
     });
 
-    // Keep pill hidden when workspace changes
     const obs = new MutationObserver(updatePill);
     obs.observe(document.body, { attributes: true, attributeFilter: ['data-workspace'] });
   }
 
   /* =========================================================
-   * GROUP 2A: Interactive P01-P30 Part Bottom Sheet
+   * GROUP 2A: Interactive P01-P30 Part Bottom Sheet (XSS-hardened)
    * ========================================================= */
   function ensurePartSheet() {
     let sheet = document.getElementById('kbn-part-sheet');
@@ -269,7 +239,6 @@
       if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet();
     });
 
-    // Swipe down on sheet to close
     let sy = 0;
     sheet.addEventListener('touchstart', (e) => {
       if (e.touches.length === 1) sy = e.touches[0].clientY;
@@ -290,43 +259,34 @@
     if (!part) return;
     const sub = TRUTH.subsystems.find((s) => s.id === part.sub);
 
-    // Count related FMEA trees & initiatives live (including user-added items)
-    let customFmea = [];
-    let customInno = [];
-    try {
-      const rf = JSON.parse(localStorage.getItem('kbn_m1_custom_fmea_v1') || '[]');
-      if (Array.isArray(rf)) customFmea = rf;
-      const ri = JSON.parse(localStorage.getItem('kbn_m1_custom_inno_v1') || '[]');
-      if (Array.isArray(ri)) customInno = ri;
-    } catch (e) {}
-    const baseFmea = (global.KBN_FMEA_DATA && Array.isArray(global.KBN_FMEA_DATA.fmea)) ? global.KBN_FMEA_DATA.fmea : [];
-    const fmeaAll = customFmea.concat(baseFmea);
+    const fmeaAll = (global.KBN_FMEA_DATA && global.KBN_FMEA_DATA.trees) ? global.KBN_FMEA_DATA.trees : [];
     const fmeaCount = fmeaAll.filter((t) => (t.partIds || []).includes(pid)).length;
-    const baseInno = Array.isArray(global.KBN_INNO_DATA) ? global.KBN_INNO_DATA : [];
-    const innoAll = customInno.concat(baseInno);
+    const innoAll = (global.KBN_INNO_DATA && global.KBN_INNO_DATA.items) ? global.KBN_INNO_DATA.items : [];
     const innoCount = innoAll.filter((x) => (x.partIds || []).includes(pid)).length;
 
     const sheet = ensurePartSheet();
     const backdrop = document.getElementById('kbn-part-backdrop');
     const body = document.getElementById('kbn-part-sheet-body');
 
+    const safePid = esc(pid);
+    const safeSub = sub ? esc(sub.code + '. ' + sub.name) : 'KBN-M1';
     body.innerHTML =
       '<div class="kbn-sheet-head">' +
         '<div>' +
-          '<div class="ws-kicker" style="margin-bottom:3px">' + pid.toUpperCase() + ' · ' + (sub ? sub.code + '. ' + sub.name : 'KBN-M1') + '</div>' +
-          '<h3 class="kbn-sheet-title">' + part.name + '</h3>' +
+          '<div class="ws-kicker" style="margin-bottom:3px">' + esc(pid.toUpperCase()) + ' · ' + safeSub + '</div>' +
+          '<h3 class="kbn-sheet-title">' + esc(part.name) + '</h3>' +
         '</div>' +
         '<button type="button" class="kbn-sheet-close" id="kbn-sheet-close-btn" aria-label="Đóng">×</button>' +
       '</div>' +
-      '<p class="kbn-sheet-meta"><strong>Định hướng PA1 (M1A):</strong> ' + part.pa1 + '</p>' +
+      '<p class="kbn-sheet-meta"><strong>Định hướng PA1 (M1A):</strong> ' + esc(part.pa1) + '</p>' +
       '<div class="kbn-sheet-actions">' +
-        '<button type="button" class="kbn-sheet-action primary" data-sheet-act="3d" data-pid="' + pid + '">' +
+        '<button type="button" class="kbn-sheet-action primary" data-sheet-act="3d" data-pid="' + safePid + '">' +
           '<span>Mở trên Mô hình 3D (X-Ray)</span><span class="kbn-sheet-badge">3D ›</span>' +
         '</button>' +
-        '<button type="button" class="kbn-sheet-action" data-sheet-act="fmea" data-pid="' + pid + '"' + (fmeaCount === 0 ? ' disabled' : '') + '>' +
+        '<button type="button" class="kbn-sheet-action" data-sheet-act="fmea" data-pid="' + safePid + '"' + (fmeaCount === 0 ? ' disabled' : '') + '>' +
           '<span>Xem cây chẩn đoán FMEA liên quan</span><span class="kbn-sheet-badge">' + fmeaCount + ' cây ›</span>' +
         '</button>' +
-        '<button type="button" class="kbn-sheet-action" data-sheet-act="inno" data-pid="' + pid + '"' + (innoCount === 0 ? ' disabled' : '') + '>' +
+        '<button type="button" class="kbn-sheet-action" data-sheet-act="inno" data-pid="' + safePid + '"' + (innoCount === 0 ? ' disabled' : '') + '>' +
           '<span>Xem sáng kiến cải tiến liên quan</span><span class="kbn-sheet-badge">' + innoCount + ' mục ›</span>' +
         '</button>' +
       '</div>';
@@ -338,13 +298,9 @@
         const targetPid = btn.dataset.pid;
         sheet._close();
         if (act === '3d') {
-          // Trigger existing 3D deep-link listener
-          const tmp = document.createElement('button');
-          tmp.setAttribute('data-open-3d-part', targetPid);
-          tmp.style.display = 'none';
-          document.body.appendChild(tmp);
-          tmp.click();
-          tmp.remove();
+          if (typeof global.kbnOpen3D === 'function') {
+            global.kbnOpen3D({ action: 'selectPart', partId: targetPid, xray: true });
+          }
         } else if (act === 'fmea' && global.KBN_FMEA_ENGINE && global.KBN_FMEA_ENGINE.filterByPart) {
           if (global.kbnSwitchWorkspace) global.kbnSwitchWorkspace('workshop', 'fmea');
           global.KBN_FMEA_ENGINE.filterByPart(targetPid);
@@ -458,10 +414,9 @@
     initScrollPill();
     initBriefingMode();
     try {
-      if (localStorage.getItem(UNIFIED_SHOP_KEY) === '1' || localStorage.getItem(LEGACY_SHOP_KEY) === '1') {
+      const saved = localStorage.getItem(SHOP_STORAGE_KEY) || localStorage.getItem('kbn_shop_mode');
+      if (saved === '1') {
         setShopModeGlobal(true, true);
-      } else {
-        syncShopAndWakeUI();
       }
     } catch (e) {}
   }
