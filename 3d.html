@@ -1426,43 +1426,43 @@
 
       // Two-stage explode: ex1 = Stage 1 (0–50% separates 4 subsystems), ex2 = Stage 2 (50–100% separates individual 30 parts)
       const PARTS_SPEC = [
-        // 01. Cụm quang học (5) — Stage 1 lifts rear-up (-1.1, +0.9, 0)
-        { id: "p01", sub: "01", name: "Lăng kính", upgrade: "Giữ ở KBN-M1A · Bỏ ở KBN-M2", desc: "Khối lăng kính lập phương ghép chéo 45° (beam-splitter cube) nằm trong chụp quang học, ghép chùm tia LED 650 nm với ánh sáng mục tiêu.", ex1: [-1.05, 0.85, 0], ex2: [-0.25, -0.10, 0] },
-        { id: "p02", sub: "01", name: "Gương cầu", upgrade: "Phủ Narrow-Notch 650 nm ở M2", desc: "Vật kính gương cầu phản xạ chọn lọc bước sóng 650 nm và chuẩn trực tia về vô cực (thị sai ≤ 2 MOA, đặt mắt 10–1000 mm).", ex1: [-1.05, 0.85, 0], ex2: [0.85, 0.15, 0] },
-        { id: "p03", sub: "01", name: "Thấu kính", upgrade: "Cần xác minh khi tháo mẫu", desc: "Thấu kính tròn ánh tím có vành bậc, hiệu chỉnh quang sai và định hình chùm sáng trong tổ hợp quang học.", ex1: [-1.05, 0.85, 0], ex2: [-0.95, 0.05, 0] },
-        { id: "p04", sub: "01", name: "Gioăng ép", upgrade: "Nâng cấp O-ring kép EPDM/FKM", desc: "Vòng gioăng đen tròn làm kín nước/ẩm (IPX7) quanh mặt kính và giảm ứng suất cơ học khi súng giật.", ex1: [-1.05, 0.85, 0], ex2: [-1.45, 0.05, 0] },
-        { id: "p05", sub: "01", name: "Tấm ép", upgrade: "Tối giản trong vỏ ống M2", desc: "Thanh tấm ép đồng phẳng phân bố đều lực kẹp cơ học lên khối lăng kính – gương cầu chống xê dịch trục quang.", ex1: [-1.05, 0.85, 0], ex2: [0.05, 0.85, 0] },
+        // 01. Cụm quang học (5) — Stage 1 lifts rear-up (-1.05, +0.92, 0)
+        { id: "p01", sub: "01", name: "Lăng kính", upgrade: "Giữ ở KBN-M1A · Bỏ ở KBN-M2", desc: "Khối lăng kính lập phương ghép chéo 45° (beam-splitter cube) nằm trong chụp quang học, ghép chùm tia LED 650 nm với ánh sáng mục tiêu.", ex1: [-1.05, 0.92, 0], ex2: [-0.25, -0.05, 0] },
+        { id: "p02", sub: "01", name: "Gương cầu", upgrade: "Phủ Narrow-Notch 650 nm ở M2", desc: "Đĩa gương cầu lồi nhô lên phía trên lăng kính, phản xạ chọn lọc bước sóng 650 nm và chuẩn trực tia về vô cực (thị sai ≤ 2 MOA).", ex1: [-1.05, 0.92, 0], ex2: [0.05, 0.72, 0] },
+        { id: "p03", sub: "01", name: "Thấu kính", upgrade: "Cần xác minh khi tháo mẫu", desc: "Thấu kính hội tụ phẳng-lồi tròn có vành bậc phủ AR ánh tím-bạc đặt ngang tại sàn khoang quang học, định hình chùm sáng LED.", ex1: [-1.05, 0.92, 0], ex2: [-0.85, -0.35, 0] },
+        { id: "p04", sub: "01", name: "Gioăng ép", upgrade: "Nâng cấp O-ring kép EPDM/FKM", desc: "Vòng gioăng đen tròn làm kín nước/ẩm (IPX7) ngay dưới thấu kính sàn và giảm ứng suất cơ học khi súng giật.", ex1: [-1.05, 0.92, 0], ex2: [-1.35, -0.52, 0] },
+        { id: "p05", sub: "01", name: "Tấm ép", upgrade: "Tối giản trong vỏ ống M2", desc: "Thanh tấm ép đồng thau phay xước đặt dọc cạnh trái lăng kính, 2 lõm tì khớp chính xác 2 vít cấy lục giác bên hông trái thân chính.", ex1: [-1.05, 0.92, 0], ex2: [0.0, 0.05, -0.95] },
 
-        // 02. Cụm điện tử (5) — Stage 1 shifts forward-down (+1.0, -0.45, 0)
-        { id: "p06", sub: "02", name: "Mạch điều khiển", upgrade: "Hợp nhất 01 PCB (TI TPS61299)", desc: "Bo mạch xanh gắn cụm chân cắm đứng và linh kiện SMD, tăng áp nguồn pin AA 1,2–1,5 VDC và điều chỉnh 9 mức sáng.", ex1: [0.95, -0.55, 0], ex2: [-0.10, -0.65, -0.25] },
-        { id: "p07", sub: "02", name: "Mạch LED", upgrade: "Micro-LED 650 nm chấm 2 MOA", desc: "Bo tròn gắn chip phát sáng LED đỏ bước sóng 650 ± 15 nm chiếu ngược vào Bệ kính vạch.", ex1: [0.95, -0.55, 0], ex2: [-0.55, 0.85, -0.45] },
-        { id: "p08", sub: "02", name: "Mạch nút bấm", upgrade: "Tích hợp lên 01 PCB chung", desc: "Bo tròn gắn nút nhấn chiến thuật ở giữa, lắp ngay sau Bệ nút bấm bên mặt trái thân kính.", ex1: [0.95, -0.55, -0.55], ex2: [-0.15, 0.55, -0.95] },
-        { id: "p09", sub: "02", name: "Công tắc chuyển chế độ", upgrade: "Loại bỏ hoàn toàn ở M1A & M2", desc: "Cụm chuyển mạch xoay hình trụ bậc nằm trong ống trước bên trái, chọn 1 trong 4 kiểu hình dạng dấu ngắm.", ex1: [1.35, 0.05, -0.35], ex2: [0.95, 0.15, -0.55] },
-        { id: "p10", sub: "02", name: "Mạch cực dương", upgrade: "Tích hợp tiếp điểm trên PCB", desc: "Đĩa tròn tiếp điểm đồng tâm đặt ở đáy ống pin AA 1,5V bên phải, dẫn điện cực dương ổn định khi bắn.", ex1: [1.15, 0.05, 0.35], ex2: [0.25, -0.25, 0.55] },
+        // 02. Cụm điện tử (5) — Stage 1 shifts forward-down (+0.95, -0.58, 0)
+        { id: "p06", sub: "02", name: "Mạch điều khiển", upgrade: "Hợp nhất 01 PCB (TI TPS61299)", desc: "Bo mạch xanh in đường mạch đồng, IC QFN, linh kiện SMD, 2 cổng cắm JST trắng và bó dây 6 màu tăng áp pin AA 1,2–1,5 VDC (9 mức sáng).", ex1: [0.95, -0.58, 0], ex2: [-0.08, -0.62, -0.22] },
+        { id: "p07", sub: "02", name: "Mạch LED", upgrade: "Micro-LED 650 nm chấm 2 MOA", desc: "Bo phát sáng LED đỏ 650 ± 15 nm đúc keo epoxy hổ phách trong suốt, đặt trong cụm giá cơ khí phía sau chiếu ngược lên thấu kính sàn.", ex1: [0.95, -0.58, 0], ex2: [-0.62, 0.55, -0.45] },
+        { id: "p08", sub: "02", name: "Mạch nút bấm", upgrade: "Tích hợp lên 01 PCB chung", desc: "Bo tròn gắn nút nhấn chiến thuật ở giữa, lắp ngay sau Bệ nút bấm bên mặt trái thân kính.", ex1: [0.95, -0.58, -0.55], ex2: [-0.15, 0.45, -0.92] },
+        { id: "p09", sub: "02", name: "Công tắc chuyển chế độ", upgrade: "Loại bỏ hoàn toàn ở M1A & M2", desc: "Cụm chuyển mạch xoay inox bậc có nấc bi và chân hàn sau nằm trong ống trước bên trái, chọn 1 trong 4 kiểu hình dạng dấu ngắm.", ex1: [1.35, 0.05, -0.35], ex2: [0.95, 0.15, -0.55] },
+        { id: "p10", sub: "02", name: "Mạch cực dương", upgrade: "Tích hợp tiếp điểm trên PCB", desc: "Đĩa PCB tròn tiếp điểm vòng đồng tâm mạ vàng đặt ở đáy ống pin AA 1,5V bên phải, dẫn điện cực dương ổn định khi bắn.", ex1: [1.15, 0.05, 0.35], ex2: [0.25, -0.25, 0.55] },
 
-        // 03. Cụm cơ khí (13) — Stage 1 splits cleanly into Cụm Hướng (rear-right/up) & Cụm Tầm (front-right/up)
-        { id: "p11", sub: "03", name: "Bệ ngoài", upgrade: "Thay bằng ống phát nghiêng ở M2", desc: "Khối vuông có lỗ tròn đồng tâm thuộc Cụm hướng, định vị toàn bộ cụm trượt hiệu chỉnh tầm – hướng trong thân chính.", ex1: [0.05, 0.65, 0.75], ex2: [-0.35, 0.45, -0.25] },
-        { id: "p12", sub: "03", name: "Con trượt hướng", upgrade: "Loại bỏ ở cơ cấu ống nghiêng M2", desc: "Khối trượt chữ U có rãnh dẫn hướng thuộc Cụm hướng, dịch chuyển dấu ngắm Trái/Phải (T/P).", ex1: [0.05, 0.65, 0.75], ex2: [-0.75, 0.10, 0.35] },
-        { id: "p13", sub: "03", name: "Bệ kính vạch", upgrade: "Thay bằng lỗ khẩu độ 2 MOA", desc: "Ống trụ đen mang phần tử tạo 4 kiểu dấu ngắm, lồng trong lỗ tròn của Bệ ngoài và di chuyển theo 2 trục tầm – hướng.", ex1: [0.05, 0.65, 0.75], ex2: [-0.25, 0.05, -0.85] },
-        { id: "p14", sub: "03", name: "Lò xo tầm", upgrade: "Thay bằng lò xo lá chữ L", desc: "Lò xo nén xoắn ngắn tạo lực ép hồi vị liên tục cho cụm trượt tầm, triệt tiêu độ rơ ren.", ex1: [0.45, 0.35, 0.85], ex2: [0.35, -0.65, 0.25] },
+        // 03. Cụm cơ khí (13) — Stage 1 splits cleanly into Cụm Hướng & Cụm Tầm
+        { id: "p11", sub: "03", name: "Bệ ngoài", upgrade: "Thay bằng ống phát nghiêng ở M2", desc: "Khối vuông có lỗ tròn đồng tâm thuộc Cụm hướng, định vị toàn bộ cụm trượt hiệu chỉnh tầm – hướng trong thân chính.", ex1: [0.05, 0.65, 0.78], ex2: [-0.38, 0.45, -0.22] },
+        { id: "p12", sub: "03", name: "Con trượt hướng", upgrade: "Loại bỏ ở cơ cấu ống nghiêng M2", desc: "Khối trượt chữ U có rãnh dẫn hướng thuộc Cụm hướng, dịch chuyển dấu ngắm Trái/Phải (T/P).", ex1: [0.05, 0.65, 0.78], ex2: [-0.78, 0.10, 0.35] },
+        { id: "p13", sub: "03", name: "Bệ kính vạch", upgrade: "Thay bằng lỗ khẩu độ 2 MOA", desc: "Ống trụ đen mang phần tử tạo 4 kiểu dấu ngắm, lồng trong lỗ tròn của Bệ ngoài và di chuyển theo 2 trục tầm – hướng.", ex1: [0.05, 0.65, 0.78], ex2: [-0.25, 0.08, -0.82] },
+        { id: "p14", sub: "03", name: "Lò xo tầm", upgrade: "Thay bằng lò xo lá chữ L", desc: "Lò xo nén xoắn thép sáng tạo lực ép hồi vị liên tục cho cụm trượt tầm, triệt tiêu độ rơ ren.", ex1: [0.45, 0.35, 0.85], ex2: [0.35, -0.62, 0.25] },
         { id: "p15", sub: "03", name: "Con trượt tầm 1", upgrade: "Loại bỏ ở cơ cấu ống nghiêng M2", desc: "Khối bậc có lỗ tròn thuộc Cụm tầm, trực tiếp nhận lực từ trục chỉnh để nâng/hạ tầm bắn (L/X, ±15 MOA).", ex1: [0.45, 0.35, 0.85], ex2: [0.45, 0.45, 0.35] },
         { id: "p16", sub: "03", name: "Con trượt tầm 2", upgrade: "Loại bỏ ở cơ cấu ống nghiêng M2", desc: "Thanh trượt bậc chữ T dẫn hướng đối xứng phối hợp cùng Con trượt tầm 1 giữ thẳng hành trình đứng.", ex1: [0.45, 0.35, 0.85], ex2: [0.75, -0.10, -0.25] },
-        { id: "p17", sub: "03", name: "Vòng răng", upgrade: "Chuẩn hóa 60 nấc/vòng (0,5 MOA)", desc: "Bánh xe chia vạch bạc có răng khía (núm chỉnh hướng P/T bên phải), tạo bước chỉnh < 0,7 MOA và chống tự trôi.", ex1: [-0.15, 0.15, 0.95], ex2: [-0.55, 0.25, 0.75] },
-        { id: "p18", sub: "03", name: "Trục tầm hướng", upgrade: "Chuẩn ren P = 0,25 mm (0,5 MOA)", desc: "Trục vít ren tinh gắn núm chỉnh bạc (núm tầm L/X bên phải), biến chuyển động quay thành tịnh tiến của con trượt.", ex1: [0.35, 0.15, 0.95], ex2: [0.45, 0.25, 0.75] },
-        { id: "p19", sub: "03", name: "Ty đẩy", upgrade: "Tối giản ở KBN-M2", desc: "Chốt trụ ngắn tì vào rãnh vòng răng tạo cảm giác nấc (click) rõ ràng và khóa vị trí zero.", ex1: [0.10, 0.25, 0.95], ex2: [-0.15, 0.45, 0.45] },
-        { id: "p20", sub: "03", name: "Lò xo ty đẩy", upgrade: "Tối giản ở KBN-M2", desc: "Lò xo nén nhỏ ép sát ty đẩy lên vòng răng, duy trì lực hãm cơ học dưới xung giật súng.", ex1: [0.10, 0.25, 0.95], ex2: [-0.15, -0.45, 0.55] },
-        { id: "p21", sub: "03", name: "Gioăng", upgrade: "O-ring kép EPDM/FKM kín nước", desc: "Vòng O-ring đen làm kín nước và bụi tại cổ trục tầm – hướng (đạt IPX7).", ex1: [0.35, 0.15, 0.95], ex2: [0.45, -0.35, 0.95] },
-        { id: "p22", sub: "03", name: "Tấm ép chữ L", upgrade: "Tối ưu thành lò xo lá hồi vị", desc: "Tấm thép dẹt hình chữ L có 3 lỗ bắt vít, định hướng và ép vuông góc giữ ổn định cụm con trượt X–Y.", ex1: [-0.10, 0.55, -0.65], ex2: [-0.35, 0.55, -0.55] },
-        { id: "p23", sub: "03", name: "Lò xo tầm hướng", upgrade: "Tối giản ở KBN-M2", desc: "Lò xo nén đường kính lớn tạo lực phản hồi cân bằng cho toàn bộ cụm chỉnh tầm – hướng khi bắn liên thanh.", ex1: [0.25, 0.45, -0.65], ex2: [0.45, 0.35, -0.55] },
+        { id: "p17", sub: "03", name: "Vòng răng", upgrade: "Chuẩn hóa 60 nấc/vòng (0,5 MOA)", desc: "Núm chỉnh hướng P/T inox phay xước hướng tâm gồm 12 vạch chia, 2 lỗ chốt mở và rãnh vít giữa, tạo bước chỉnh < 0,7 MOA.", ex1: [-0.15, 0.15, 0.98], ex2: [-0.55, 0.25, 0.78] },
+        { id: "p18", sub: "03", name: "Trục tầm hướng", upgrade: "Chuẩn ren P = 0,25 mm (0,5 MOA)", desc: "Trục vít ren tinh gắn núm chỉnh tầm L/X inox phay xước hướng tâm bên phải, biến chuyển động quay thành tịnh tiến của con trượt.", ex1: [0.35, 0.15, 0.98], ex2: [0.45, 0.25, 0.78] },
+        { id: "p19", sub: "03", name: "Ty đẩy", upgrade: "Tối giản ở KBN-M2", desc: "Chốt trụ đồng ngắn tì vào rãnh vòng răng tạo cảm giác nấc (click) rõ ràng và khóa vị trí zero.", ex1: [0.10, 0.25, 0.98], ex2: [-0.15, 0.45, 0.45] },
+        { id: "p20", sub: "03", name: "Lò xo ty đẩy", upgrade: "Tối giản ở KBN-M2", desc: "Lò xo nén nhỏ ép sát ty đẩy lên vòng răng, duy trì lực hãm cơ học dưới xung giật súng.", ex1: [0.10, 0.25, 0.98], ex2: [-0.15, -0.45, 0.55] },
+        { id: "p21", sub: "03", name: "Gioăng", upgrade: "O-ring kép EPDM/FKM kín nước", desc: "Vòng O-ring đen làm kín nước và bụi tại cổ trục tầm – hướng (đạt IPX7).", ex1: [0.35, 0.15, 0.98], ex2: [0.45, -0.35, 0.95] },
+        { id: "p22", sub: "03", name: "Tấm ép chữ L", upgrade: "Tối ưu thành lò xo lá hồi vị", desc: "Tấm thép không gỉ phay xước hình chữ L kèm vít lục giác chìm đen, định hướng và ép vuông góc giữ ổn định cụm con trượt X–Y.", ex1: [-0.10, -0.58, -0.55], ex2: [-0.35, -0.55, -0.55] },
+        { id: "p23", sub: "03", name: "Lò xo tầm hướng", upgrade: "Tối giản ở KBN-M2", desc: "Lò xo nén thép sáng đa vòng tạo lực phản hồi cân bằng cho toàn bộ cụm chỉnh tầm – hướng khi bắn liên thanh.", ex1: [-0.25, -0.42, -0.68], ex2: [-0.45, -0.35, -0.55] },
 
         // 04. Vỏ – Thân & nắp (7) — Thân chính stays anchored; covers/caps slide cleanly away
-        { id: "p24", sub: "04", name: "Thân chính", upgrade: "Giữ ở M1A · Ống trụ CNC 7075-T6 ở M2", desc: "Khung vỏ đúc/phay liền khối gồm chụp quang học phía sau (3 rãnh phay chìm CNC mỗi bên), khoang cơ khí ở giữa và 2 ống trước đặt ngang hàng song song.", ex1: [0, 0, 0], ex2: [0, 0, 0] },
-        { id: "p25", sub: "04", name: "Cụm kẹp ray", upgrade: "Vấu chống giật 5,20 mm liền khối (~2,0 Nm)", desc: "Cụm nắp đáy kiêm ngàm kẹp chuẩn Ray Picatinny (MIL-STD-1913) kèm núm vặn siết hông cố định lên AK, STV-380, STV-215, STV-022.", ex1: [0, -0.95, 0], ex2: [0, -0.65, 0] },
+        { id: "p24", sub: "04", name: "Thân chính", upgrade: "Giữ ở M1A · Ống trụ CNC 7075-T6 ở M2", desc: "Khung vỏ hợp kim nhôm CNC liền khối gồm chụp quang học loe lõm (3 rãnh chéo + 2 tam giác bo góc mỗi bên), khoang cơ khí đáy kín nước và 2 ống trước đúc liền khối.", ex1: [0, 0, 0], ex2: [0, 0, 0] },
+        { id: "p25", sub: "04", name: "Cụm kẹp ray", upgrade: "Vấu chống giật 5,20 mm liền khối (~2,0 Nm)", desc: "Cụm nắp đáy kiêm ngàm kẹp chuẩn Ray Picatinny 21,2 mm (MIL-STD-1913) kèm chốt ngang inox bên trái và núm vặn siết nhanh có rãnh bên phải.", ex1: [0, -0.98, 0], ex2: [0, -0.65, 0] },
         { id: "p26", sub: "04", name: "Ống lót pin", upgrade: "Giữ chuẩn 01 pin AA 1,5V quân nhu", desc: "Ống trụ trơn lót bên trong khoang pin phía trước bên phải, cách điện và chống rung ngang cho viên pin AA.", ex1: [1.35, 0, 0.35], ex2: [0.95, 0, 0.35] },
-        { id: "p27", sub: "04", name: "Nắp trên", upgrade: "Loại bỏ ở vỏ ống nguyên khối M2", desc: "Tấm nắp đỉnh phẳng có 4 vít bắt chìm đậy kín khoang quang học phía trên chụp kính.", ex1: [-0.35, 1.35, 0], ex2: [-0.25, 0.85, 0] },
-        { id: "p28", sub: "04", name: "Nắp pin", upgrade: "O-ring kép đạt kín sâu ≥ 25 m (M2)", desc: "Nắp vặn trụ khía rãnh dọc sâu kèm vòng chỉ vàng ở đầu ống pin AA phía trước bên phải (IPX7).", ex1: [1.85, 0, 0.35], ex2: [1.45, 0, 0.35] },
-        { id: "p29", sub: "04", name: "Nắp chuyển mạch", upgrade: "Loại bỏ hoàn toàn ở M1A & M2", desc: "Nắp vặn khía tròn mặt chấm nổi ở đầu ống trước bên trái, che kín và xoay chọn 4 chế độ dấu ngắm.", ex1: [1.75, 0, -0.35], ex2: [1.35, 0, -0.35] },
-        { id: "p30", sub: "04", name: "Bệ nút bấm", upgrade: "2 nút cao su (+ / −) kèm khóa nút", desc: "Bệ trụ bậc tròn lắp bên mặt trái thân kính (ngay trước dòng chữ KBN-M1), giữ kín màng cao su nút chỉnh độ sáng.", ex1: [0.35, 0, -0.95], ex2: [0.25, 0, -1.05] }
+        { id: "p27", sub: "04", name: "Nắp trên", upgrade: "Loại bỏ ở vỏ ống nguyên khối M2", desc: "Tấm nắp đỉnh bát giác vát cạnh có 4 gân nổi ngang và 6 vít lục giác chìm đậy kín khoang quang học phía trên chụp kính.", ex1: [-0.35, 1.38, 0], ex2: [-0.25, 0.85, 0] },
+        { id: "p28", sub: "04", name: "Nắp pin", upgrade: "O-ring kép đạt kín sâu ≥ 25 m (M2)", desc: "Nắp vặn 6 rãnh lõm khía nhám kim cương kèm vòng O-ring chỉ vàng và dây giữ cao su ở đầu ống pin AA phía trước bên phải (IPX7).", ex1: [1.85, 0, 0.35], ex2: [1.45, 0, 0.35] },
+        { id: "p29", sub: "04", name: "Nắp chuyển mạch", upgrade: "Loại bỏ hoàn toàn ở M1A & M2", desc: "Nắp vặn 2 tầng (vòng đế khía kim cương + thân 6 rãnh lõm) ở đầu ống trước bên trái, che kín và xoay chọn 4 chế độ dấu ngắm.", ex1: [1.75, 0, -0.35], ex2: [1.35, 0, -0.35] },
+        { id: "p30", sub: "04", name: "Bệ nút bấm", upgrade: "2 nút cao su (+ / −) kèm khóa nút", desc: "Vòng ren trụ tròn lắp phẳng bên mặt trái thân kính có 2 lỗ chốt mở đối xứng 180°, giữ kín nút cao su vòm đen chỉnh độ sáng.", ex1: [0.35, 0, -0.95], ex2: [0.25, 0, -1.05] }
       ];
 
       // Upgrade Heatmap Classification per Z181 Technical Report (keep=Green, mod=Orange, drop=Red)
@@ -1505,132 +1505,7 @@
         drop: { hex: 0xff3b30, em: 0xdc2626, label: "Loại bỏ / Thay thế hoàn toàn" }
       };
 
-      /* ===================== PHOTO-ACCURATE CANVAS TEXTURES ===================== */
-      function makeRightChassisTexture() {
-        const cv = document.createElement("canvas");
-        cv.width = 512;
-        cv.height = 192;
-        const ctx = cv.getContext("2d");
-        ctx.fillStyle = "#262930";
-        ctx.fillRect(0, 0, cv.width, cv.height);
-        ctx.strokeStyle = "#eef2f6";
-        ctx.fillStyle = "#f8fafc";
-        ctx.lineWidth = 3;
-        ctx.font = "bold 28px Georgia, serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-
-        // Rear dial (P/T) at x=145, Front dial (X/L) at x=365
-        ctx.beginPath();
-        ctx.arc(145, 96, 68, -0.68, 0.68);
-        ctx.stroke();
-        ctx.fillText("P", 224, 46);
-        ctx.fillText("T", 224, 148);
-
-        ctx.beginPath();
-        ctx.arc(365, 96, 68, Math.PI - 0.68, Math.PI + 0.68);
-        ctx.stroke();
-        ctx.fillText("X", 286, 46);
-        ctx.fillText("L", 286, 148);
-
-        const tex = new THREE.CanvasTexture(cv);
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      }
-
-      function makeLeftNameplateTexture() {
-        const cv = document.createElement("canvas");
-        cv.width = 512;
-        cv.height = 192;
-        const ctx = cv.getContext("2d");
-        ctx.fillStyle = "#23262d";
-        ctx.fillRect(0, 0, cv.width, cv.height);
-        ctx.strokeStyle = "#17191e";
-        ctx.lineWidth = 10;
-        ctx.strokeRect(6, 6, cv.width - 12, cv.height - 12);
-
-        ctx.fillStyle = "#f1f5f9";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.font = "bold 76px Georgia, 'Times New Roman', serif";
-        ctx.fillText("KBN-M1", 256, 76);
-        ctx.font = "bold 34px 'Courier New', monospace";
-        ctx.fillStyle = "#cbd5e1";
-        ctx.fillText("260153-Z181", 256, 138);
-
-        const tex = new THREE.CanvasTexture(cv);
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      }
-
-      function makeBatteryLabelTexture() {
-        const cv = document.createElement("canvas");
-        cv.width = 512;
-        cv.height = 192;
-        const ctx = cv.getContext("2d");
-        ctx.clearRect(0, 0, cv.width, cv.height);
-        ctx.save();
-        ctx.translate(256, 96);
-        ctx.strokeStyle = "#f1f5f9";
-        ctx.fillStyle = "#f1f5f9";
-        ctx.lineWidth = 6;
-        // Battery outline (+ terminal pointing left toward rear optical hood per IMG_9651!)
-        ctx.strokeRect(-145, -44, 295, 88);
-        ctx.fillRect(-165, -20, 20, 40);
-        ctx.font = "bold 46px sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("+", -104, 2);
-        ctx.font = "bold 42px sans-serif";
-        ctx.fillText("AA-1.5V", 30, 2);
-        ctx.restore();
-        const tex = new THREE.CanvasTexture(cv);
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      }
-
-      function makeSilverDialTexture() {
-        const cv = document.createElement("canvas");
-        cv.width = 256;
-        cv.height = 256;
-        const ctx = cv.getContext("2d");
-        ctx.fillStyle = "#e5eaf0";
-        ctx.fillRect(0, 0, 256, 256);
-        ctx.strokeStyle = "#64748b";
-        ctx.lineWidth = 8;
-        ctx.beginPath();
-        ctx.arc(128, 128, 118, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.strokeStyle = "#334155";
-        for (let i = 0; i < 24; i++) {
-          const a = (i / 24) * Math.PI * 2;
-          const r1 = i % 6 === 0 ? 84 : 96;
-          ctx.lineWidth = i % 6 === 0 ? 5 : 2.5;
-          ctx.beginPath();
-          ctx.moveTo(128 + Math.cos(a) * r1, 128 + Math.sin(a) * r1);
-          ctx.lineTo(128 + Math.cos(a) * 112, 128 + Math.sin(a) * 112);
-          ctx.stroke();
-        }
-        ctx.strokeStyle = "#475569";
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.arc(128, 128, 70, 0, Math.PI * 2);
-        ctx.stroke();
-
-        ctx.fillStyle = "#1e293b";
-        ctx.save();
-        ctx.translate(128, 128);
-        ctx.rotate(-0.35);
-        ctx.fillRect(-56, -11, 112, 22);
-        ctx.restore();
-
-        const tex = new THREE.CanvasTexture(cv);
-        tex.encoding = THREE.sRGBEncoding;
-        return tex;
-      }
-
-      /* ===================== THREE.JS SCENE ===================== */
+      /* ===================== THREE.JS SCENE & PBR STUDIO IBL ===================== */
       const container = document.getElementById("viewport");
       const scene = new THREE.Scene();
 
@@ -1639,36 +1514,84 @@
 
       const HIGH_DPR = Math.min(window.devicePixelRatio || 1, 2);
       const LOW_DPR = Math.min(HIGH_DPR, 1.25);
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: "high-performance" });
+      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: false, powerPreference: "high-performance" });
       renderer.setPixelRatio(HIGH_DPR);
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = false;
       renderer.outputEncoding = THREE.sRGBEncoding;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.18;
+      renderer.toneMappingExposure = 1.14;
       container.appendChild(renderer.domElement);
+
+      const MAX_ANISO = Math.min(renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4, 8);
+
+      // Procedural Studio IBL via PMREMGenerator (overhead softbox, left/right rim strips, warm key panel)
+      (function buildStudioIBL() {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        pmrem.compileEquirectangularShader();
+        const envScene = new THREE.Scene();
+        envScene.background = new THREE.Color(0x141820);
+
+        // Dark studio cyclorama dome for realistic metallic falloff
+        const dome = new THREE.Mesh(
+          new THREE.SphereGeometry(24, 24, 16),
+          new THREE.MeshBasicMaterial({ color: 0x191e28, side: THREE.BackSide })
+        );
+        envScene.add(dome);
+
+        function addSoftbox(w, h, colorHex, pos, lookAt) {
+          const panel = new THREE.Mesh(
+            new THREE.PlaneGeometry(w, h),
+            new THREE.MeshBasicMaterial({ color: colorHex, side: THREE.DoubleSide })
+          );
+          panel.position.set(pos[0], pos[1], pos[2]);
+          panel.lookAt(lookAt[0], lookAt[1], lookAt[2]);
+          envScene.add(panel);
+        }
+
+        // Overhead large softbox
+        addSoftbox(14, 10, 0xffffff, [0, 11, 0], [0, 0, 0]);
+        // Warm key studio panel (front-right-high)
+        addSoftbox(8.5, 6.0, 0xfff3e0, [8, 6.5, 9], [0, 0.5, 0]);
+        // Cool vertical rim strip (left)
+        addSoftbox(2.4, 12, 0xdbeafe, [-10, 3, -7], [0, 0.5, 0]);
+        // Cool vertical rim strip (right-rear)
+        addSoftbox(2.4, 12, 0xe0f2fe, [10, 3, -8], [0, 0.5, 0]);
+        // Front-left fill card for crisp chamfer highlights
+        addSoftbox(7, 5, 0xcbd5e1, [-8, 2.5, 9], [0, 0.4, 0]);
+        // Subtle lower bounce card (lights bottom cavity & rail clamp)
+        addSoftbox(10, 8, 0x64748b, [0, -9, 2], [0, 0, 0]);
+
+        const envRT = pmrem.fromScene(envScene, 0.035);
+        scene.environment = envRT.texture;
+        envScene.traverse((obj) => {
+          if (obj.isMesh) {
+            if (obj.geometry) obj.geometry.dispose();
+            if (obj.material) obj.material.dispose();
+          }
+        });
+        pmrem.dispose();
+      })();
 
       const controls = new THREE.OrbitControls(camera, renderer.domElement);
       controls.enableDamping = true;
       controls.dampingFactor = 0.065;
-      controls.minDistance = 2.4;
+      controls.minDistance = 2.0;
       controls.maxDistance = 16;
       controls.target.set(0.35, 0.42, 0);
 
-      scene.add(new THREE.AmbientLight(0xffffff, 0.72));
-      const keyLight = new THREE.DirectionalLight(0xffffff, 1.32);
-      keyLight.position.set(5, 9, 8);
-      keyLight.castShadow = true;
-      keyLight.shadow.mapSize.width = 1024;
-      keyLight.shadow.mapSize.height = 1024;
+      // Studio 3-point direct lights balanced with IBL
+      scene.add(new THREE.AmbientLight(0xf8fafc, 0.28));
+      const keyLight = new THREE.DirectionalLight(0xfff7ed, 1.35);
+      keyLight.position.set(5.5, 8.5, 7.5);
       scene.add(keyLight);
 
-      const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.75);
-      fillLight.position.set(-7, 5, -6);
+      const fillLight = new THREE.DirectionalLight(0xdbeafe, 0.72);
+      fillLight.position.set(-7.5, 4.5, -5.5);
       scene.add(fillLight);
 
-      const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.45);
-      rimLight.position.set(2, -4, -7);
+      const rimLight = new THREE.DirectionalLight(0x93c5fd, 0.52);
+      rimLight.position.set(2.5, -5.5, -6.5);
       scene.add(rimLight);
 
       const gridHelper = new THREE.GridHelper(16, 32, 0x94a3b8, 0xcbd5e1);
@@ -1677,44 +1600,539 @@
       gridHelper.material.transparent = true;
       scene.add(gridHelper);
 
-      /* ===================== MATERIALS ===================== */
-      function makeMat(color, metalness, roughness, extra) {
-        return new THREE.MeshStandardMaterial(Object.assign({
-          color: color,
-          metalness: metalness,
-          roughness: roughness
-        }, extra || {}));
+      /* ===================== PROCEDURAL MICRO-SURFACE MAPS & 1024px HIGH-DPI TEXTURES ===================== */
+      function setupTex(cv, isSRGB, repeatX, repeatY) {
+        const tex = new THREE.CanvasTexture(cv);
+        if (isSRGB) tex.encoding = THREE.sRGBEncoding;
+        tex.anisotropy = MAX_ANISO;
+        if (repeatX && repeatY) {
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(repeatX, repeatY);
+        }
+        return tex;
       }
 
-      const MATS = {
-        anodBlack: () => makeMat(0x262930, 0.48, 0.48),
-        anodDark: () => makeMat(0x1a1c21, 0.42, 0.56),
-        gunmetal: () => makeMat(0x3a3f4a, 0.62, 0.40),
-        steel: () => makeMat(0xa5b0be, 0.85, 0.26),
-        silverDial: () => makeMat(0xe2e8f0, 0.78, 0.24),
-        brass: () => makeMat(0xd4a948, 0.78, 0.28),
-        yellowRing: () => makeMat(0xeab308, 0.35, 0.42),
-        rubber: () => makeMat(0x17191d, 0.06, 0.88),
-        pcbGreen: () => makeMat(0x166534, 0.24, 0.48),
-        ledRed: () => makeMat(0xef4444, 0.2, 0.25, { emissive: 0xb91c1c, emissiveIntensity: 0.95 }),
-        prismCyan: () => makeMat(0x1e88b5, 0.16, 0.08, { transparent: true, opacity: 0.72 }),
-        prismSeam: () => makeMat(0x0b2230, 0.85, 0.15, { transparent: true, opacity: 0.55, side: THREE.DoubleSide }),
-        mirrorWhite: () => makeMat(0xdbe8f0, 0.85, 0.10, { transparent: true, opacity: 0.82 }),
-        lensViolet: () => makeMat(0xc084b8, 0.25, 0.10, { transparent: true, opacity: 0.78 }),
-        mechBlue: () => makeMat(0x2d5fa8, 0.68, 0.34),
-        sleeveGrey: () => makeMat(0x525864, 0.48, 0.50)
-      };
+      // Deterministic PRNG for crisp tileable bead-blasted micro-noise
+      function mulberry32(seed) {
+        return function () {
+          let t = (seed += 0x6d2b79f5);
+          t = Math.imul(t ^ (t >>> 15), t | 1);
+          t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      // 1. Tileable 256px bead-blasted anodized aluminum micro-noise (bump + roughness, 4x faster iOS startup)
+      const { texAnodBump, texAnodRough } = (function () {
+        const sz = 256;
+        const cBump = document.createElement("canvas");
+        cBump.width = sz; cBump.height = sz;
+        const ctxB = cBump.getContext("2d");
+        const imgB = ctxB.createImageData(sz, sz);
+
+        const cRough = document.createElement("canvas");
+        cRough.width = sz; cRough.height = sz;
+        const ctxR = cRough.getContext("2d");
+        const imgR = ctxR.createImageData(sz, sz);
+
+        const rand = mulberry32(1291);
+        for (let i = 0; i < sz * sz; i++) {
+          const n1 = rand();
+          const n2 = rand();
+          const grain = (n1 * 0.65 + n2 * 0.35);
+          const bVal = Math.floor(112 + grain * 44); // subtle matte bead-blast height
+          const rVal = Math.floor(188 + grain * 48); // roughness modulation around base roughness
+          const idx = i * 4;
+          imgB.data[idx] = imgB.data[idx + 1] = imgB.data[idx + 2] = bVal;
+          imgB.data[idx + 3] = 255;
+          imgR.data[idx] = imgR.data[idx + 1] = imgR.data[idx + 2] = rVal;
+          imgR.data[idx + 3] = 255;
+        }
+        ctxB.putImageData(imgB, 0, 0);
+        ctxR.putImageData(imgR, 0, 0);
+        return {
+          texAnodBump: setupTex(cBump, false, 6, 6),
+          texAnodRough: setupTex(cRough, false, 6, 6)
+        };
+      })();
+
+      // 2. Linear brushed stainless grain (256px) for p22 L-bracket & steel components
+      const { texBrushedLinearBump, texBrushedLinearRough } = (function () {
+        const sz = 256;
+        const cB = document.createElement("canvas");
+        cB.width = sz; cB.height = sz;
+        const ctxB = cB.getContext("2d");
+        ctxB.fillStyle = "#808080";
+        ctxB.fillRect(0, 0, sz, sz);
+
+        const cR = document.createElement("canvas");
+        cR.width = sz; cR.height = sz;
+        const ctxR = cR.getContext("2d");
+        ctxR.fillStyle = "#b0b0b0";
+        ctxR.fillRect(0, 0, sz, sz);
+
+        const rand = mulberry32(9734);
+        for (let y = 0; y < sz; y++) {
+          const vB = Math.floor(105 + rand() * 50);
+          ctxB.fillStyle = `rgb(${vB},${vB},${vB})`;
+          ctxB.fillRect(0, y, sz, 1);
+
+          const vR = Math.floor(135 + rand() * 70);
+          ctxR.fillStyle = `rgb(${vR},${vR},${vR})`;
+          ctxR.fillRect(0, y, sz, 1);
+        }
+        // Fine hairline machine streaks
+        for (let i = 0; i < 180; i++) {
+          const y = rand() * sz;
+          const x = rand() * sz;
+          const w = 60 + rand() * 240;
+          const v = rand() > 0.5 ? 185 : 75;
+          ctxB.fillStyle = `rgba(${v},${v},${v},0.35)`;
+          ctxB.fillRect(x, y, w, 1);
+        }
+        return {
+          texBrushedLinearBump: setupTex(cB, false, 2, 2),
+          texBrushedLinearRough: setupTex(cR, false, 2, 2)
+        };
+      })();
+
+      // 3. Radial lathe-brushed texture (256px) for p17 / p18 stainless dials
+      const { texBrushedRadialBump, texBrushedRadialRough } = (function () {
+        const sz = 256;
+        const cB = document.createElement("canvas");
+        cB.width = sz; cB.height = sz;
+        const ctxB = cB.getContext("2d");
+        ctxB.fillStyle = "#808080";
+        ctxB.fillRect(0, 0, sz, sz);
+
+        const cR = document.createElement("canvas");
+        cR.width = sz; cR.height = sz;
+        const ctxR = cR.getContext("2d");
+        ctxR.fillStyle = "#969696";
+        ctxR.fillRect(0, 0, sz, sz);
+
+        const rand = mulberry32(9736);
+        const cx = sz / 2, cy = sz / 2;
+        // Concentric lathe turning grooves
+        for (let r = 4; r < 126; r += 1.2) {
+          const v = Math.floor(105 + rand() * 48);
+          ctxB.strokeStyle = `rgb(${v},${v},${v})`;
+          ctxB.lineWidth = 1.1;
+          ctxB.beginPath();
+          ctxB.arc(cx, cy, r, 0, Math.PI * 2);
+          ctxB.stroke();
+        }
+        // Anisotropic radial sheen bands in roughnessMap
+        for (let i = 0; i < 180; i++) {
+          const a = (i / 180) * Math.PI * 2;
+          const sheen = 0.5 + 0.5 * Math.cos(a * 2 - 0.8);
+          const rv = Math.floor(110 + sheen * 85 + (rand() - 0.5) * 26);
+          ctxR.strokeStyle = `rgb(${rv},${rv},${rv})`;
+          ctxR.lineWidth = 2.2;
+          ctxR.beginPath();
+          ctxR.moveTo(cx, cy);
+          ctxR.lineTo(cx + Math.cos(a) * 128, cy + Math.sin(a) * 128);
+          ctxR.stroke();
+        }
+        return {
+          texBrushedRadialBump: setupTex(cB, false, 1, 1),
+          texBrushedRadialRough: setupTex(cR, false, 1, 1)
+        };
+      })();
+
+      // 4. Tileable Diamond-Knurl bumpMap (256px) for p28 & p29 knurled collars/ridges
+      const texDiamondKnurlBump = (function () {
+        const sz = 256;
+        const c = document.createElement("canvas");
+        c.width = sz; c.height = sz;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#222222";
+        ctx.fillRect(0, 0, sz, sz);
+        const step = 16;
+        for (let y = -step; y <= sz + step; y += step) {
+          for (let x = -step; x <= sz + step; x += step) {
+            const cx = x + ((Math.round(y / step) % 2) ? step / 2 : 0);
+            const g = ctx.createRadialGradient(cx, y, 0.5, cx, y, step * 0.52);
+            g.addColorStop(0, "#ffffff");
+            g.addColorStop(0.55, "#b0b0b0");
+            g.addColorStop(1, "#1e1e1e");
+            ctx.fillStyle = g;
+            ctx.beginPath();
+            ctx.moveTo(cx, y - step * 0.48);
+            ctx.lineTo(cx + step * 0.48, y);
+            ctx.lineTo(cx, y + step * 0.48);
+            ctx.lineTo(cx - step * 0.48, y);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+        return setupTex(c, false, 4, 2);
+      })();
+
+      // 5. High-DPI 1024px Right Chassis Decal ("P / T", "X / L" curved arrows per IMG_9696)
+      function makeRightChassisTexture() {
+        const cv = document.createElement("canvas");
+        cv.width = 1024;
+        cv.height = 384;
+        const ctx = cv.getContext("2d");
+        ctx.clearRect(0, 0, cv.width, cv.height);
+
+        ctx.strokeStyle = "#f4f7fb";
+        ctx.fillStyle = "#f8fafc";
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        function drawCurvedArrow(cx, cy, r, aStart, aEnd) {
+          ctx.lineWidth = 7;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, aStart, aEnd, false);
+          ctx.stroke();
+
+          // Arrowhead at aStart (pointing CCW)
+          for (const [ang, dir] of [[aStart, -1], [aEnd, 1]]) {
+            const px = cx + Math.cos(ang) * r;
+            const py = cy + Math.sin(ang) * r;
+            const tang = ang + dir * (Math.PI / 2);
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px - Math.cos(tang - 0.42) * 22, py - Math.sin(tang - 0.42) * 22);
+            ctx.moveTo(px, py);
+            ctx.lineTo(px - Math.cos(tang + 0.42) * 22, py - Math.sin(tang + 0.42) * 22);
+            ctx.stroke();
+          }
+        }
+
+        // Plane covers X from -1.24 to +0.24 (len 1.48), centered at x = -0.50
+        // Rear dial p17 at x = -0.92 => u = (-0.92 - (-1.24))/1.48 = 0.216 => px = 221
+        // Front dial p18 at x = -0.10 => u = (-0.10 - (-1.24))/1.48 = 0.770 => px = 789
+        const cy = 192;
+        const rArc = 162;
+
+        // Rear dial (P/T) arc on its right (+X) side
+        drawCurvedArrow(221, cy, rArc, -0.62, 0.62);
+        ctx.font = "italic bold 66px Georgia, 'Times New Roman', serif";
+        ctx.fillText("P", 418, 76);
+        ctx.fillText("T", 418, 308);
+
+        // Front dial (X/L) arc on its left (-X) side
+        drawCurvedArrow(789, cy, rArc, Math.PI - 0.62, Math.PI + 0.62);
+        ctx.fillText("X", 592, 76);
+        ctx.fillText("L", 592, 308);
+
+        return setupTex(cv, true);
+      }
+
+      // 6. High-DPI 1024px Left Nameplate ("KBN - M1 / A.240012-Z181" per IMG_9698)
+      function makeLeftNameplateTexture() {
+        const cv = document.createElement("canvas");
+        cv.width = 1024;
+        cv.height = 384;
+        const ctx = cv.getContext("2d");
+        ctx.fillStyle = "#1d2026";
+        ctx.fillRect(0, 0, cv.width, cv.height);
+
+        // Subtle machined border bevel inside pocket
+        ctx.strokeStyle = "#121418";
+        ctx.lineWidth = 16;
+        ctx.strokeRect(8, 8, cv.width - 16, cv.height - 16);
+        ctx.strokeStyle = "rgba(255,255,255,0.05)";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(20, 20, cv.width - 40, cv.height - 40);
+
+        ctx.fillStyle = "#e8edf3";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = "600 132px Georgia, 'Times New Roman', serif";
+        ctx.fillText("KBN - M1", 512, 142);
+
+        ctx.font = "600 62px 'SF Mono', 'Menlo', 'Courier New', monospace";
+        ctx.fillStyle = "#cfd8e3";
+        ctx.fillText("A.240012-Z181", 512, 274);
+
+        return setupTex(cv, true);
+      }
+
+      // 7. High-DPI 1024px Battery Label ("+ AA-1.5V" per IMG_9696)
+      function makeBatteryLabelTexture() {
+        const cv = document.createElement("canvas");
+        cv.width = 1024;
+        cv.height = 384;
+        const ctx = cv.getContext("2d");
+        ctx.clearRect(0, 0, cv.width, cv.height);
+        ctx.save();
+        ctx.translate(512, 192);
+        ctx.strokeStyle = "#f1f5f9";
+        ctx.fillStyle = "#f1f5f9";
+        ctx.lineWidth = 12;
+        ctx.lineJoin = "round";
+
+        // Battery outline (+ terminal pointing left toward rear optical hood per IMG_9696)
+        ctx.strokeRect(-260, -84, 540, 168);
+        ctx.fillRect(-298, -40, 38, 80);
+
+        ctx.font = "bold 92px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("+", -186, 4);
+        ctx.font = "bold 76px -apple-system, BlinkMacSystemFont, 'Helvetica Neue', sans-serif";
+        ctx.fillText("AA-1.5V", 62, 4);
+        ctx.restore();
+        return setupTex(cv, true);
+      }
+
+      // 8. High-DPI 1024px Brushed Silver Dial (12 radial click ticks + 2 spanner holes + center slotted boss per IMG_9736)
+      function makeSilverDialTexture() {
+        const sz = 1024;
+        const c = document.createElement("canvas");
+        c.width = sz; c.height = sz;
+        const ctx = c.getContext("2d");
+        const cx = sz / 2, cy = sz / 2;
+
+        // Radial brushed stainless steel base
+        const grad = ctx.createRadialGradient(cx, cy, 40, cx, cy, 508);
+        grad.addColorStop(0, "#eef2f6");
+        grad.addColorStop(0.58, "#d4dae2");
+        grad.addColorStop(0.86, "#bac2cc");
+        grad.addColorStop(1, "#8f98a4");
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(cx, cy, 508, 0, Math.PI * 2); ctx.fill();
+
+        // Fine concentric lathe rings
+        const rand = mulberry32(19736);
+        for (let r = 180; r < 504; r += 3) {
+          const alpha = 0.04 + rand() * 0.07;
+          ctx.strokeStyle = rand() > 0.5 ? `rgba(255,255,255,${alpha})` : `rgba(30,36,44,${alpha})`;
+          ctx.lineWidth = 1.6;
+          ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke();
+        }
+
+        // Outer beveled ring shadow
+        ctx.strokeStyle = "#333942";
+        ctx.lineWidth = 14;
+        ctx.beginPath(); ctx.arc(cx, cy, 496, 0, Math.PI * 2); ctx.stroke();
+
+        // 12 crisp radial click ticks (IMG_9736)
+        ctx.strokeStyle = "#1f242c";
+        ctx.lineCap = "butt";
+        for (let i = 0; i < 12; i++) {
+          const a = (i / 12) * Math.PI * 2;
+          // Skip ticks that collide with the 2 spanner holes at 0 and PI (keep short inner ticks there)
+          const isSpannerAxis = (i === 0 || i === 6);
+          const rIn = 232;
+          const rOut = isSpannerAxis ? 305 : 420;
+          ctx.lineWidth = i % 3 === 0 ? 14 : 11;
+          ctx.beginPath();
+          ctx.moveTo(cx + Math.cos(a) * rIn, cy + Math.sin(a) * rIn);
+          ctx.lineTo(cx + Math.cos(a) * rOut, cy + Math.sin(a) * rOut);
+          ctx.stroke();
+        }
+
+        // 2 opposite spanner-wrench pin holes (left & right at 180°)
+        for (const sx of [cx - 384, cx + 384]) {
+          ctx.fillStyle = "#111317";
+          ctx.beginPath(); ctx.arc(sx, cy, 38, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = "#646d78";
+          ctx.lineWidth = 7;
+          ctx.stroke();
+        }
+
+        // Central slotted screw boss
+        const bGrad = ctx.createRadialGradient(cx - 28, cy - 28, 12, cx, cy, 206);
+        bGrad.addColorStop(0, "#b8c0ca");
+        bGrad.addColorStop(0.75, "#8c949f");
+        bGrad.addColorStop(1, "#626973");
+        ctx.fillStyle = bGrad;
+        ctx.beginPath(); ctx.arc(cx, cy, 204, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = "#1c2026";
+        ctx.lineWidth = 14;
+        ctx.stroke();
+
+        // Deep diagonal screwdriver slot
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(-0.62);
+        ctx.fillStyle = "#16191e";
+        ctx.fillRect(-190, -28, 380, 56);
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        ctx.fillRect(-190, 28, 380, 6);
+        ctx.restore();
+
+        return setupTex(c, true);
+      }
+
+      // 9. Crisp White Serial Sticker "1291 KBN" (512x256 per IMG_9737)
+      const texSerial1291 = (function () {
+        const c = document.createElement("canvas");
+        c.width = 512; c.height = 256;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#f2f4f7";
+        ctx.fillRect(0, 0, 512, 256);
+        ctx.strokeStyle = "#cbd5e1";
+        ctx.lineWidth = 6;
+        ctx.strokeRect(4, 4, 504, 248);
+        ctx.fillStyle = "#14161a";
+        ctx.font = "bold 110px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText("1291", 256, 94);
+        ctx.font = "bold 70px -apple-system, BlinkMacSystemFont, sans-serif";
+        ctx.fillText("KBN", 256, 192);
+        return setupTex(c, true);
+      })();
+
+      // 10. Detailed Green PCB Silkscreen & Copper Traces (512x512 per IMG_9734)
+      const texPcbTraces = (function () {
+        const sz = 512;
+        const c = document.createElement("canvas");
+        c.width = sz; c.height = sz;
+        const ctx = c.getContext("2d");
+        ctx.fillStyle = "#115e32";
+        ctx.fillRect(0, 0, sz, sz);
+
+        // Lighter green raised copper traces under solder mask
+        ctx.strokeStyle = "#228b4d";
+        ctx.lineWidth = 6;
+        const traces = [
+          [[40, 80], [180, 80], [220, 120], [360, 120]],
+          [[40, 110], [160, 110], [200, 150], [340, 150]],
+          [[60, 220], [210, 220], [260, 270], [440, 270]],
+          [[60, 260], [190, 260], [240, 310], [440, 310]],
+          [[100, 380], [280, 380], [330, 420], [460, 420]],
+          [[120, 60], [120, 340], [160, 380]],
+          [[380, 70], [380, 240], [420, 280], [420, 440]]
+        ];
+        traces.forEach((pts) => {
+          ctx.beginPath();
+          pts.forEach((p, idx) => (idx === 0 ? ctx.moveTo(p[0], p[1]) : ctx.lineTo(p[0], p[1])));
+          ctx.stroke();
+        });
+
+        // Gold/tin via pads
+        const vias = [
+          [180, 80], [360, 120], [200, 150], [340, 150], [210, 220],
+          [440, 270], [240, 310], [160, 380], [380, 70], [420, 440],
+          [90, 160], [290, 190], [310, 350], [140, 430]
+        ];
+        vias.forEach(([vx, vy]) => {
+          ctx.fillStyle = "#d4af37";
+          ctx.beginPath(); ctx.arc(vx, vy, 9, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = "#0a2e19";
+          ctx.beginPath(); ctx.arc(vx, vy, 4, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // White silkscreen outlines & markings
+        ctx.strokeStyle = "rgba(241,245,249,0.75)";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(18, 18, sz - 36, sz - 36);
+        ctx.fillStyle = "rgba(241,245,249,0.8)";
+        ctx.font = "bold 20px monospace";
+        ctx.fillText("Z181-REV3", 36, 52);
+        ctx.fillText("U1", 215, 250);
+        ctx.fillText("J1", 390, 100);
+        ctx.fillText("J2", 80, 350);
+
+        return setupTex(c, true);
+      })();
 
       const texRightChassis = makeRightChassisTexture();
       const texLeftNameplate = makeLeftNameplateTexture();
       const texBatteryLabel = makeBatteryLabelTexture();
       const texSilverDial = makeSilverDialTexture();
 
+      /* ===================== PHOTOREALISTIC PBR MATERIALS ===================== */
+      function makeMat(color, metalness, roughness, extra) {
+        return new THREE.MeshStandardMaterial(Object.assign({
+          color: color,
+          metalness: metalness,
+          roughness: roughness,
+          envMapIntensity: 1.15
+        }, extra || {}));
+      }
+
+      const MATS = {
+        anodBlack: () => makeMat(0x23262d, 0.86, 0.40, {
+          envMapIntensity: 1.25,
+          bumpMap: texAnodBump,
+          bumpScale: 0.0042,
+          roughnessMap: texAnodRough
+        }),
+        anodDark: () => makeMat(0x181a1f, 0.86, 0.42, {
+          envMapIntensity: 1.25,
+          bumpMap: texAnodBump,
+          bumpScale: 0.0038,
+          roughnessMap: texAnodRough
+        }),
+        knurlBlack: () => makeMat(0x1f2228, 0.84, 0.44, {
+          envMapIntensity: 1.20,
+          bumpMap: texDiamondKnurlBump,
+          bumpScale: 0.014
+        }),
+        gunmetal: () => makeMat(0x3a404b, 0.88, 0.34, {
+          envMapIntensity: 1.32,
+          bumpMap: texAnodBump,
+          bumpScale: 0.0028
+        }),
+        steel: () => makeMat(0xb8c2ce, 0.92, 0.24, {
+          envMapIntensity: 1.45,
+          bumpMap: texBrushedLinearBump,
+          bumpScale: 0.0022,
+          roughnessMap: texBrushedLinearRough
+        }),
+        steelBright: () => makeMat(0xd6dde6, 0.94, 0.18, {
+          envMapIntensity: 1.55
+        }),
+        silverDial: () => makeMat(0xe2e8f0, 0.90, 0.22, {
+          envMapIntensity: 1.45,
+          bumpMap: texBrushedLinearBump,
+          bumpScale: 0.0025,
+          roughnessMap: texBrushedLinearRough
+        }),
+        brass: () => makeMat(0xd4a442, 0.88, 0.26, {
+          envMapIntensity: 1.40,
+          bumpMap: texBrushedLinearBump,
+          bumpScale: 0.0025
+        }),
+        yellowRing: () => makeMat(0xeab308, 0.18, 0.42, { envMapIntensity: 0.9 }),
+        rubber: () => makeMat(0x14161a, 0.04, 0.86, { envMapIntensity: 0.55 }),
+        rubberGloss: () => makeMat(0x16181d, 0.08, 0.30, { envMapIntensity: 0.95 }),
+        pcbGreen: () => makeMat(0xffffff, 0.18, 0.42, {
+          map: texPcbTraces,
+          envMapIntensity: 0.85
+        }),
+        ledRed: () => makeMat(0xef4444, 0.15, 0.20, { emissive: 0xb91c1c, emissiveIntensity: 0.95 }),
+        prismCyan: () => makeMat(0x2899b8, 0.14, 0.06, {
+          transparent: true,
+          opacity: 0.52,
+          envMapIntensity: 1.95
+        }),
+        prismSeam: () => makeMat(0x144558, 0.82, 0.08, {
+          transparent: true,
+          opacity: 0.42,
+          side: THREE.DoubleSide,
+          envMapIntensity: 1.85
+        }),
+        mirrorWhite: () => makeMat(0xdcebf2, 0.92, 0.07, {
+          transparent: true,
+          opacity: 0.88,
+          envMapIntensity: 1.85
+        }),
+        lensViolet: () => makeMat(0xc48ec0, 0.28, 0.08, {
+          transparent: true,
+          opacity: 0.78,
+          envMapIntensity: 1.85
+        }),
+        mechBlue: () => makeMat(0x2c425e, 0.82, 0.34, { envMapIntensity: 1.25 }),
+        sleeveGrey: () => makeMat(0x4b515c, 0.45, 0.52, { envMapIntensity: 0.95 })
+      };
+
       /* ===================== BUILD CAD-ACCURATE KBN-M1 (30 PARTS) ===================== */
       const rootGroup = new THREE.Group();
       scene.add(rootGroup);
 
-      // Lightweight static radial Contact Shadow (replaces expensive per-frame 1024px shadowMap)
+      // Lightweight static radial Contact Shadow
       (function buildContactShadow() {
         const cv = document.createElement("canvas");
         cv.width = 128;
@@ -1740,11 +2158,121 @@
       const interactiveMeshes = [];
       const specById = (id) => PARTS_SPEC.find((p) => p.id === id);
 
+      // Lightweight same-material BufferGeometry merger per part (cuts iOS draw calls & raycast load by ~4x)
+      function optimizePartGroup(group) {
+        const savedPos = group.position.clone();
+        const savedRot = group.rotation.clone();
+        const savedScl = group.scale.clone();
+        group.position.set(0, 0, 0);
+        group.rotation.set(0, 0, 0);
+        group.scale.set(1, 1, 1);
+        group.updateMatrixWorld(true);
+
+        const buckets = new Map();
+        const bucketMat = new Map();
+        const keepSeparate = [];
+        function matKey(m) {
+          return [
+            m.type,
+            m.color ? m.color.getHexString() : "",
+            m.emissive ? m.emissive.getHexString() : "",
+            m.metalness, m.roughness, m.opacity, m.transparent ? 1 : 0,
+            m.side, m.depthWrite ? 1 : 0, m.polygonOffset ? 1 : 0,
+            m.map ? m.map.uuid : "",
+            m.bumpMap ? m.bumpMap.uuid : "",
+            m.roughnessMap ? m.roughnessMap.uuid : ""
+          ].join("|");
+        }
+        group.traverse((child) => {
+          if (!child.isMesh || !child.geometry) return;
+          if (Array.isArray(child.material)) {
+            keepSeparate.push(child);
+            return;
+          }
+          const mat = child.material;
+          const k = matKey(mat);
+          let list = buckets.get(k);
+          if (!list) { list = []; buckets.set(k, list); bucketMat.set(k, mat); }
+          list.push(child);
+        });
+
+        // Only rebuild if merging actually reduces mesh count
+        let canReduce = false;
+        buckets.forEach((list) => { if (list.length > 1) canReduce = true; });
+        if (!canReduce) {
+          group.position.copy(savedPos);
+          group.rotation.copy(savedRot);
+          group.scale.copy(savedScl);
+          return;
+        }
+
+        const mergedMeshes = [];
+        buckets.forEach((list, k) => {
+          const mat = bucketMat.get(k);
+          if (list.length === 1) {
+            const m = list[0];
+            const gClone = m.geometry.clone();
+            gClone.applyMatrix4(m.matrixWorld);
+            m.geometry.dispose();
+            mergedMeshes.push(new THREE.Mesh(gClone, mat));
+            return;
+          }
+          const geos = [];
+          let totalVerts = 0;
+          for (let i = 0; i < list.length; i++) {
+            const m = list[i];
+            const g0 = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone();
+            g0.applyMatrix4(m.matrixWorld);
+            if (!g0.attributes.normal) g0.computeVertexNormals();
+            totalVerts += g0.attributes.position.count;
+            geos.push(g0);
+            m.geometry.dispose();
+          }
+          const posArr = new Float32Array(totalVerts * 3);
+          const normArr = new Float32Array(totalVerts * 3);
+          const uvArr = new Float32Array(totalVerts * 2);
+          let vOff = 0;
+          for (let i = 0; i < geos.length; i++) {
+            const g0 = geos[i];
+            const cnt = g0.attributes.position.count;
+            posArr.set(g0.attributes.position.array, vOff * 3);
+            if (g0.attributes.normal) normArr.set(g0.attributes.normal.array, vOff * 3);
+            if (g0.attributes.uv) uvArr.set(g0.attributes.uv.array, vOff * 2);
+            vOff += cnt;
+            g0.dispose();
+          }
+          const mergedGeo = new THREE.BufferGeometry();
+          mergedGeo.setAttribute("position", new THREE.BufferAttribute(posArr, 3));
+          mergedGeo.setAttribute("normal", new THREE.BufferAttribute(normArr, 3));
+          mergedGeo.setAttribute("uv", new THREE.BufferAttribute(uvArr, 2));
+          mergedGeo.computeBoundingSphere();
+          mergedMeshes.push(new THREE.Mesh(mergedGeo, mat));
+        });
+
+        // Bake any multi-material meshes into group local space before clearing
+        const keptClones = keepSeparate.map((m) => {
+          const gClone = m.geometry.clone();
+          gClone.applyMatrix4(m.matrixWorld);
+          m.geometry.dispose();
+          return new THREE.Mesh(gClone, m.material);
+        });
+
+        while (group.children.length) group.remove(group.children[0]);
+        mergedMeshes.forEach((m) => group.add(m));
+        keptClones.forEach((m) => group.add(m));
+
+        group.position.copy(savedPos);
+        group.rotation.copy(savedRot);
+        group.scale.copy(savedScl);
+      }
+
       function registerPart(spec, group) {
+        optimizePartGroup(group);
         group.userData.partSpec = spec;
         group.userData.basePos = group.position.clone();
         group.userData.explodeVec1 = new THREE.Vector3(spec.ex1[0], spec.ex1[1], spec.ex1[2]);
         group.userData.explodeVec2 = new THREE.Vector3(spec.ex2[0], spec.ex2[1], spec.ex2[2]);
+        const uniqueMats = new Set();
         group.traverse((child) => {
           if (child.isMesh) {
             child.castShadow = false;
@@ -1752,11 +2280,14 @@
             child.userData.partId = spec.id;
             const mats = Array.isArray(child.material) ? child.material : [child.material];
             mats.forEach((m) => {
+              uniqueMats.add(m);
               if (!m.userData) m.userData = {};
-              m.userData._baseColor = m.color ? m.color.clone() : new THREE.Color(0xffffff);
-              m.userData._baseEmissive = m.emissive ? m.emissive.clone() : new THREE.Color(0x000000);
-              m.userData._baseOpacity = m.opacity;
-              m.userData._baseTransparent = m.transparent;
+              if (!m.userData._baseColor) {
+                m.userData._baseColor = m.color ? m.color.clone() : new THREE.Color(0xffffff);
+                m.userData._baseEmissive = m.emissive ? m.emissive.clone() : new THREE.Color(0x000000);
+                m.userData._baseOpacity = m.opacity;
+                m.userData._baseTransparent = m.transparent;
+              }
             });
             const firstMat = mats[0];
             child.userData.baseEmissive = firstMat.emissive ? firstMat.emissive.clone() : new THREE.Color(0x000000);
@@ -1765,10 +2296,12 @@
             interactiveMeshes.push(child);
           }
         });
+        group.userData._uniqueMats = Array.from(uniqueMats);
         rootGroup.add(group);
         partNodes.push({ spec: spec, group: group });
       }
 
+      /* ===================== PRECISION GEOMETRY HELPERS ===================== */
       function makeSpring(radius, height, turns, tubeR, mat) {
         const pts = [];
         const segs = turns * 10;
@@ -1780,49 +2313,80 @@
         return new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), segs, tubeR, 6, false), mat);
       }
 
-      function makeRotatedStadiumHole(cx, cy, len, width, angle) {
-        const path = new THREE.Path();
-        const r = width / 2;
-        const hl = Math.max(0.01, len / 2 - r);
-        const pts = [];
-        const arcSegs = 10;
-        for (let i = 0; i <= arcSegs; i++) {
-          const a = Math.PI / 2 + (i / arcSegs) * Math.PI;
-          pts.push([ -hl + Math.cos(a) * r, Math.sin(a) * r ]);
-        }
-        for (let i = 0; i <= arcSegs; i++) {
-          const a = -Math.PI / 2 + (i / arcSegs) * Math.PI;
-          pts.push([ hl + Math.cos(a) * r, Math.sin(a) * r ]);
-        }
-        const cosA = Math.cos(angle);
-        const sinA = Math.sin(angle);
-        pts.forEach((pt, idx) => {
-          const rx = cx + pt[0] * cosA - pt[1] * sinA;
-          const ry = cy + pt[0] * sinA + pt[1] * cosA;
-          if (idx === 0) path.moveTo(rx, ry);
-          else path.lineTo(rx, ry);
-        });
-        path.closePath();
-        return path;
+      // Rounded-rectangle path/shape helper
+      function makeRoundedRectShape(w, h, r) {
+        const s = new THREE.Shape();
+        const hw = w / 2, hh = h / 2;
+        const rr = Math.min(r, hw, hh);
+        s.moveTo(-hw + rr, -hh);
+        s.lineTo(hw - rr, -hh);
+        s.quadraticCurveTo(hw, -hh, hw, -hh + rr);
+        s.lineTo(hw, hh - rr);
+        s.quadraticCurveTo(hw, hh, hw - rr, hh);
+        s.lineTo(-hw + rr, hh);
+        s.quadraticCurveTo(-hw, hh, -hw, hh - rr);
+        s.lineTo(-hw, -hh + rr);
+        s.quadraticCurveTo(-hw, -hh, -hw + rr, -hh);
+        return s;
       }
 
-      function makeKnurledCap(radius, length, flutes, matMain, matGroove) {
+      function makeRoundedRectPath(w, h, r) {
+        const p = new THREE.Path();
+        const hw = w / 2, hh = h / 2;
+        const rr = Math.min(r, hw, hh);
+        p.moveTo(-hw + rr, -hh);
+        p.lineTo(hw - rr, -hh);
+        p.quadraticCurveTo(hw, -hh, hw, -hh + rr);
+        p.lineTo(hw, hh - rr);
+        p.quadraticCurveTo(hw, hh, hw - rr, hh);
+        p.lineTo(-hw + rr, hh);
+        p.quadraticCurveTo(-hw, hh, -hw, hh - rr);
+        p.lineTo(-hw, -hh + rr);
+        p.quadraticCurveTo(-hw, -hh, -hw + rr, -hh);
+        return p;
+      }
+
+      // Sculpted 6-flute concave finger grip + diamond-knurled ridge cap (IMG_9734/9737/9696/9698)
+      function makeKnurledCap(radius, length, flutes, matMain, matKnurl) {
         const grp = new THREE.Group();
-        const core = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.92, radius * 0.94, length, 24), matMain);
-        core.rotation.z = Math.PI / 2;
-        grp.add(core);
-        for (let i = 0; i < flutes; i++) {
-          const a = (i / flutes) * Math.PI * 2;
-          const rib = new THREE.Mesh(new THREE.BoxGeometry(length * 0.86, 0.048, 0.056), matGroove.clone());
-          rib.position.set(0, Math.cos(a) * radius * 0.95, Math.sin(a) * radius * 0.95);
-          rib.rotation.x = -a;
-          grp.add(rib);
+        const numFlutes = flutes || 6;
+        const s = new THREE.Shape();
+        const steps = numFlutes * 12;
+        const fluteDepth = radius * 0.145;
+        for (let i = 0; i <= steps; i++) {
+          const theta = (i / steps) * Math.PI * 2;
+          // Phase within each flute sector [0..1)
+          const sector = ((theta / (Math.PI * 2)) * numFlutes) % 1;
+          let r = radius;
+          // Semi-circular concave flute centered at sector = 0.5 (width ~0.58 of sector)
+          if (sector > 0.21 && sector < 0.79) {
+            const u = (sector - 0.5) / 0.29; // -1..1
+            const dip = Math.sqrt(Math.max(0, 1 - u * u));
+            r = radius - fluteDepth * dip;
+          }
+          const px = Math.cos(theta) * r;
+          const py = Math.sin(theta) * r;
+          if (i === 0) s.moveTo(px, py);
+          else s.lineTo(px, py);
         }
+        s.closePath();
+
+        const bevel = Math.min(0.022, length * 0.08);
+        const geo = new THREE.ExtrudeGeometry(s, {
+          depth: Math.max(0.04, length - bevel * 2),
+          bevelEnabled: true,
+          bevelThickness: bevel,
+          bevelSize: bevel * 0.85,
+          bevelSegments: 2
+        });
+        geo.center();
+        geo.rotateY(Math.PI / 2); // Align cap axis along +X
+        const body = new THREE.Mesh(geo, matKnurl || matMain);
+        grp.add(body);
         return grp;
       }
 
-      // --- 04. VỎ – THÂN & NẮP (7) — PHƯƠNG ÁN 2: CHUẨN 1:1 THEO 7 ẢNH THẬT 1291 KBN ---
-      // Helper: Rounded stadium pill rib (3D extruded outward rib matching IMG_9735/9736/9737)
+      // Rounded stadium pill rib with crisp chamfered walls
       function makePillRib(len, wid, depth) {
         const s = new THREE.Shape();
         const r = wid / 2;
@@ -1830,113 +2394,86 @@
         s.absarc(-hl, 0, r, Math.PI / 2, -Math.PI / 2, false);
         s.absarc(hl, 0, r, -Math.PI / 2, Math.PI / 2, false);
         s.closePath();
-        const geo = new THREE.ExtrudeGeometry(s, { depth: depth, bevelEnabled: true, bevelThickness: 0.009, bevelSize: 0.009, bevelSegments: 2 });
+        const geo = new THREE.ExtrudeGeometry(s, {
+          depth: depth,
+          bevelEnabled: true,
+          bevelThickness: 0.012,
+          bevelSize: 0.012,
+          bevelSegments: 2
+        });
         geo.translate(0, 0, -depth / 2);
         return geo;
       }
 
-      // Helper: Rounded corner triangle rib matching IMG_9735/9736
+      // Rounded-corner right triangle rib matching IMG_9735 / IMG_9736
       function makeTriRib(size, depth) {
         const s = new THREE.Shape();
-        s.moveTo(-size * 0.5, -size * 0.5);
-        s.lineTo(size * 0.5, -size * 0.5);
-        s.lineTo(-size * 0.5, size * 0.5);
+        const r = size * 0.14;
+        const h = size * 0.5;
+        s.moveTo(-h + r, -h);
+        s.lineTo(h - r * 1.4, -h);
+        s.quadraticCurveTo(h, -h, h - r * 0.8, -h + r * 0.8);
+        s.lineTo(-h + r * 0.8, h - r * 0.8);
+        s.quadraticCurveTo(-h, h, -h, h - r * 1.4);
+        s.lineTo(-h, -h + r);
+        s.quadraticCurveTo(-h, -h, -h + r, -h);
         s.closePath();
-        const geo = new THREE.ExtrudeGeometry(s, { depth: depth, bevelEnabled: true, bevelThickness: 0.008, bevelSize: 0.008, bevelSegments: 2 });
+        const geo = new THREE.ExtrudeGeometry(s, {
+          depth: depth,
+          bevelEnabled: true,
+          bevelThickness: 0.011,
+          bevelSize: 0.011,
+          bevelSegments: 2
+        });
         geo.translate(0, 0, -depth / 2);
         return geo;
       }
 
-      // Helper: 3D colored wire using CatmullRomCurve3 + TubeGeometry (IMG_9734)
-      function makeWire(pts, colorHex, radius) {
-        const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
-        const geo = new THREE.TubeGeometry(curve, 18, radius || 0.018, 7, false);
-        return new THREE.Mesh(geo, makeMat(colorHex, 0.12, 0.58));
+      // Reusable countersunk M3 hex socket screw (outer countersunk head + crisp 6-sided inner hex)
+      function makeHexScrew(radius, height, matHead, matSocket) {
+        const g = new THREE.Group();
+        const head = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius * 0.82, height, 18), matHead);
+        const rim = new THREE.Mesh(new THREE.TorusGeometry(radius * 0.88, radius * 0.09, 8, 18), matHead);
+        rim.rotation.x = Math.PI / 2;
+        rim.position.y = height * 0.48;
+        const hex = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.48, radius * 0.48, height * 0.35, 6), matSocket);
+        hex.position.y = height * 0.38;
+        g.add(head, rim, hex);
+        return g;
       }
 
-      // Procedural white serial label texture "1291 KBN" matching IMG_9737 & IMG_9740
-      const texSerial1291 = (function () {
-        const c = document.createElement("canvas");
-        c.width = 256; c.height = 128;
-        const ctx = c.getContext("2d");
-        ctx.fillStyle = "#f4f5f7";
-        ctx.fillRect(0, 0, 256, 128);
-        ctx.fillStyle = "#18181b";
-        ctx.font = "bold 56px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        ctx.fillText("1291", 128, 46);
-        ctx.font = "bold 36px -apple-system, BlinkMacSystemFont, sans-serif";
-        ctx.fillText("KBN", 128, 96);
-        const tex = new THREE.CanvasTexture(c);
-        tex.anisotropy = 4;
-        return tex;
-      })();
+      // 3D colored wire using CatmullRomCurve3 + TubeGeometry (IMG_9734)
+      function makeWire(pts, colorHex, radius) {
+        const curve = new THREE.CatmullRomCurve3(pts.map((p) => new THREE.Vector3(p[0], p[1], p[2])));
+        const geo = new THREE.TubeGeometry(curve, 16, radius || 0.017, 6, false);
+        return new THREE.Mesh(geo, makeMat(colorHex, 0.08, 0.46, { envMapIntensity: 0.85 }));
+      }
 
-      // Procedural high-contrast brushed silver dial texture (10 radial ticks + diagonal slot + 2 black index dots per IMG_9736)
-      const texRealSilverDial = (function () {
-        const c = document.createElement("canvas");
-        c.width = 256; c.height = 256;
-        const ctx = c.getContext("2d");
-        const grad = ctx.createRadialGradient(128, 128, 12, 128, 128, 126);
-        grad.addColorStop(0, "#e6e9ee");
-        grad.addColorStop(0.75, "#c5cbd3");
-        grad.addColorStop(1, "#9aa1ab");
-        ctx.fillStyle = grad;
-        ctx.beginPath(); ctx.arc(128, 128, 126, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#2b2f36";
-        ctx.lineWidth = 4;
-        for (let i = 0; i < 10; i++) {
-          const a = (i / 10) * Math.PI * 2;
-          ctx.beginPath();
-          ctx.moveTo(128 + Math.cos(a) * 66, 128 + Math.sin(a) * 66);
-          ctx.lineTo(128 + Math.cos(a) * 108, 128 + Math.sin(a) * 108);
-          ctx.stroke();
-        }
-        // Center slotted screw head
-        ctx.fillStyle = "#8a919b";
-        ctx.beginPath(); ctx.arc(128, 128, 48, 0, Math.PI * 2); ctx.fill();
-        ctx.strokeStyle = "#1c1f24";
-        ctx.lineWidth = 3;
-        ctx.stroke();
-        ctx.save();
-        ctx.translate(128, 128);
-        ctx.rotate(-0.68);
-        ctx.fillStyle = "#1b1e23";
-        ctx.fillRect(-44, -7, 88, 14);
-        ctx.restore();
-        // 2 black index dots
-        ctx.fillStyle = "#16181c";
-        ctx.beginPath(); ctx.arc(128 - 94, 128, 8, 0, Math.PI * 2); ctx.fill();
-        ctx.beginPath(); ctx.arc(128 + 94, 128, 8, 0, Math.PI * 2); ctx.fill();
-        const tex = new THREE.CanvasTexture(c);
-        tex.anisotropy = 4;
-        return tex;
-      })();
+      /* ===================== 04. VỎ – THÂN & NẮP (7 PARTS) ===================== */
 
-      // p24: Thân chính — Photo-accurate 1291 KBN:
-      // - Concave tapered optical hood with 3 raised 45° ribs + 2 corner triangles on both sides (IMG_9735/9736)
-      // - Hood floor with real circular optical aperture bore (IMG_9740)
-      // - Open bottom electronics/mechanics cavity with black sealant rim & 3 screw bosses (IMG_9734)
-      // - Left recessed nameplate pocket (IMG_9735) & Right flush dial seats (IMG_9736)
-      // - Twin side-by-side forward barrels: Right (+Z) AA battery with exposed bright-silver threaded collar; Left (-Z) mode switch + "1291 KBN" spine label (IMG_9737/9738)
+      // p24: Thân chính — Photo-accurate 1:1 KBN-M1 CNC Housing
       (function buildMainBody() {
         const g = new THREE.Group();
         const mBody = MATS.anodBlack();
         const mDark = MATS.anodDark();
         const mGun = MATS.gunmetal();
-        const mSilver = MATS.silverDial();
+        const mSteel = MATS.steel();
+        const mSteelBright = MATS.steelBright();
 
         const hoodHalfW = 0.71;
+
+        // 1. Concave Flared Hood Outline with smooth ~4.5mm concave root fillet blending into lower receiver (IMG_9735/9736)
         function makeConcaveHoodOutline() {
           const s = new THREE.Shape();
-          s.moveTo(-1.38, 0.44);
-          s.lineTo(0.02, 0.44);
-          // Front concave taper flaring gently forward at top (IMG_9736)
-          s.quadraticCurveTo(-0.06, 1.12, 0.08, 1.88);
+          s.moveTo(-1.38, 0.42);
+          s.lineTo(0.18, 0.42);
+          // Smooth ~4.5mm concave root fillet transitioning into front concave hood wall
+          s.quadraticCurveTo(0.01, 0.44, -0.02, 0.62);
+          // Front concave taper flaring gently forward at top
+          s.quadraticCurveTo(-0.06, 1.24, 0.08, 1.88);
           s.lineTo(-1.56, 1.88);
-          // Rear concave taper flaring gently backward at top (IMG_9735/9736)
-          s.quadraticCurveTo(-1.42, 1.12, -1.38, 0.44);
+          // Rear concave taper flaring gently backward at top
+          s.quadraticCurveTo(-1.42, 1.16, -1.38, 0.42);
           s.closePath();
           return s;
         }
@@ -1944,58 +2481,89 @@
         const hoodWallGeo = new THREE.ExtrudeGeometry(makeConcaveHoodOutline(), {
           depth: 0.13,
           bevelEnabled: true,
-          bevelThickness: 0.014,
-          bevelSize: 0.012,
+          bevelThickness: 0.015,
+          bevelSize: 0.013,
           bevelSegments: 2
         });
         hoodWallGeo.translate(0, 0, -0.065);
 
-        const rightWall = new THREE.Mesh(hoodWallGeo, mBody.clone());
+        const rightWall = new THREE.Mesh(hoodWallGeo, mBody);
         rightWall.position.z = hoodHalfW - 0.065;
-        const leftWall = new THREE.Mesh(hoodWallGeo, mBody.clone());
+        const leftWall = new THREE.Mesh(hoodWallGeo, mBody);
         leftWall.position.z = -hoodHalfW + 0.065;
         g.add(rightWall, leftWall);
 
-        // Raised 3 diagonal 45° stadium ribs + 2 corner triangles on RIGHT (+Z) & LEFT (-Z) hood walls (IMG_9735 & IMG_9736)
+        // 2. Side Diagonal CNC Reliefs: 3 diagonal stadium pads + 2 rounded-corner triangles covering ~85% of flank (IMG_9735/9736)
         const ribDefs = [
-          { x: -1.04, y: 1.00, len: 0.72, wid: 0.145 },
-          { x: -0.74, y: 1.16, len: 1.04, wid: 0.145 },
-          { x: -0.44, y: 1.32, len: 0.76, wid: 0.145 }
+          { x: -1.03, y: 0.99, len: 0.86, wid: 0.165 },
+          { x: -0.73, y: 1.15, len: 1.22, wid: 0.165 },
+          { x: -0.43, y: 1.31, len: 0.88, wid: 0.165 }
         ];
         for (const side of [1, -1]) {
-          const ang = side === 1 ? -0.78 : 0.78; // Symmetrical 45° slant matching IMG_9736 & IMG_9735
-          const zFace = side * (hoodHalfW + 0.014);
+          const ang = side === 1 ? -0.785 : 0.785;
+          const zFace = side * (hoodHalfW + 0.015);
           ribDefs.forEach((rd) => {
-            const rib = new THREE.Mesh(makePillRib(rd.len, rd.wid, 0.036), mBody.clone());
+            const rib = new THREE.Mesh(makePillRib(rd.len, rd.wid, 0.036), mBody);
             rib.position.set(rd.x, rd.y, zFace);
             rib.rotation.z = ang;
             g.add(rib);
           });
-          // 2 corner triangle ribs (bottom-rear & top-front on right; mirrored on left)
-          const t1 = new THREE.Mesh(makeTriRib(0.28, 0.034), mBody.clone());
-          t1.position.set(side === 1 ? -1.16 : -0.24, 0.72, zFace);
+          // 2 rounded-corner triangles completing ~85% flank coverage
+          const t1 = new THREE.Mesh(makeTriRib(0.35, 0.034), mBody);
+          t1.position.set(side === 1 ? -1.17 : -0.23, 0.71, zFace);
           t1.rotation.z = side === 1 ? 0 : Math.PI / 2;
-          const t2 = new THREE.Mesh(makeTriRib(0.28, 0.034), mBody.clone());
-          t2.position.set(side === 1 ? -0.24 : -1.16, 1.62, zFace);
+          const t2 = new THREE.Mesh(makeTriRib(0.35, 0.034), mBody);
+          t2.position.set(side === 1 ? -0.22 : -1.18, 1.63, zFace);
           t2.rotation.z = side === 1 ? Math.PI : -Math.PI / 2;
           g.add(t1, t2);
         }
-        // 2 small recessed alignment pin holes on LEFT middle rib (IMG_9735)
-        for (const [px, py] of [[-0.82, 1.08], [-0.62, 1.24]]) {
-          const pinHole = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.030, 0.05, 12), mDark.clone());
-          pinHole.rotation.x = Math.PI / 2;
-          pinHole.position.set(px, py, -hoodHalfW - 0.018);
-          g.add(pinHole);
+
+        // 2 recessed dark-steel hex set-screws on LEFT (-Z) middle raised ribs aligned directly with brass plate p05 (IMG_9735/9698)
+        for (const [px, py] of [[-0.82, 1.06], [-0.56, 1.24]]) {
+          const recess = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.024, 16), mDark);
+          recess.rotation.x = Math.PI / 2;
+          recess.position.set(px, py, -hoodHalfW - 0.022);
+          const setScrew = makeHexScrew(0.032, 0.03, mGun, mDark);
+          setScrew.rotation.x = -Math.PI / 2;
+          setScrew.position.set(px, py, -hoodHalfW - 0.024);
+          g.add(recess, setScrew);
         }
 
-        // Front & Rear optical window brow/sill bezels + Hood Floor with REAL circular optical aperture bore (IMG_9740)
-        const rearBrow = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, hoodHalfW * 2), mDark.clone());
-        rearBrow.position.set(-1.49, 1.81, 0);
-        const frontBrow = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, hoodHalfW * 2), mDark.clone());
-        frontBrow.position.set(0.01, 1.81, 0);
-        const frontSill = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.14, hoodHalfW * 2), mDark.clone());
-        frontSill.position.set(-0.02, 0.50, 0);
+        // 3. Double-Stepped Rounded-Square Optical Window Frames (Front & Rear per IMG_9738/9739)
+        function makeDoubleSteppedFrame(outerW, outerH, innerW, innerH, depth, cornerR) {
+          const grp = new THREE.Group();
+          // Outer step frame
+          const s1 = makeRoundedRectShape(outerW, outerH, cornerR);
+          s1.holes.push(makeRoundedRectPath(innerW + 0.12, innerH + 0.12, cornerR * 0.85));
+          const g1 = new THREE.ExtrudeGeometry(s1, { depth: depth * 0.55, bevelEnabled: true, bevelThickness: 0.012, bevelSize: 0.012, bevelSegments: 2 });
+          g1.center();
+          const m1 = new THREE.Mesh(g1, mBody);
+          m1.rotation.y = Math.PI / 2;
+          m1.position.x = -depth * 0.22;
 
+          // Inner recessed crisp step bezel
+          const s2 = makeRoundedRectShape(innerW + 0.16, innerH + 0.16, cornerR * 0.85);
+          s2.holes.push(makeRoundedRectPath(innerW, innerH, cornerR * 0.72));
+          const g2 = new THREE.ExtrudeGeometry(s2, { depth: depth * 0.55, bevelEnabled: true, bevelThickness: 0.009, bevelSize: 0.009, bevelSegments: 2 });
+          g2.center();
+          const m2 = new THREE.Mesh(g2, mDark);
+          m2.rotation.y = Math.PI / 2;
+          m2.position.x = depth * 0.20;
+
+          grp.add(m1, m2);
+          return grp;
+        }
+
+        const rearWindow = makeDoubleSteppedFrame(hoodHalfW * 2, 1.44, 0.98, 1.00, 0.15, 0.12);
+        rearWindow.position.set(-1.44, 1.16, 0);
+        rearWindow.rotation.z = 0.095; // Matches subtle rear flare angle
+        const frontWindow = makeDoubleSteppedFrame(hoodHalfW * 2, 1.44, 0.98, 1.00, 0.15, 0.12);
+        frontWindow.position.set(0.01, 1.16, 0);
+        frontWindow.rotation.y = Math.PI;
+        frontWindow.rotation.z = 0.05;
+        g.add(rearWindow, frontWindow);
+
+        // Hood Floor with circular optical aperture bore (IMG_9740)
         const floorShape = new THREE.Shape();
         floorShape.moveTo(-1.38, -hoodHalfW);
         floorShape.lineTo(0.02, -hoodHalfW);
@@ -2003,131 +2571,277 @@
         floorShape.lineTo(-1.38, hoodHalfW);
         floorShape.closePath();
         const optBore = new THREE.Path();
-        optBore.absarc(-0.68, 0, 0.27, 0, Math.PI * 2, true);
+        optBore.absarc(-0.68, 0, 0.272, 0, Math.PI * 2, true);
         floorShape.holes.push(optBore);
-        const floorGeo = new THREE.ExtrudeGeometry(floorShape, { depth: 0.12, bevelEnabled: false });
+        const floorGeo = new THREE.ExtrudeGeometry(floorShape, { depth: 0.11, bevelEnabled: false });
         floorGeo.rotateX(Math.PI / 2);
-        const hoodFloor = new THREE.Mesh(floorGeo, mDark.clone());
+        const hoodFloor = new THREE.Mesh(floorGeo, mDark);
         hoodFloor.position.set(0, 0.50, 0);
-        g.add(rearBrow, frontBrow, frontSill, hoodFloor);
+        g.add(hoodFloor);
 
-        // 2. Lower Main Chassis — TRUE OPEN BOTTOM CAVITY matching IMG_9734 (top deck + 4 walls + sealant rim)
-        const chTop = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.12, 1.38), mBody.clone());
+        // 4. Lower Main Chassis — Open Bottom CNC Pocket + 45° Chamfered Rear Lower Skirt Bevel (IMG_9734/9739)
+        const chTop = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.12, 1.38), mBody);
         chTop.position.set(-0.17, 0.40, 0);
-        const chWallR = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.64, 0.13), mBody.clone());
-        chWallR.position.set(-0.17, 0.04, 0.625);
-        const chWallL = new THREE.Mesh(new THREE.BoxGeometry(2.42, 0.64, 0.13), mBody.clone());
-        chWallL.position.set(-0.17, 0.04, -0.625);
-        const chWallRear = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.64, 1.38), mBody.clone());
-        chWallRear.position.set(-1.30, 0.04, 0);
-        const chWallFront = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.64, 1.38), mBody.clone());
-        chWallFront.position.set(0.96, 0.04, 0);
-        g.add(chTop, chWallR, chWallL, chWallRear, chWallFront);
+        const chWallR = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.62, 0.13), mBody);
+        chWallR.position.set(-0.15, 0.05, 0.625);
+        const chWallL = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.62, 0.13), mBody);
+        chWallL.position.set(-0.15, 0.05, -0.625);
+        const chWallFront = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.62, 1.38), mBody);
+        chWallFront.position.set(0.96, 0.05, 0);
 
-        // Black waterproof sealant bead around open bottom cavity rim + 3 mounting screw holes for p25 (IMG_9734)
+        // Rear lower wall with exact 45° chamfered lower skirt bevel (IMG_9739)
+        const rearSkirtShape = new THREE.Shape();
+        rearSkirtShape.moveTo(-0.69, 0.36);
+        rearSkirtShape.lineTo(0.69, 0.36);
+        rearSkirtShape.lineTo(0.69, -0.10);
+        rearSkirtShape.lineTo(0.55, -0.26);
+        rearSkirtShape.lineTo(-0.55, -0.26);
+        rearSkirtShape.lineTo(-0.69, -0.10);
+        rearSkirtShape.closePath();
+        const rearSkirtGeo = new THREE.ExtrudeGeometry(rearSkirtShape, {
+          depth: 0.18,
+          bevelEnabled: true,
+          bevelThickness: 0.015,
+          bevelSize: 0.015,
+          bevelSegments: 2
+        });
+        rearSkirtGeo.center();
+        rearSkirtGeo.rotateY(Math.PI / 2);
+        const chWallRear = new THREE.Mesh(rearSkirtGeo, mBody);
+        chWallRear.position.set(-1.31, 0.00, 0);
+
+        // 45° rear-bottom chamfer lip transitioning into bottom cavity
+        const rearBottomBevel = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.12, 1.14), mBody);
+        rearBottomBevel.rotation.z = -Math.PI / 4;
+        rearBottomBevel.position.set(-1.33, -0.22, 0);
+
+        // Dark CNC interior cavity ceiling & inner pocket liner
+        const pocketCeil = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.04, 1.12), mDark);
+        pocketCeil.position.set(-0.17, 0.32, 0);
+
+        g.add(chTop, chWallR, chWallL, chWallFront, chWallRear, rearBottomBevel, pocketCeil);
+
+        // Perimeter waterproof sealing lip & 3 corner threaded mounting bosses (IMG_9734: 2 rear, 1 front-center)
         const sealMat = MATS.rubber();
-        const sealR = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.025, 0.045), sealMat);
-        sealR.position.set(-0.17, -0.285, 0.59);
-        const sealL = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.025, 0.045), sealMat);
-        sealL.position.set(-0.17, -0.285, -0.59);
-        const sealB = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.025, 1.22), sealMat);
-        sealB.position.set(-1.25, -0.285, 0);
-        const sealF = new THREE.Mesh(new THREE.BoxGeometry(0.045, 0.025, 1.22), sealMat);
-        sealF.position.set(0.91, -0.285, 0);
+        const sealR = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.026, 0.046), sealMat);
+        sealR.position.set(-0.17, -0.275, 0.585);
+        const sealL = new THREE.Mesh(new THREE.BoxGeometry(2.26, 0.026, 0.046), sealMat);
+        sealL.position.set(-0.17, -0.275, -0.585);
+        const sealB = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.026, 1.18), sealMat);
+        sealB.position.set(-1.24, -0.275, 0);
+        const sealF = new THREE.Mesh(new THREE.BoxGeometry(0.046, 0.026, 1.18), sealMat);
+        sealF.position.set(0.92, -0.275, 0);
         g.add(sealR, sealL, sealB, sealF);
 
-        for (const [hx, hz] of [[0.96, 0], [-1.28, -0.36], [-1.28, 0.36]]) {
-          const hMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.08, 14), mDark.clone());
-          hMesh.position.set(hx, -0.26, hz);
-          g.add(hMesh);
+        for (const [hx, hz] of [[0.94, 0], [-1.25, -0.37], [-1.25, 0.37]]) {
+          const bossOuter = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.14, 16), mBody);
+          bossOuter.position.set(hx, -0.20, hz);
+          const bossThread = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.058, 0.15, 14), mSteel);
+          bossThread.position.set(hx, -0.205, hz);
+          const bossHole = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.16, 12), mDark);
+          bossHole.position.set(hx, -0.21, hz);
+          g.add(bossOuter, bossThread, bossHole);
         }
 
-        // Right Face (+Z) flush recessed circular collars for dials p17 & p18 (IMG_9736)
+        // Right Face (+Z): dark clearance collars for flush dials p17 & p18 + laser-etched P/T & X/L markings (IMG_9736/9696)
         for (const dx of [-0.92, -0.10]) {
-          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.228, 0.016, 10, 28), mDark.clone());
+          const collar = new THREE.Mesh(new THREE.TorusGeometry(0.232, 0.018, 12, 32), mDark);
           collar.position.set(dx, 0.06, 0.692);
           g.add(collar);
         }
+        const rightDecalMat = new THREE.MeshStandardMaterial({
+          map: texRightChassis,
+          transparent: true,
+          roughness: 0.45,
+          metalness: 0.15,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -1
+        });
+        const rightDecal = new THREE.Mesh(new THREE.PlaneGeometry(1.48, 0.56), rightDecalMat);
+        rightDecal.position.set(-0.50, 0.06, 0.694);
+        g.add(rightDecal);
 
-        // Left Face (-Z): Recessed rectangular nameplate pocket (IMG_9735)
-        const pocketFrame = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.42, 0.03), mDark.clone());
-        pocketFrame.position.set(-0.74, 0.06, -0.688);
-        const pocketInner = new THREE.Mesh(new THREE.BoxGeometry(0.98, 0.34, 0.035), mBody.clone());
-        pocketInner.position.set(-0.74, 0.06, -0.684);
-        g.add(pocketFrame, pocketInner);
+        // Left Face (-Z): Recessed rectangular nameplate pocket with crisp "KBN - M1 / A.240012-Z181" (IMG_9698)
+        const pocketFrame = new THREE.Mesh(new THREE.BoxGeometry(1.08, 0.44, 0.03), mDark);
+        pocketFrame.position.set(-0.74, 0.06, -0.686);
+        const nameplateMat = new THREE.MeshStandardMaterial({
+          map: texLeftNameplate,
+          metalness: 0.72,
+          roughness: 0.42,
+          envMapIntensity: 1.15
+        });
+        const nameplate = new THREE.Mesh(new THREE.PlaneGeometry(1.00, 0.37), nameplateMat);
+        nameplate.rotation.y = Math.PI;
+        nameplate.position.set(-0.74, 0.06, -0.703);
+        g.add(pocketFrame, nameplate);
 
-        // 3. Twin Parallel Forward Barrels SIDE-BY-SIDE at SAME height (y = 0.08, IMG_9737 & IMG_9738)
-        // Right (+Z = +0.34): AA Battery Barrel — shorter black body + exposed bright-silver threaded collar (IMG_9734/9736/9737)
-        const batTube = new THREE.Mesh(new THREE.CylinderGeometry(0.325, 0.325, 1.26, 32), mBody.clone());
-        batTube.rotation.z = Math.PI / 2;
-        batTube.position.set(1.48, 0.08, 0.34);
-        const batThread = new THREE.Mesh(new THREE.CylinderGeometry(0.305, 0.305, 0.28, 32), mSilver.clone());
-        batThread.rotation.z = Math.PI / 2;
-        batThread.position.set(2.22, 0.08, 0.34);
-        const batBore = new THREE.Mesh(new THREE.CylinderGeometry(0.245, 0.245, 0.30, 24), mDark.clone());
+        // 5. Siamese Twin Forward Barrels with Solid Figure-8 Casting Bridge (Zero Air Gap — IMG_9737/9738)
+        const bridgeShape = new THREE.Shape();
+        // Extruded figure-8 cross-section in YZ plane (z = horizontal, y = vertical)
+        bridgeShape.absarc(0.34, 0, 0.328, -Math.PI * 0.45, Math.PI * 0.45, false);
+        bridgeShape.lineTo(-0.34, 0.324);
+        bridgeShape.absarc(-0.34, 0, 0.324, Math.PI * 0.5, Math.PI * 1.5, false);
+        bridgeShape.lineTo(0.34, -0.328);
+        bridgeShape.closePath();
+        const bridgeGeo = new THREE.ExtrudeGeometry(bridgeShape, {
+          depth: 1.24,
+          bevelEnabled: true,
+          bevelThickness: 0.018,
+          bevelSize: 0.015,
+          bevelSegments: 2
+        });
+        bridgeGeo.center();
+        bridgeGeo.rotateY(Math.PI / 2); // Extrude along X
+        const siameseBarrels = new THREE.Mesh(bridgeGeo, mBody);
+        siameseBarrels.position.set(1.48, 0.08, 0);
+        g.add(siameseBarrels);
+
+        // Longer extension of Left (-Z) Mode-Switch Barrel (IMG_9737)
+        const swExt = new THREE.Mesh(new THREE.CylinderGeometry(0.322, 0.324, 0.24, 32), mBody);
+        swExt.rotation.z = Math.PI / 2;
+        swExt.position.set(2.18, 0.08, -0.34);
+        g.add(swExt);
+
+        // Crisp white index line on Left (-Z) barrel just behind p29 (IMG_9698)
+        const idxLine = new THREE.Mesh(
+          new THREE.BoxGeometry(0.24, 0.018, 0.012),
+          makeMat(0xf8fafc, 0.05, 0.35, { envMapIntensity: 0.6 })
+        );
+        idxLine.position.set(2.04, 0.08, -0.664);
+        g.add(idxLine);
+
+        // Exposed Precision-Threaded Stainless Neck on Right (+Z) AA Battery Barrel (IMG_9734/9737/9738)
+        const batThreadCore = new THREE.Mesh(new THREE.CylinderGeometry(0.298, 0.302, 0.30, 36), mSteelBright);
+        batThreadCore.rotation.z = Math.PI / 2;
+        batThreadCore.position.set(2.22, 0.08, 0.34);
+        const batLip = new THREE.Mesh(new THREE.TorusGeometry(0.275, 0.024, 12, 32), mSteelBright);
+        batLip.rotation.y = Math.PI / 2;
+        batLip.position.set(2.36, 0.08, 0.34);
+        const batBore = new THREE.Mesh(new THREE.CylinderGeometry(0.248, 0.248, 0.32, 28), mDark);
         batBore.rotation.z = Math.PI / 2;
         batBore.position.set(2.23, 0.08, 0.34);
-        // Thread rings detail on silver collar
-        for (let tx = 2.13; tx <= 2.31; tx += 0.045) {
-          const tr = new THREE.Mesh(new THREE.TorusGeometry(0.306, 0.009, 8, 28), MATS.steel());
+        g.add(batThreadCore, batLip, batBore);
+        // Fine precision stainless thread rings
+        for (let tx = 2.11; tx <= 2.33; tx += 0.036) {
+          const tr = new THREE.Mesh(new THREE.TorusGeometry(0.304, 0.011, 6, 22), mSteel);
           tr.rotation.y = Math.PI / 2;
           tr.position.set(tx, 0.08, 0.34);
           g.add(tr);
         }
-        g.add(batTube, batThread, batBore);
 
-        // Left (-Z = -0.34): Mode-Switch Barrel — slightly longer black tube (IMG_9737/9738)
-        const swTube = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.44, 32), mBody.clone());
-        swTube.rotation.z = Math.PI / 2;
-        swTube.position.set(1.56, 0.08, -0.34);
-        g.add(swTube);
+        // "+ AA-1.5V" curved decal sleeve tightly hugging Right (+Z) battery barrel (IMG_9696)
+        const batLabelGeo = new THREE.PlaneGeometry(0.88, 0.33, 1, 14);
+        const blPos = batLabelGeo.attributes.position;
+        const blR = 0.334;
+        for (let i = 0; i < blPos.count; i++) {
+          const py = blPos.getY(i);
+          const ang = py / blR;
+          blPos.setY(i, Math.sin(ang) * blR);
+          blPos.setZ(i, Math.cos(ang) * blR);
+        }
+        batLabelGeo.computeVertexNormals();
+        const batLabelMat = new THREE.MeshStandardMaterial({
+          map: texBatteryLabel,
+          transparent: true,
+          roughness: 0.42,
+          metalness: 0.1,
+          depthWrite: false,
+          polygonOffset: true,
+          polygonOffsetFactor: -1
+        });
+        const batLabelMesh = new THREE.Mesh(batLabelGeo, batLabelMat);
+        batLabelMesh.position.set(1.52, 0.08, 0.34);
+        g.add(batLabelMesh);
 
-        // Central bridge web + white serial sticker "1291 KBN" on top saddle (IMG_9737 & IMG_9740)
-        const web = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.50, 0.38), mBody.clone());
-        web.position.set(1.42, 0.08, 0);
+        // White serial sticker "1291 KBN" on top saddle between twin barrels (IMG_9737)
         const sticker = new THREE.Mesh(
           new THREE.PlaneGeometry(0.28, 0.44),
-          new THREE.MeshStandardMaterial({ map: texSerial1291, roughness: 0.42, metalness: 0.05 })
+          new THREE.MeshStandardMaterial({ map: texSerial1291, roughness: 0.38, metalness: 0.04, polygonOffset: true, polygonOffsetFactor: -1 })
         );
         sticker.rotation.x = -Math.PI / 2;
-        sticker.position.set(1.56, 0.415, 0.06);
-        // Small front lower alignment hole between the two barrels (IMG_9738)
-        const frontPinHole = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.12, 12), mDark.clone());
+        sticker.position.set(1.56, 0.415, 0.05);
+
+        // Lower alignment bore between barrels (IMG_9738)
+        const frontPinHole = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.044, 0.12, 14), mDark);
         frontPinHole.rotation.z = Math.PI / 2;
-        frontPinHole.position.set(2.00, -0.14, 0);
-        g.add(web, sticker, frontPinHole);
+        frontPinHole.position.set(2.07, -0.15, 0);
+        g.add(sticker, frontPinHole);
 
         registerPart(specById("p24"), g);
       })();
 
-      // p25: Cụm kẹp ray (Bottom Picatinny clamp sealing the open bottom cavity of p24)
+      // p25: Cụm kẹp ray (Low-profile 21.2mm Picatinny clamp + stainless cross-bolt on -Z + angled slotted thumb-nut on +Z per IMG_9696/9698)
       (function buildRailClamp() {
         const g = new THREE.Group();
-        const base = new THREE.Mesh(new THREE.BoxGeometry(2.44, 0.24, 1.24), MATS.anodDark());
-        base.position.set(-0.17, -0.41, 0);
-        const lug = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.18, 0.96), MATS.steel());
-        lug.position.set(0.08, -0.60, 0);
-        const jawR = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.24, 0.18), MATS.anodBlack());
-        jawR.position.set(-0.17, -0.63, 0.52);
-        const jawL = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.24, 0.18), MATS.anodBlack());
-        jawL.position.set(-0.17, -0.63, -0.52);
-        const knobStem = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.36, 18), MATS.anodDark());
-        knobStem.rotation.x = Math.PI / 2;
-        knobStem.position.set(0.28, -0.54, 0.74);
-        const knobHead = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.19, 0.32, 16), MATS.gunmetal());
-        knobHead.rotation.x = Math.PI / 2;
-        knobHead.position.set(0.28, -0.54, 0.94);
-        const leftNut = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.16, 18), MATS.steel());
-        leftNut.rotation.x = Math.PI / 2;
-        leftNut.position.set(0.28, -0.54, -0.64);
-        g.add(base, lug, jawR, jawL, knobStem, knobHead, leftNut);
+        const mBody = MATS.anodBlack();
+        const mDark = MATS.anodDark();
+        const mSteel = MATS.steel();
+
+        // Stepped base plate sealing bottom cavity of p24
+        const topDeck = new THREE.Mesh(new THREE.BoxGeometry(2.38, 0.14, 1.24), mDark);
+        topDeck.position.set(-0.16, -0.35, 0);
+        const midStep = new THREE.Mesh(new THREE.BoxGeometry(1.76, 0.14, 1.12), mBody);
+        midStep.position.set(-0.10, -0.49, 0);
+
+        // Integral MIL-STD-1913 recoil lug
+        const lug = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.16, 0.96), mSteel);
+        lug.position.set(0.06, -0.60, 0);
+
+        // Stepped Picatinny dovetail clamping jaws
+        function makeJaw(side) {
+          const js = new THREE.Shape();
+          js.moveTo(-0.09, 0.12);
+          js.lineTo(0.09, 0.12);
+          js.lineTo(0.09, -0.04);
+          js.lineTo(0.03 * side, -0.12);
+          js.lineTo(-0.09, -0.12);
+          js.closePath();
+          const jg = new THREE.ExtrudeGeometry(js, { depth: 1.72, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2 });
+          jg.center();
+          jg.rotateY(Math.PI / 2);
+          const jm = new THREE.Mesh(jg, mBody);
+          jm.position.set(-0.10, -0.63, side * 0.49);
+          return jm;
+        }
+        g.add(topDeck, midStep, lug, makeJaw(1), makeJaw(-1));
+
+        // Flush circular stainless cross-bolt head on -Z (IMG_9696 bottom)
+        const crossBolt = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.08, 24), MATS.steelBright());
+        crossBolt.rotation.x = Math.PI / 2;
+        crossBolt.position.set(0.26, -0.56, -0.575);
+        const crossBoltRim = new THREE.Mesh(new THREE.TorusGeometry(0.148, 0.012, 8, 24), mDark);
+        crossBoltRim.position.set(0.26, -0.56, -0.61);
+        g.add(crossBolt, crossBoltRim);
+
+        // Angled cylindrical quick-tighten locking thumb-nut on +Z with deep flathead/coin slot & chamfered collar (IMG_9696/9698)
+        const nutGrp = new THREE.Group();
+        const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.175, 0.16, 22), mDark);
+        collar.rotation.x = Math.PI / 2;
+        collar.position.z = 0.08;
+        // Split halves creating a genuine deep central flathead/coin slot
+        const halfGeo = new THREE.CylinderGeometry(0.195, 0.178, 0.34, 24, 1, false, 0.16, Math.PI - 0.32);
+        halfGeo.rotateX(Math.PI / 2);
+        const halfTop = new THREE.Mesh(halfGeo, mBody);
+        halfTop.position.z = 0.30;
+        const halfBot = new THREE.Mesh(halfGeo, mBody);
+        halfBot.rotation.z = Math.PI;
+        halfBot.position.z = 0.30;
+        const slotCore = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.24, 18), mDark);
+        slotCore.rotation.x = Math.PI / 2;
+        slotCore.position.z = 0.22;
+        nutGrp.add(collar, halfTop, halfBot, slotCore);
+        nutGrp.position.set(0.26, -0.56, 0.56);
+        nutGrp.rotation.x = 0.28; // Subtle ergonomic downward angle per IMG_9696/9698
+        g.add(nutGrp);
+
         registerPart(specById("p25"), g);
       })();
 
       // p26: Ống lót pin (Inside right +Z AA battery barrel)
       (function buildBatSleeve() {
         const g = new THREE.Group();
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 1.32, 24, 1, true), MATS.sleeveGrey());
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.238, 0.238, 1.32, 28, 1, true), MATS.sleeveGrey());
         cyl.material.side = THREE.DoubleSide;
         cyl.rotation.z = Math.PI / 2;
         g.add(cyl);
@@ -2135,176 +2849,359 @@
         registerPart(specById("p26"), g);
       })();
 
-      // p27: Nắp trên — Photo-accurate 1291 KBN: 4 raised horizontal stadium ribs + 6 black hex socket screws (IMG_9737)
+      // p27: Nắp trên — Chamfered octagonal plate + 4 wide closely-spaced stadium ribs + 6 flush countersunk M3 hex screws (IMG_9737)
       (function buildTopCover() {
         const g = new THREE.Group();
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(1.64, 0.08, 1.38), MATS.anodBlack());
+        const mBody = MATS.anodBlack();
+        const mDark = MATS.anodDark();
+        const mGun = MATS.gunmetal();
+
+        // Chamfered octagonal top plate (4 corner chamfers matching IMG_9737)
+        const hw = 0.81, hz = 0.68, ch = 0.14;
+        const oct = new THREE.Shape();
+        oct.moveTo(-hw + ch, -hz);
+        oct.lineTo(hw - ch, -hz);
+        oct.lineTo(hw, -hz + ch);
+        oct.lineTo(hw, hz - ch);
+        oct.lineTo(hw - ch, hz);
+        oct.lineTo(-hw + ch, hz);
+        oct.lineTo(-hw, hz - ch);
+        oct.lineTo(-hw, -hz + ch);
+        oct.closePath();
+
+        const plateGeo = new THREE.ExtrudeGeometry(oct, {
+          depth: 0.068,
+          bevelEnabled: true,
+          bevelThickness: 0.012,
+          bevelSize: 0.012,
+          bevelSegments: 2
+        });
+        plateGeo.center();
+        plateGeo.rotateX(Math.PI / 2);
+        const plate = new THREE.Mesh(plateGeo, mBody);
         g.add(plate);
-        // 4 horizontal stadium ribs running across Z (IMG_9737)
-        for (const rz of [-0.40, -0.135, 0.135, 0.40]) {
-          const rib = new THREE.Mesh(makePillRib(1.00, 0.17, 0.036), MATS.anodDark());
+
+        // 4 wide closely-spaced transverse stadium ribs (IMG_9737)
+        for (const rz of [-0.405, -0.135, 0.135, 0.405]) {
+          const rib = new THREE.Mesh(makePillRib(1.02, 0.19, 0.032), mDark);
           rib.rotation.x = Math.PI / 2;
-          rib.position.set(0, 0.052, rz);
+          rib.position.set(0, 0.044, rz);
           g.add(rib);
         }
-        // 6 black hex socket screws: 3 along rear edge + 3 along front edge (IMG_9737)
-        for (const sx of [-0.66, 0.66]) {
-          for (const sz of [-0.42, 0, 0.42]) {
-            const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.062, 0.09, 12), MATS.gunmetal());
-            sc.position.set(sx, 0.012, sz);
-            const hex = new THREE.Mesh(new THREE.CylinderGeometry(0.030, 0.030, 0.096, 6), MATS.anodDark());
-            hex.position.set(sx, 0.016, sz);
-            g.add(sc, hex);
+
+        // 6 flush countersunk M3 hex socket screws (3 rear / left in IMG_9737, 3 front / right in IMG_9737)
+        for (const sx of [-0.65, 0.65]) {
+          for (const sz of [-0.41, 0, 0.41]) {
+            const seat = new THREE.Mesh(new THREE.CylinderGeometry(0.072, 0.056, 0.02, 18), mDark);
+            seat.position.set(sx, 0.038, sz);
+            const screw = makeHexScrew(0.058, 0.055, mGun, mDark);
+            screw.position.set(sx, 0.025, sz);
+            g.add(seat, screw);
           }
         }
         g.position.set(-0.74, 1.90, 0);
         registerPart(specById("p27"), g);
       })();
 
-      // p28: Nắp pin (Fluted battery cap fitting over the exposed silver thread on +Z barrel)
+      // p28: Nắp pin — 6-flute concave diamond-knurled cap + gold/yellow O-ring accent + tether boss + curved rubber tether loop (IMG_9696/9698)
       (function buildBatCap() {
-        const g = makeKnurledCap(0.345, 0.36, 14, MATS.gunmetal(), MATS.anodDark());
-        g.position.set(2.44, 0.08, 0.34);
+        const g = new THREE.Group();
+        const mCap = MATS.gunmetal();
+        const mKnurl = MATS.knurlBlack();
+
+        // Gold/yellow O-ring collar accent at rear seating lip (IMG_9696)
+        const yellowRing = new THREE.Mesh(new THREE.TorusGeometry(0.322, 0.022, 12, 32), MATS.yellowRing());
+        yellowRing.rotation.y = Math.PI / 2;
+        yellowRing.position.x = -0.17;
+
+        // 6 deep concave finger flutes separated by diamond-knurled ridges
+        const drum = makeKnurledCap(0.348, 0.34, 6, mCap, mKnurl);
+
+        // Central stepped tether boss on front face
+        const boss1 = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.165, 0.05, 22), mCap);
+        boss1.rotation.z = Math.PI / 2;
+        boss1.position.x = 0.18;
+        const boss2 = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.075, 0.04, 18), MATS.anodDark());
+        boss2.rotation.z = Math.PI / 2;
+        boss2.position.x = 0.21;
+
+        // Curved black rubber tether loop looping down & back toward lower chassis (IMG_9698)
+        const tetherPts = [
+          new THREE.Vector3(0.18, -0.04, 0),
+          new THREE.Vector3(0.20, -0.34, -0.02),
+          new THREE.Vector3(0.12, -0.58, -0.05),
+          new THREE.Vector3(-0.08, -0.62, -0.06),
+          new THREE.Vector3(-0.24, -0.48, -0.05),
+          new THREE.Vector3(-0.08, -0.40, -0.04),
+          new THREE.Vector3(0.14, -0.46, -0.03),
+          new THREE.Vector3(-0.36, -0.44, -0.04),
+          new THREE.Vector3(-0.98, -0.36, -0.04)
+        ];
+        const tetherCurve = new THREE.CatmullRomCurve3(tetherPts);
+        const tether = new THREE.Mesh(new THREE.TubeGeometry(tetherCurve, 36, 0.015, 8, false), MATS.rubber());
+
+        g.add(yellowRing, drum, boss1, boss2, tether);
+        g.position.set(2.38, 0.08, 0.34);
         registerPart(specById("p28"), g);
       })();
 
-      // p29: Nắp chuyển mạch (Longer deep-fluted black rotary cap + knurled collar on -Z barrel per IMG_9734/9737/9738)
+      // p29: Nắp chuyển mạch — Exact 2-tier geometry: narrow diamond-knurled base ring + recessed neck groove + taller 6-flute drum + recessed front face (IMG_9737/9698)
       (function buildSwCap() {
         const g = new THREE.Group();
-        const collar = makeKnurledCap(0.335, 0.18, 28, MATS.anodDark(), MATS.gunmetal());
-        collar.position.x = -0.22;
-        const cap = makeKnurledCap(0.365, 0.44, 12, MATS.anodBlack(), MATS.anodDark());
-        cap.position.x = 0.06;
-        g.add(collar, cap);
-        g.position.set(2.44, 0.08, -0.34);
+        const mBody = MATS.anodBlack();
+        const mDark = MATS.anodDark();
+        const mKnurl = MATS.knurlBlack();
+
+        // Tier 1: Narrow diamond-knurled base ring
+        const baseRing = new THREE.Mesh(new THREE.CylinderGeometry(0.342, 0.342, 0.14, 32), mKnurl);
+        baseRing.rotation.z = Math.PI / 2;
+        baseRing.position.x = -0.24;
+
+        // Recessed neck groove separating base ring & drum
+        const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.295, 0.295, 0.075, 28), mDark);
+        neck.rotation.z = Math.PI / 2;
+        neck.position.x = -0.14;
+
+        // Tier 2: Taller 6-flute concave drum with diamond-knurled ridges
+        const drum = makeKnurledCap(0.365, 0.38, 6, mBody, mKnurl);
+        drum.position.x = 0.08;
+
+        // Shallow recessed circular front face with crisp beveled rim
+        const frontRim = new THREE.Mesh(new THREE.TorusGeometry(0.285, 0.024, 10, 32), mBody);
+        frontRim.rotation.y = Math.PI / 2;
+        frontRim.position.x = 0.268;
+        const frontFace = new THREE.Mesh(new THREE.CylinderGeometry(0.278, 0.278, 0.02, 28), mDark);
+        frontFace.rotation.z = Math.PI / 2;
+        frontFace.position.x = 0.260;
+
+        g.add(baseRing, neck, drum, frontRim, frontFace);
+        g.position.set(2.46, 0.08, -0.34);
         registerPart(specById("p29"), g);
       })();
 
-      // p30: Bệ nút bấm (Flush circular ring with 2 spanner holes + glossy black rubber dome on left -Z face per IMG_9735)
+      // p30: Bệ nút bấm — Flush circular threaded ring on -Z with 2 tiny 180°-opposed spanner holes + glossy-matte domed rubber button (IMG_9735/9698)
       (function buildBtnBezel() {
         const g = new THREE.Group();
-        const ring = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.25, 0.08, 28), MATS.anodDark());
-        ring.rotation.x = Math.PI / 2;
-        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.145, 20, 14), makeMat(0x14161a, 0.15, 0.22));
-        dome.scale.set(1, 1, 0.48);
-        dome.position.z = -0.03;
-        // 2 spanner holes top & bottom (IMG_9735)
-        for (const hy of [-0.185, 0.185]) {
-          const sh = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.09, 10), MATS.steel());
-          sh.rotation.x = Math.PI / 2;
-          sh.position.set(0, hy, -0.008);
-          g.add(sh);
+        const mDark = MATS.anodDark();
+        const mBody = MATS.anodBlack();
+
+        const outerRing = new THREE.Mesh(new THREE.CylinderGeometry(0.242, 0.252, 0.068, 32), mDark);
+        outerRing.rotation.x = Math.PI / 2;
+        const innerStep = new THREE.Mesh(new THREE.TorusGeometry(0.165, 0.016, 10, 28), mBody);
+        innerStep.position.z = -0.032;
+
+        // Glossy-matte domed black rubber button
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.148, 24, 16), MATS.rubberGloss());
+        dome.scale.set(1, 1, 0.44);
+        dome.position.z = -0.024;
+
+        // 2 tiny 180°-opposed spanner-wrench pin holes (top & bottom)
+        for (const hy of [-0.195, 0.195]) {
+          const pinRim = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.006, 8, 14), MATS.gunmetal());
+          pinRim.position.set(0, hy, -0.035);
+          const pinHole = new THREE.Mesh(new THREE.CylinderGeometry(0.019, 0.019, 0.045, 12), MATS.rubber());
+          pinHole.rotation.x = Math.PI / 2;
+          pinHole.position.set(0, hy, -0.022);
+          g.add(pinRim, pinHole);
         }
-        g.add(ring, dome);
-        g.position.set(0.42, 0.06, -0.70);
+
+        g.add(outerRing, innerStep, dome);
+        g.position.set(0.42, 0.06, -0.695);
         registerPart(specById("p30"), g);
       })();
 
-      // --- 01. CỤM QUANG HỌC (5) — Photo-accurate Horizontal Floor Lens p03 (IMG_9740) + Square-Rounded Cyan Window (IMG_9739) ---
-      // p01: Lăng kính (45° beam-splitter prism cube reflecting upward rays from floor lens p03 toward rear shooter eye)
+      /* ===================== 01. CỤM QUANG HỌC (5 PARTS) ===================== */
+
+      // p01: Lăng kính — Beveled optical beam-splitter cube with crisp 45° semi-reflective combiner plane & subtle cyan-green AR glass
       (function buildPrism() {
         const g = new THREE.Group();
-        const cube = new THREE.Mesh(new THREE.BoxGeometry(1.02, 1.02, 1.02), MATS.prismCyan());
-        const diagGeo = new THREE.PlaneGeometry(1.40, 0.98);
+        const s = makeRoundedRectShape(0.96, 0.96, 0.035);
+        const cubeGeo = new THREE.ExtrudeGeometry(s, {
+          depth: 0.94,
+          bevelEnabled: true,
+          bevelThickness: 0.018,
+          bevelSize: 0.018,
+          bevelSegments: 2
+        });
+        cubeGeo.center();
+        const cube = new THREE.Mesh(cubeGeo, MATS.prismCyan());
+
+        // Crisp 45° semi-reflective dichroic beam-splitter plane inside cube
+        const diagGeo = new THREE.PlaneGeometry(1.30, 0.92);
         diagGeo.rotateX(Math.PI / 2);
         const diag = new THREE.Mesh(diagGeo, MATS.prismSeam());
         diag.rotation.z = Math.PI / 4;
+
         g.add(cube, diag);
-        g.position.set(-0.68, 1.14, 0);
+        g.position.set(-0.68, 1.12, 0);
         registerPart(specById("p01"), g);
       })();
 
-      // p02: Gương cầu / Gương lồi — Nằm ở MẶT TRÊN (+Y) ngay trên lăng kính p01, dưới nắp trên p27
+      // p02: Gương cầu — Convex spherical mirror dome bulging UPWARD (+Y) seated directly ABOVE p01 & beneath p27
       (function buildMirror() {
         const g = new THREE.Group();
-        const mirrorBaseMat = makeMat(0x4eb8c8, 0.78, 0.10, { transparent: true, opacity: 0.86 });
-        const domeMat = makeMat(0x8be0f0, 0.88, 0.08, { transparent: true, opacity: 0.82 });
-        const substrate = new THREE.Mesh(new THREE.BoxGeometry(0.96, 0.05, 0.96), mirrorBaseMat);
-        const convexCap = new THREE.Mesh(new THREE.SphereGeometry(0.46, 28, 16, 0, Math.PI * 2, 0, Math.PI * 0.34), domeMat);
-        convexCap.scale.set(1, 0.32, 1);
-        convexCap.position.y = -0.095;
-        g.add(substrate, convexCap);
-        g.position.set(-0.68, 1.72, 0);
+        // Lathe profile: flat optical underside, beveled outer rim, pronounced convex spherical dome bulging UPWARD (+Y)
+        const pts = [];
+        const R = 0.445;
+        const baseY = -0.028;
+        const rimTopY = 0.022;
+        const domeRise = 0.125;
+        pts.push(new THREE.Vector2(0, baseY));
+        pts.push(new THREE.Vector2(R - 0.018, baseY));
+        pts.push(new THREE.Vector2(R, baseY + 0.014));
+        pts.push(new THREE.Vector2(R, rimTopY));
+        for (let i = 16; i >= 0; i--) {
+          const t = i / 16;
+          const r = t * (R - 0.016);
+          const y = rimTopY + domeRise * (1 - t * t);
+          pts.push(new THREE.Vector2(r, y));
+        }
+
+        const mirrorGeo = new THREE.LatheGeometry(pts, 36);
+        const mirrorMesh = new THREE.Mesh(mirrorGeo, MATS.mirrorWhite());
+        // Thin dark-anodized retaining bezel ring around base rim
+        const bezelRing = new THREE.Mesh(new THREE.TorusGeometry(R + 0.008, 0.018, 8, 36), MATS.anodDark());
+        bezelRing.rotation.x = Math.PI / 2;
+        bezelRing.position.y = 0.0;
+
+        g.add(mirrorMesh, bezelRing);
+        g.position.set(-0.68, 1.675, 0);
         registerPart(specById("p02"), g);
       })();
 
-      // p03: Thấu kính — HORIZONTAL circular mirror-sheen lens seated in the optical chamber floor (IMG_9740!)
+      // p03: Thấu kính — Compact horizontal circular plano-convex collimator lens with stepped rim & magenta-silver AR sheen (IMG_9740)
       (function buildLens() {
         const g = new THREE.Group();
-        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.26, 0.06, 28), MATS.anodDark());
-        const glass = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.08, 28), makeMat(0xc8e4ec, 0.85, 0.12, { transparent: true, opacity: 0.86 }));
-        g.add(rim, glass);
+        // Stepped anodized retaining rim
+        const rimLower = new THREE.Mesh(new THREE.CylinderGeometry(0.268, 0.268, 0.036, 32), MATS.anodDark());
+        rimLower.position.y = -0.012;
+        const rimUpper = new THREE.Mesh(new THREE.CylinderGeometry(0.242, 0.254, 0.032, 32), MATS.gunmetal());
+        rimUpper.position.y = 0.018;
+
+        // Plano-convex optical lens element via LatheGeometry
+        const lPts = [];
+        const lr = 0.222;
+        lPts.push(new THREE.Vector2(0, -0.022));
+        lPts.push(new THREE.Vector2(lr, -0.022));
+        lPts.push(new THREE.Vector2(lr, 0.012));
+        for (let i = 10; i >= 0; i--) {
+          const t = i / 10;
+          const r = t * lr;
+          const y = 0.012 + 0.038 * (1 - t * t);
+          lPts.push(new THREE.Vector2(r, y));
+        }
+        const glass = new THREE.Mesh(new THREE.LatheGeometry(lPts, 32), MATS.lensViolet());
+        g.add(rimLower, rimUpper, glass);
         g.position.set(-0.68, 0.50, 0);
         registerPart(specById("p03"), g);
       })();
 
-      // p04: Gioăng ép (Horizontal black O-ring sealing floor lens p03 into optical chamber floor)
+      // p04: Gioăng ép — Horizontal black rubber O-ring seated snugly underneath p03
       (function buildOptGasket() {
         const g = new THREE.Group();
-        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.27, 0.032, 12, 28), MATS.rubber());
+        const ring = new THREE.Mesh(new THREE.TorusGeometry(0.265, 0.028, 14, 32), MATS.rubber());
         ring.rotation.x = Math.PI / 2;
         g.add(ring);
         g.position.set(-0.68, 0.44, 0);
         registerPart(specById("p04"), g);
       })();
 
-      // p05: Tấm ép — Nằm dọc CẠNH BÊN TRÁI (-Z) ngay vị trí 2 vít bắt cạnh trên hông trái p24 (IMG_9735)
+      // p05: Tấm ép — Upright vertical brushed brass/copper retaining strip along left (-Z) flank of p01, 2 contact dimples aligned to left set-screws
       (function buildOptPlate() {
         const g = new THREE.Group();
-        const plate = new THREE.Mesh(new THREE.BoxGeometry(0.90, 0.44, 0.052), MATS.brass());
+        const plateShape = makeRoundedRectShape(0.42, 0.88, 0.03);
+        const plateGeo = new THREE.ExtrudeGeometry(plateShape, {
+          depth: 0.036,
+          bevelEnabled: true,
+          bevelThickness: 0.005,
+          bevelSize: 0.005,
+          bevelSegments: 2
+        });
+        plateGeo.center();
+        const plate = new THREE.Mesh(plateGeo, MATS.brass());
         g.add(plate);
-        // 2 lỗ/điểm tì vít bắt cạnh khớp 2 lỗ trên gân chéo giữa hông trái (IMG_9735)
-        for (const [sx, sy] of [[-0.14, -0.08], [0.06, 0.08]]) {
-          const boss = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.07, 12), MATS.steel());
-          boss.rotation.x = Math.PI / 2;
-          boss.position.set(sx, sy, -0.02);
-          g.add(boss);
+
+        // 2 contact dimples aligned strictly to p24 left set-screws at (-0.82, 1.06) and (-0.56, 1.24)
+        // Relative to p05 center (-0.68, 1.12): (-0.14, -0.06) and (+0.12, +0.12)
+        for (const [dx, dy] of [[-0.14, -0.06], [0.12, 0.12]]) {
+          const dimpleRim = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.008, 8, 16), MATS.brass());
+          dimpleRim.position.set(dx, dy, -0.022);
+          const dimpleCore = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.022, 0.016, 14), MATS.gunmetal());
+          dimpleCore.rotation.x = Math.PI / 2;
+          dimpleCore.position.set(dx, dy, -0.020);
+          g.add(dimpleRim, dimpleCore);
         }
-        g.position.set(-0.68, 1.14, -0.56);
+        g.position.set(-0.68, 1.12, -0.535);
         registerPart(specById("p05"), g);
       })();
 
-      // --- 02. CỤM ĐIỆN TỬ (5) — Photo-accurate Bottom Cavity PCB + White JST Header + Multi-Color Wire Harness + Amber Epoxy Potted LED (IMG_9734) ---
-      // p06: Mạch điều khiển (Green PCB in forward bottom cavity with white JST connectors & multi-color wire harness)
+      /* ===================== 02. CỤM ĐIỆN TỬ (5 PARTS) ===================== */
+
+      // p06: Mạch điều khiển — Green PCB with silkscreen traces, QFN IC, SMD passives, 2 white JST headers & 6-color bundled wire harness (IMG_9734)
       (function buildCtrlPcb() {
         const g = new THREE.Group();
-        const pcb = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.05, 0.72), MATS.pcbGreen());
-        // White JST connector blocks facing bottom cavity (IMG_9734)
-        const jst1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.11, 0.16), makeMat(0xf2f4f7, 0.05, 0.45));
-        jst1.position.set(0.18, -0.07, -0.14);
-        const jst2 = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.14), makeMat(0xf2f4f7, 0.05, 0.45));
-        jst2.position.set(-0.22, -0.06, -0.10);
-        const ic = new THREE.Mesh(new THREE.BoxGeometry(0.20, 0.06, 0.20), MATS.anodDark());
-        ic.position.set(-0.04, -0.05, 0.14);
+        const pcb = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.048, 0.72), MATS.pcbGreen());
+        g.add(pcb);
 
-        // Multi-colored 3D wire bundle looping from rotary switch into white JST header (IMG_9734)
-        const wRed = makeWire([[0.58, -0.04, -0.24], [0.46, -0.15, 0.18], [0.18, -0.14, -0.12]], 0xd92626, 0.020);
-        const wYel = makeWire([[0.56, -0.05, -0.20], [0.36, -0.17, 0.10], [0.16, -0.12, -0.14]], 0xeab308, 0.020);
-        const wBlu = makeWire([[0.54, -0.05, -0.16], [0.30, -0.16, 0.16], [0.14, -0.12, -0.16]], 0x2563eb, 0.020);
-        const wGrn = makeWire([[0.52, -0.06, -0.12], [0.24, -0.15, 0.08], [0.12, -0.12, -0.12]], 0x16a34a, 0.020);
-        const wWht = makeWire([[0.50, -0.06, -0.26], [0.20, -0.18, -0.02], [0.02, -0.10, -0.08]], 0xf8fafc, 0.019);
-        // 3 wires (Red, Yellow, Green) routing rearward from PCB to potted LED block (IMG_9734)
-        const ledRed = makeWire([[-0.18, -0.09, -0.10], [-0.46, -0.16, 0.26], [-0.88, -0.18, 0.24], [-1.06, -0.15, 0.02]], 0xd92626, 0.019);
-        const ledYel = makeWire([[-0.20, -0.09, -0.08], [-0.48, -0.17, 0.22], [-0.90, -0.19, 0.20], [-1.08, -0.15, 0.00]], 0xeab308, 0.019);
-        const ledGrn = makeWire([[-0.22, -0.09, -0.06], [-0.50, -0.18, 0.29], [-0.92, -0.19, 0.28], [-1.06, -0.15, -0.02]], 0x16a34a, 0.019);
+        // Black QFN microcontroller IC with silver perimeter pins
+        const ic = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.036, 0.18), MATS.anodDark());
+        ic.position.set(-0.02, -0.042, 0.12);
+        const icPad = new THREE.Mesh(new THREE.BoxGeometry(0.205, 0.014, 0.205), MATS.steelBright());
+        icPad.position.set(-0.02, -0.028, 0.12);
+        g.add(ic, icPad);
 
-        g.add(pcb, jst1, jst2, ic, wRed, wYel, wBlu, wGrn, wWht, ledRed, ledYel, ledGrn);
-        g.position.set(0.38, 0.02, 0.0);
+        // SMD passives (resistors & ceramic capacitors)
+        const smdMat = makeMat(0x22262e, 0.35, 0.45);
+        const capMat = makeMat(0xb8864b, 0.25, 0.40);
+        for (const [sx, sz, isCap] of [
+          [-0.24, 0.18, false], [-0.24, 0.06, true], [0.16, 0.22, true],
+          [0.26, 0.14, false], [-0.12, -0.24, true], [0.06, -0.26, false]
+        ]) {
+          const smd = new THREE.Mesh(new THREE.BoxGeometry(0.065, 0.024, 0.034), isCap ? capMat : smdMat);
+          smd.position.set(sx, -0.034, sz);
+          g.add(smd);
+        }
+
+        // 2 White JST headers with pin housings (IMG_9734)
+        const jstMat = makeMat(0xf4f6f9, 0.05, 0.42, { envMapIntensity: 0.7 });
+        const jst1 = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.10, 0.15), jstMat);
+        jst1.position.set(0.20, -0.072, -0.14);
+        const jst2 = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.088, 0.13), jstMat);
+        jst2.position.set(-0.22, -0.066, -0.10);
+        g.add(jst1, jst2);
+
+        // Bundled 6-color micro wire harnesses (Red, Yellow, Green, Blue, White, Black) matching IMG_9734
+        const wRed = makeWire([[0.56, -0.03, -0.24], [0.46, -0.15, 0.16], [0.22, -0.14, -0.10]], 0xd92626, 0.018);
+        const wYel = makeWire([[0.54, -0.04, -0.20], [0.38, -0.17, 0.12], [0.19, -0.13, -0.13]], 0xeab308, 0.018);
+        const wGrn = makeWire([[0.52, -0.05, -0.16], [0.32, -0.16, 0.09], [0.16, -0.12, -0.15]], 0x16a34a, 0.018);
+        const wBlu = makeWire([[0.50, -0.05, -0.12], [0.28, -0.16, 0.18], [0.13, -0.12, -0.16]], 0x2563eb, 0.018);
+        const wWht = makeWire([[0.48, -0.06, -0.26], [0.22, -0.18, -0.01], [0.08, -0.11, -0.10]], 0xf8fafc, 0.017);
+        const wBlk = makeWire([[0.46, -0.06, -0.28], [0.25, -0.14, 0.04], [0.15, -0.11, -0.18]], 0x1c1e22, 0.017);
+
+        // 3 wires (Red, Yellow, Green) routing rearward from JST2 cleanly to potted LED cup p07 (IMG_9734)
+        const ledRed = makeWire([[-0.20, -0.09, -0.09], [-0.46, -0.17, 0.24], [-0.88, -0.19, 0.22], [-1.06, -0.14, 0.02]], 0xd92626, 0.017);
+        const ledYel = makeWire([[-0.22, -0.09, -0.07], [-0.48, -0.18, 0.20], [-0.90, -0.20, 0.18], [-1.06, -0.14, 0.00]], 0xeab308, 0.017);
+        const ledGrn = makeWire([[-0.24, -0.09, -0.05], [-0.50, -0.19, 0.27], [-0.92, -0.20, 0.26], [-1.06, -0.14, -0.02]], 0x16a34a, 0.017);
+
+        g.add(wRed, wYel, wGrn, wBlu, wWht, wBlk, ledRed, ledYel, ledGrn);
+        g.position.set(0.38, 0.03, 0.0);
         registerPart(specById("p06"), g);
       })();
 
-      // p07: Mạch LED (Upward-emitting LED module encapsulated in translucent amber/honey epoxy potting cup per IMG_9734!)
+      // p07: Mạch LED — Compact emitter PCB + brushed steel cup + translucent amber-potted circular LED emitter window (IMG_9734)
       (function buildLedPcb() {
         const g = new THREE.Group();
-        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.12, 22), MATS.steel());
+        const pcbBase = new THREE.Mesh(new THREE.CylinderGeometry(0.145, 0.145, 0.03, 24), MATS.pcbGreen());
+        pcbBase.position.y = 0.05;
+        const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.162, 0.156, 0.13, 26), MATS.steel());
         const amberEpoxy = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.135, 0.135, 0.13, 22),
-          makeMat(0xd4a024, 0.10, 0.18, { transparent: true, opacity: 0.78 })
+          new THREE.CylinderGeometry(0.140, 0.138, 0.135, 26),
+          makeMat(0xd89b1c, 0.08, 0.12, { transparent: true, opacity: 0.76, envMapIntensity: 1.65 })
         );
-        amberEpoxy.position.y = -0.01;
-        const emitter = new THREE.Mesh(new THREE.SphereGeometry(0.048, 14, 14), MATS.ledRed());
-        emitter.position.y = 0.08;
-        g.add(cup, amberEpoxy, emitter);
+        amberEpoxy.position.y = -0.012;
+        const emitter = new THREE.Mesh(new THREE.SphereGeometry(0.048, 16, 16), MATS.ledRed());
+        emitter.position.y = 0.068;
+        g.add(pcbBase, cup, amberEpoxy, emitter);
         g.position.set(-0.68, -0.06, 0);
         registerPart(specById("p07"), g);
       })();
@@ -2312,56 +3209,74 @@
       // p08: Mạch nút bấm (Circular green PCB behind left button p30)
       (function buildBtnPcb() {
         const g = new THREE.Group();
-        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.05, 20), MATS.pcbGreen());
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.046, 24), MATS.pcbGreen());
         disc.rotation.x = Math.PI / 2;
-        const sw = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.11, 0.07), MATS.silverDial());
-        sw.position.z = -0.04;
-        g.add(disc, sw);
+        const swBody = new THREE.Mesh(new THREE.BoxGeometry(0.115, 0.115, 0.055), MATS.silverDial());
+        swBody.position.z = -0.035;
+        const swActuator = new THREE.Mesh(new THREE.CylinderGeometry(0.042, 0.042, 0.032, 16), MATS.anodDark());
+        swActuator.rotation.x = Math.PI / 2;
+        swActuator.position.z = -0.068;
+        g.add(disc, swBody, swActuator);
         g.position.set(0.42, 0.06, -0.54);
         registerPart(specById("p08"), g);
       })();
 
-      // p09: Công tắc chuyển chế độ (Rotary switch inside left -Z barrel, rear metallic base visible in IMG_9734)
+      // p09: Công tắc chuyển chế độ (Stepped stainless rotary detent switch with rear pins inside -Z barrel)
       (function buildModeSwitch() {
         const g = new THREE.Group();
-        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.20, 0.66, 20), MATS.silverDial());
+        const body = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.205, 0.62, 24), MATS.steel());
         body.rotation.z = Math.PI / 2;
-        const mid = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.34, 16), MATS.steel());
-        mid.rotation.z = Math.PI / 2;
-        mid.position.x = -0.40;
-        const tip = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.28, 14), MATS.steel());
-        tip.rotation.z = Math.PI / 2;
-        tip.position.x = 0.42;
-        g.add(body, mid, tip);
-        g.position.set(1.36, 0.08, -0.34);
+        const detentRing = new THREE.Mesh(new THREE.CylinderGeometry(0.232, 0.232, 0.12, 16), MATS.gunmetal());
+        detentRing.rotation.z = Math.PI / 2;
+        detentRing.position.x = 0.14;
+        const rearHub = new THREE.Mesh(new THREE.CylinderGeometry(0.165, 0.165, 0.28, 20), MATS.anodDark());
+        rearHub.rotation.z = Math.PI / 2;
+        rearHub.position.x = -0.38;
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.082, 0.082, 0.34, 16), MATS.steelBright());
+        shaft.rotation.z = Math.PI / 2;
+        shaft.position.x = 0.44;
+        g.add(body, detentRing, rearHub, shaft);
+        // 6 rear solder pins
+        for (let i = 0; i < 6; i++) {
+          const a = (i / 6) * Math.PI * 2;
+          const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 0.14, 8), MATS.brass());
+          pin.rotation.z = Math.PI / 2;
+          pin.position.set(-0.56, Math.cos(a) * 0.10, Math.sin(a) * 0.10);
+          g.add(pin);
+        }
+        g.position.set(1.38, 0.08, -0.34);
         registerPart(specById("p09"), g);
       })();
 
-      // p10: Mạch cực dương (Concentric positive contact disc at rear of right +Z AA battery barrel)
+      // p10: Mạch cực dương (Circular PCB with concentric gold-plated contact rings at inner base of +Z battery tube)
       (function buildPosPcb() {
         const g = new THREE.Group();
-        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.045, 24), MATS.silverDial());
+        const disc = new THREE.Mesh(new THREE.CylinderGeometry(0.215, 0.215, 0.044, 28), MATS.pcbGreen());
         disc.rotation.z = Math.PI / 2;
-        const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.12, 0.014, 8, 20), MATS.brass());
-        r1.rotation.y = Math.PI / 2;
-        r1.position.x = 0.025;
-        const r2 = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.06, 16), MATS.brass());
-        r2.rotation.z = Math.PI / 2;
-        g.add(disc, r1, r2);
+        const ringOuter = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.015, 10, 26), MATS.brass());
+        ringOuter.rotation.y = Math.PI / 2;
+        ringOuter.position.x = 0.024;
+        const ringMid = new THREE.Mesh(new THREE.TorusGeometry(0.095, 0.013, 10, 22), MATS.brass());
+        ringMid.rotation.y = Math.PI / 2;
+        ringMid.position.x = 0.024;
+        const centerPad = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.056, 0.058, 18), MATS.brass());
+        centerPad.rotation.z = Math.PI / 2;
+        centerPad.position.x = 0.012;
+        g.add(disc, ringOuter, ringMid, centerPad);
         g.position.set(0.92, 0.08, 0.34);
         registerPart(specById("p10"), g);
       })();
 
-      // --- 03. CỤM CƠ KHÍ (13) — Photo-accurate Bottom Cavity Layout (IMG_9734) + Flush Right Dials (IMG_9736) ---
-      // p11: Bệ ngoài (Square carrier housing around potted LED/reticle under optical floor)
+      /* ===================== 03. CỤM CƠ KHÍ (13 PARTS) ===================== */
+
+      // p11: Bệ ngoài (Dark machined square carrier housing around potted LED/reticle under optical floor)
       (function buildOuterFrame() {
         const g = new THREE.Group();
-        const s = new THREE.Shape();
-        s.moveTo(-0.24, -0.24); s.lineTo(0.24, -0.24); s.lineTo(0.24, 0.24); s.lineTo(-0.24, 0.24); s.closePath();
+        const s = makeRoundedRectShape(0.48, 0.48, 0.04);
         const hole = new THREE.Path();
-        hole.absarc(0, 0, 0.16, 0, Math.PI * 2, true);
+        hole.absarc(0, 0, 0.165, 0, Math.PI * 2, true);
         s.holes.push(hole);
-        const geo = new THREE.ExtrudeGeometry(s, { depth: 0.28, bevelEnabled: false });
+        const geo = new THREE.ExtrudeGeometry(s, { depth: 0.26, bevelEnabled: true, bevelThickness: 0.01, bevelSize: 0.01, bevelSegments: 2 });
         geo.center();
         const mesh = new THREE.Mesh(geo, MATS.gunmetal());
         mesh.rotation.x = Math.PI / 2;
@@ -2370,45 +3285,49 @@
         registerPart(specById("p11"), g);
       })();
 
-      // p12: Con trượt hướng (Heavy steel U-shaped saddle block visible at rear of bottom cavity in IMG_9734)
+      // p12: Con trượt hướng (Heavy dark-machined U-shaped saddle block at rear of bottom cavity — IMG_9734)
       (function buildWindSlider() {
         const g = new THREE.Group();
-        const base = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.22, 0.48), MATS.gunmetal());
+        const mSlide = MATS.gunmetal();
+        const base = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.22, 0.48), mSlide);
         base.position.set(-0.20, 0, 0);
-        const armL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.20, 0.11), MATS.gunmetal());
+        const armL = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.20, 0.105), mSlide);
         armL.position.set(0.02, 0, -0.19);
-        const armR = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.20, 0.11), MATS.gunmetal());
+        const armR = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.20, 0.105), mSlide);
         armR.position.set(0.02, 0, 0.19);
         g.add(base, armL, armR);
         g.position.set(-0.80, -0.08, 0);
         registerPart(specById("p12"), g);
       })();
 
-      // p13: Bệ kính vạch (Vertical black reticle tube channeling 650 nm beam upward to horizontal floor lens p03)
+      // p13: Bệ kính vạch (Vertical black reticle carrier tube channeling 650 nm beam upward to horizontal floor lens p03)
       (function buildReticleMount() {
         const g = new THREE.Group();
-        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.30, 22), MATS.anodDark());
-        const reticleGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.32, 20), MATS.prismCyan());
-        g.add(cyl, reticleGlass);
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(0.142, 0.142, 0.30, 26), MATS.anodDark());
+        const collar = new THREE.Mesh(new THREE.TorusGeometry(0.145, 0.014, 8, 24), MATS.gunmetal());
+        collar.rotation.x = Math.PI / 2;
+        collar.position.y = 0.14;
+        const reticleGlass = new THREE.Mesh(new THREE.CylinderGeometry(0.112, 0.112, 0.31, 22), MATS.prismCyan());
+        g.add(cyl, collar, reticleGlass);
         g.position.set(-0.68, 0.18, 0);
         registerPart(specById("p13"), g);
       })();
 
-      // p14: Lò xo tầm (Horizontal bright-steel return spring at front-left of cavity pressing elevation slider per IMG_9734)
+      // p14: Lò xo tầm (Bright steel multi-turn helical return spring seated against cavity wall — IMG_9734)
       (function buildElevSpring() {
         const g = new THREE.Group();
-        const sp = makeSpring(0.068, 0.34, 6, 0.015, MATS.silverDial());
+        const sp = makeSpring(0.068, 0.34, 8, 0.015, MATS.steelBright());
         sp.rotation.x = Math.PI / 2;
         g.add(sp);
-        g.position.set(-0.10, -0.12, -0.34);
+        g.position.set(-0.10, -0.12, -0.35);
         registerPart(specById("p14"), g);
       })();
 
-      // p15: Con trượt tầm 1 (Front elevation slider block visible above L-plate in IMG_9734)
+      // p15: Con trượt tầm 1 (Front stepped elevation slider block visible above L-bracket in IMG_9734)
       (function buildElevSlider1() {
         const g = new THREE.Group();
-        const main = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.24, 0.42), MATS.anodDark());
-        const step = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.16, 0.24), MATS.mechBlue());
+        const main = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.42), MATS.anodDark());
+        const step = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.15, 0.24), MATS.mechBlue());
         step.position.set(0.06, 0.10, 0);
         g.add(main, step);
         g.position.set(-0.10, -0.06, 0.04);
@@ -2418,93 +3337,141 @@
       // p16: Con trượt tầm 2 (Internal T-rail guide slider)
       (function buildElevSlider2() {
         const g = new THREE.Group();
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.14), MATS.steel());
-        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.24), MATS.steel());
+        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.22, 0.14), MATS.steel());
+        const rib = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.15, 0.24), MATS.steel());
         rib.position.z = 0.06;
         g.add(bar, rib);
         g.position.set(-0.34, 0.06, 0.02);
         registerPart(specById("p16"), g);
       })();
 
-      // p17: Vòng răng (Rear flush brushed-silver graduated dial on +Z face — IMG_9736)
+      // Helper for p17 / p18 flush radial-brushed stainless dials + threaded lead screw (IMG_9736)
+      function makePrecisionDialMesh() {
+        const dialFaceMat = new THREE.MeshStandardMaterial({
+          map: texSilverDial,
+          bumpMap: texBrushedRadialBump,
+          bumpScale: 0.004,
+          roughnessMap: texBrushedRadialRough,
+          metalness: 0.88,
+          roughness: 0.28,
+          envMapIntensity: 1.48
+        });
+        const dialSideMat = MATS.silverDial();
+        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.05, 36), [dialSideMat, dialFaceMat, dialSideMat]);
+        dial.rotation.x = Math.PI / 2;
+        return dial;
+      }
+
+      function makeThreadedLeadScrew(length) {
+        const sg = new THREE.Group();
+        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, length, 16), MATS.steel());
+        shaft.rotation.x = Math.PI / 2;
+        sg.add(shaft);
+        for (let tz = -length * 0.42; tz <= length * 0.38; tz += 0.038) {
+          const th = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.008, 5, 12), MATS.steelBright());
+          th.position.z = tz;
+          sg.add(th);
+        }
+        return sg;
+      }
+
+      // p17: Vòng răng (Rear flush brushed-silver graduated P/T dial + detent teeth + lead screw on +Z face — IMG_9736)
       (function buildDetentRing() {
         const g = new THREE.Group();
-        const dialMat = new THREE.MeshStandardMaterial({ map: texRealSilverDial, metalness: 0.72, roughness: 0.26 });
-        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.218, 0.218, 0.048, 32), [MATS.silverDial(), dialMat, MATS.silverDial()]);
-        dial.rotation.x = Math.PI / 2;
-        g.add(dial);
+        const dial = makePrecisionDialMesh();
+        const screw = makeThreadedLeadScrew(0.46);
+        screw.position.z = -0.25;
+        g.add(dial, screw);
         g.position.set(-0.92, 0.06, 0.674);
         registerPart(specById("p17"), g);
       })();
 
-      // p18: Trục tầm hướng (Front flush brushed-silver graduated dial + screw shaft on +Z face — IMG_9736)
+      // p18: Trục tầm hướng (Front flush brushed-silver graduated X/L dial + threaded lead screw on +Z face — IMG_9736)
       (function buildAdjShaft() {
         const g = new THREE.Group();
-        const dialMat = new THREE.MeshStandardMaterial({ map: texRealSilverDial, metalness: 0.72, roughness: 0.26 });
-        const dial = new THREE.Mesh(new THREE.CylinderGeometry(0.218, 0.218, 0.048, 32), [MATS.silverDial(), dialMat, MATS.silverDial()]);
-        dial.rotation.x = Math.PI / 2;
-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.56, 14), MATS.steel());
-        shaft.rotation.x = Math.PI / 2;
-        shaft.position.z = -0.28;
-        g.add(dial, shaft);
+        const dial = makePrecisionDialMesh();
+        const screw = makeThreadedLeadScrew(0.56);
+        screw.position.z = -0.30;
+        g.add(dial, screw);
         g.position.set(-0.10, 0.06, 0.674);
         registerPart(specById("p18"), g);
       })();
 
-      // p19: Ty đẩy
+      // p19: Ty đẩy (Brass click detent plunger)
       (function buildPlunger() {
         const g = new THREE.Group();
-        const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.24, 12), MATS.brass());
+        const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.036, 0.22, 14), MATS.brass());
         pin.rotation.x = Math.PI / 2;
-        g.add(pin);
+        const tip = new THREE.Mesh(new THREE.SphereGeometry(0.036, 12, 10), MATS.brass());
+        tip.position.z = 0.11;
+        g.add(pin, tip);
         g.position.set(-0.52, 0.08, 0.46);
         registerPart(specById("p19"), g);
       })();
 
-      // p20: Lò xo ty đẩy
+      // p20: Lò xo ty đẩy (Micro plunger spring)
       (function buildPlungerSpring() {
         const g = new THREE.Group();
-        const sp = makeSpring(0.040, 0.18, 5, 0.011, MATS.steel());
+        const sp = makeSpring(0.038, 0.18, 6, 0.010, MATS.steelBright());
         sp.rotation.x = Math.PI / 2;
         g.add(sp);
         g.position.set(-0.52, -0.06, 0.42);
         registerPart(specById("p20"), g);
       })();
 
-      // p21: Gioăng (Shaft O-ring)
+      // p21: Gioăng (IPX7 Shaft O-ring)
       (function buildShaftOring() {
         const g = new THREE.Group();
-        g.add(new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.022, 10, 20), MATS.rubber()));
+        g.add(new THREE.Mesh(new THREE.TorusGeometry(0.10, 0.022, 12, 24), MATS.rubber()));
         g.position.set(-0.10, 0.06, 0.58);
         registerPart(specById("p21"), g);
       })();
 
-      // p22: Tấm ép chữ L — Photo-accurate brushed stainless-steel L-bracket with 3 black hex screws in bottom cavity (IMG_9734!)
+      // p22: Tấm ép chữ L — Brushed stainless L-bracket with linear metal grain & 2 black hex socket mounting screws (IMG_9734)
       (function buildLPlate() {
         const g = new THREE.Group();
-        const mStainless = MATS.silverDial();
-        const armFront = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.045, 0.88), mStainless);
-        armFront.position.set(0.24, 0, 0);
-        const armSide = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.045, 0.18), mStainless);
-        armSide.position.set(-0.01, 0, -0.35);
-        g.add(armFront, armSide);
-        // 3 black hex socket mounting screws matching IMG_9734
-        for (const [sx, sz] of [[0.24, 0.34], [0.24, -0.35], [-0.27, -0.35]]) {
-          const sc = new THREE.Mesh(new THREE.CylinderGeometry(0.052, 0.052, 0.058, 12), MATS.anodDark());
-          sc.position.set(sx, -0.01, sz);
+        const mStainless = MATS.steel();
+
+        // Single clean extruded L-bracket shape with beveled edges
+        const ls = new THREE.Shape();
+        ls.moveTo(-0.34, -0.44);
+        ls.lineTo(0.32, -0.44);
+        ls.lineTo(0.32, 0.44);
+        ls.lineTo(0.14, 0.44);
+        ls.lineTo(0.14, -0.25);
+        ls.lineTo(-0.34, -0.25);
+        ls.closePath();
+
+        const lGeo = new THREE.ExtrudeGeometry(ls, {
+          depth: 0.042,
+          bevelEnabled: true,
+          bevelThickness: 0.006,
+          bevelSize: 0.006,
+          bevelSegments: 2
+        });
+        lGeo.center();
+        lGeo.rotateX(Math.PI / 2);
+        const lMesh = new THREE.Mesh(lGeo, mStainless);
+        g.add(lMesh);
+
+        // 2 prominent black hex socket mounting screws on the side arm matching IMG_9734
+        for (const [sx, sz] of [[0.23, -0.345], [-0.25, -0.345]]) {
+          const sc = makeHexScrew(0.056, 0.055, MATS.anodDark(), MATS.rubber());
+          sc.rotation.x = Math.PI; // Socket faces -Y (visible from bottom cavity)
+          sc.position.set(sx, -0.015, sz);
           g.add(sc);
         }
         g.position.set(-0.58, -0.20, 0);
         registerPart(specById("p22"), g);
       })();
 
-      // p23: Lò xo tầm hướng (Horizontal bright-steel return spring at rear-left of bottom cavity pressing U-slider per IMG_9734!)
+      // p23: Lò xo tầm hướng (Bright steel multi-turn helical return spring seated against cavity wall — IMG_9734)
       (function buildReturnSpring() {
         const g = new THREE.Group();
-        const sp = makeSpring(0.068, 0.34, 6, 0.015, MATS.silverDial());
+        const sp = makeSpring(0.068, 0.34, 8, 0.015, MATS.steelBright());
         sp.rotation.x = Math.PI / 2;
         g.add(sp);
-        g.position.set(-0.92, -0.12, -0.34);
+        g.position.set(-0.92, -0.12, -0.35);
         registerPart(specById("p23"), g);
       })();
 
@@ -2548,15 +3515,16 @@
       const _upVec = new THREE.Vector3(0, 1, 0);
       const _dirVec = new THREE.Vector3();
 
-      for (let i = 0; i < 4; i++) {
+      // 5 segments / 6 waypoints: p07 (LED) -> p03 (collimator) -> p01 (45° prism) -> p02 (top spherical mirror) -> p01 (45° combiner) -> rear shooter eye
+      for (let i = 0; i < 5; i++) {
         const core = new THREE.Mesh(new THREE.CylinderGeometry(0.020, 0.020, 1, 10), rayCoreMat);
         const halo = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.048, 1, 10), rayHaloMat);
-        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.056, 0.14, 12), rayCoreMat);
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.054, 0.13, 12), rayCoreMat);
         rayGroup.add(core, halo, cone);
         raySegments.push({ core, halo, cone });
       }
-      for (let i = 0; i < 5; i++) {
-        const dot = new THREE.Mesh(new THREE.SphereGeometry(i === 0 || i === 4 ? 0.055 : 0.044, 14, 14), rayNodeMat);
+      for (let i = 0; i < 6; i++) {
+        const dot = new THREE.Mesh(new THREE.SphereGeometry(i === 0 || i === 5 ? 0.055 : 0.042, 14, 14), rayNodeMat);
         rayGroup.add(dot);
         rayNodes.push(dot);
       }
@@ -2570,22 +3538,22 @@
         rayGroup.visible = STATE.showRay;
         if (!STATE.showRay) return;
         const gLed = partGroupById("p07");
-        const gRet = partGroupById("p13");
         const gPrism = partGroupById("p01");
         const gMirror = partGroupById("p02");
         const gLens = partGroupById("p03");
-        if (!gLed || !gRet || !gPrism || !gMirror || !gLens) return;
+        if (!gLed || !gPrism || !gMirror || !gLens) return;
 
-        // 5 optical waypoints (Chuẩn thực tế Z181): LED dưới p07 -> Thấu kính sàn p03 -> Gương lồi mặt trên p02 -> Lăng kính 45° p01 -> Mắt xạ thủ (-X)
-        const pLed = gLed.position.clone().add(new THREE.Vector3(0, 0.08, 0));
+        // Precise 650 nm optical path: p07 (LED) -> p03 (floor collimator) -> p01 (45° prism) -> p02 (top spherical mirror) -> p01 (45° combiner) -> rear shooter eye (-X)
+        const pLed = gLed.position.clone().add(new THREE.Vector3(0, 0.07, 0));
         const pFloorLens = gLens.position.clone();
-        const pMirrorTop = gMirror.position.clone().add(new THREE.Vector3(0, -0.03, 0));
-        const pPrism = gPrism.position.clone();
+        const pPrismUp = gPrism.position.clone().add(new THREE.Vector3(0.03, 0, 0));
+        const pMirrorTop = gMirror.position.clone().add(new THREE.Vector3(0, -0.02, 0));
+        const pPrismOut = gPrism.position.clone().add(new THREE.Vector3(-0.03, 0, 0));
         const pEye = gPrism.position.clone().add(new THREE.Vector3(-1.75, 0, 0));
-        const pts = [pLed, pFloorLens, pMirrorTop, pPrism, pEye];
+        const pts = [pLed, pFloorLens, pPrismUp, pMirrorTop, pPrismOut, pEye];
 
         pts.forEach((pt, idx) => rayNodes[idx].position.copy(pt));
-        for (let i = 0; i < 4; i++) {
+        for (let i = 0; i < 5; i++) {
           const a = pts[i];
           const b = pts[i + 1];
           _dirVec.subVectors(b, a);
@@ -2620,10 +3588,10 @@
         const p = CAM_PRESETS[presetKey];
         if (presetKey === "bottom") {
           STATE.hiddenIds.add("p25");
-          if (typeof applyVisibilityAndMaterials === "function") applyVisibilityAndMaterials();
+          updateHiddenUI(); updateMaterialsVisual();
         } else if (STATE.hiddenIds.has("p25")) {
           STATE.hiddenIds.delete("p25");
-          if (typeof applyVisibilityAndMaterials === "function") applyVisibilityAndMaterials();
+          updateHiddenUI(); updateMaterialsVisual();
         }
         if (!p) return;
         if (prefersReducedMotion()) {
@@ -2932,8 +3900,12 @@
         }
       });
 
+      let lastHoverTs = 0;
       renderer.domElement.addEventListener("pointermove", (e) => {
-        if (e.pointerType !== "mouse") return;
+        if (e.pointerType !== "mouse" || document.body.classList.contains("is-interacting")) return;
+        const now = performance.now();
+        if (now - lastHoverTs < 32) return;
+        lastHoverTs = now;
         const hitId = getHitPart(e.clientX, e.clientY);
         if (hitId) {
           const spec = specById(hitId);
