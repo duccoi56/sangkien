@@ -30,6 +30,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <style>
     :root {
@@ -2146,6 +2147,8 @@
       transition: opacity 0.2s ease, transform 0.22s var(--spring);
     }
     .briefing-exit-pill.visible { opacity: 1; transform: translateY(0); pointer-events: auto; }
+    .fmea-item-row { content-visibility: auto; contain-intrinsic-size: auto 76px; }
+    .tool-card { content-visibility: auto; contain-intrinsic-size: auto 240px; }
   </style>
 </head>
 <body>
@@ -2971,12 +2974,13 @@
       const gestureHint = document.getElementById("gesture-hint");
       const dismissHint = document.getElementById("dismiss-hint");
 
-      let toastTimer = null;
       function showToast(msg) {
+        if (typeof window.kbnShowToast === "function") { window.kbnShowToast(msg); return; }
+        if (!toastEl || !msg) return;
         toastEl.textContent = msg;
         toastEl.classList.add("show");
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+        clearTimeout(toastEl._toastTimer);
+        toastEl._toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1900);
       }
 
       const CHEVRON_SVG = '<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>';
@@ -3487,6 +3491,7 @@
       /* ===================== CHARTS (CHART.JS) ===================== */
       let benchChart = null;
       let tradeoffChart = null;
+      let pageLoaded = false;
 
       function getChartColors() {
         const dark = STATE.theme === "dark";
@@ -3514,11 +3519,24 @@
         box.appendChild(fb);
       }
 
+      function clearChartOfflineFallback(canvasId) {
+        const cv = document.getElementById(canvasId);
+        if (!cv || !cv.parentNode) return;
+        const box = cv.parentNode;
+        const fb = box.querySelector(".chart-offline-fallback");
+        if (fb) fb.remove();
+        cv.style.display = "";
+        box.style.height = "";
+      }
+
       function renderBenchmarkChart() {
         if (typeof Chart === "undefined") {
-          renderChartOfflineFallback("chart-benchmark", "<strong>Chế độ ngoại tuyến (chưa tải thư viện Chart.js):</strong><br>&bull; Thời lượng pin: KBN-M1 &gt;50 h | Aimpoint PRO 30.000 h | ROMEO5 40.000 h | Micro T-2 50.000 h | CompM4 80.000 h.<br>&bull; Khối lượng có ngàm: KBN-M1 ~400 g | CompM4 355 g | PRO 330 g | ROMEO5 156 g | Micro T-2 130 g.");
+          if (pageLoaded) {
+            renderChartOfflineFallback("chart-benchmark", "<strong>Chế độ ngoại tuyến (chưa tải thư viện Chart.js):</strong><br>&bull; Thời lượng pin: KBN-M1 &gt;50 h | Aimpoint PRO 30.000 h | ROMEO5 40.000 h | Micro T-2 50.000 h | CompM4 80.000 h.<br>&bull; Khối lượng có ngàm: KBN-M1 ~400 g | CompM4 355 g | PRO 330 g | ROMEO5 156 g | Micro T-2 130 g.");
+          }
           return;
         }
+        clearChartOfflineFallback("chart-benchmark");
         const ctx = document.getElementById("chart-benchmark");
         if (!ctx) return;
         if (benchChart) benchChart.destroy();
@@ -3575,9 +3593,12 @@
 
       function renderTradeoffChart() {
         if (typeof Chart === "undefined") {
-          renderChartOfflineFallback("chart-tradeoff", "<strong>Chế độ ngoại tuyến (chưa tải thư viện Chart.js):</strong><br>&bull; KBN-M1 (gốc): Đầu tư 1/10 · Hiệu năng 3,5/10.<br>&bull; PA1 (KBN-M1A): Đầu tư/rủi ro thấp (3,2/10) · Hiệu năng cao (7,4/10).<br>&bull; PA2 (KBN-M2): Đầu tư/rủi ro trung bình–cao (7,8/10) · Hiệu năng tối đa (9,5/10).");
+          if (pageLoaded) {
+            renderChartOfflineFallback("chart-tradeoff", "<strong>Chế độ ngoại tuyến (chưa tải thư viện Chart.js):</strong><br>&bull; KBN-M1 (gốc): Đầu tư 1/10 · Hiệu năng 3,5/10.<br>&bull; PA1 (KBN-M1A): Đầu tư/rủi ro thấp (3,2/10) · Hiệu năng cao (7,4/10).<br>&bull; PA2 (KBN-M2): Đầu tư/rủi ro trung bình–cao (7,8/10) · Hiệu năng tối đa (9,5/10).");
+          }
           return;
         }
+        clearChartOfflineFallback("chart-tradeoff");
         const ctx = document.getElementById("chart-tradeoff");
         if (!ctx) return;
         if (tradeoffChart) tradeoffChart.destroy();
@@ -3650,8 +3671,16 @@
         }
         tabButtons.forEach((btn, i) => btn.classList.toggle("active", i === clamped));
         const activePane = tabPanes[clamped];
-        navInlineTitle.textContent = activePane.dataset.title || "KBN-M1";
+        if (document.body.getAttribute("data-workspace") !== "workshop") {
+          navInlineTitle.textContent = activePane.dataset.title || "KBN-M1";
+        }
         navbar.classList.toggle("scrolled", activePane.scrollTop > 28);
+        if (clamped === 2 && STATE.planView === "compare" && !tradeoffChart && (typeof Chart !== "undefined" || pageLoaded)) {
+          renderTradeoffChart();
+        }
+        if (typeof window.kbnRefreshTableFades === "function") {
+          requestAnimationFrame(window.kbnRefreshTableFades);
+        }
       }
 
       tabButtons.forEach((btn) => {
@@ -3830,13 +3859,22 @@
         if (popDrag.active) endPopDrag();
       });
 
-      // Keyboard navigation (ArrowLeft / ArrowRight / Escape)
+      // Keyboard navigation (ArrowLeft / ArrowRight / Escape) — scoped to Luận chứng workspace
       window.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && STATE.detailOpen) {
           closeDetail();
-        } else if (!STATE.detailOpen && e.key === "ArrowRight") {
+          return;
+        }
+        if (STATE.detailOpen || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (document.body.getAttribute("data-workspace") === "workshop") return;
+        const overlay3d = document.getElementById("spatial-3d-overlay");
+        if (overlay3d && overlay3d.classList.contains("open")) return;
+        if (document.querySelector(".fmea-modal.open, #kbn-part-sheet.open")) return;
+        const ae = document.activeElement;
+        if (ae && (/^(INPUT|TEXTAREA|SELECT)$/.test(ae.tagName) || ae.isContentEditable)) return;
+        if (e.key === "ArrowRight") {
           setActiveTab(STATE.tab + 1, true);
-        } else if (!STATE.detailOpen && e.key === "ArrowLeft") {
+        } else if (e.key === "ArrowLeft") {
           setActiveTab(STATE.tab - 1, true);
         }
       });
@@ -3881,8 +3919,12 @@
         themeIcon.innerHTML = theme === "dark"
           ? '<circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>'
           : '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-        renderBenchmarkChart();
-        renderTradeoffChart();
+        if (typeof Chart !== "undefined" || pageLoaded) {
+          renderBenchmarkChart();
+          if (tradeoffChart || (STATE.tab === 2 && STATE.planView === "compare")) {
+            renderTradeoffChart();
+          }
+        }
       }
 
       themeToggle.addEventListener("click", () => {
@@ -3903,9 +3945,16 @@
       renderLabTests();
       applyTheme(STATE.theme);
       setActiveTab(0, false);
+      document.addEventListener("DOMContentLoaded", () => {
+        if (typeof Chart !== "undefined") {
+          if (!benchChart) renderBenchmarkChart();
+          if (STATE.tab === 2 && STATE.planView === "compare" && !tradeoffChart) renderTradeoffChart();
+        }
+      });
       window.addEventListener("load", () => {
+        pageLoaded = true;
         if (!benchChart) renderBenchmarkChart();
-        if (!tradeoffChart) renderTradeoffChart();
+        if (STATE.tab === 2 && STATE.planView === "compare" && !tradeoffChart) renderTradeoffChart();
       });
     })();
   </script>
@@ -3951,6 +4000,7 @@
         }
         overlay.classList.add("open");
         overlay.setAttribute("aria-hidden", "false");
+        sendTo3D({ action: "resume" });
         sendTo3D({ action: "embeddedMode", active: true, inHostFrame: isInHostFrame });
         sendTo3D({ action: "theme", theme: getCurrentTheme() });
         if (initialCmd) sendTo3D(initialCmd);
@@ -3960,9 +4010,11 @@
       function close3D() {
         overlay.classList.remove("open");
         overlay.setAttribute("aria-hidden", "true");
+        if (is3DReady) sendTo3D({ action: "pause" });
       }
 
       window.addEventListener("message", (ev) => {
+        if (ev.source !== frame.contentWindow) return;
         const msg = ev.data;
         if (!msg || !msg.type) return;
         if (msg.type === "KBN_3D_READY") {
@@ -4024,7 +4076,7 @@
             window.location.reload();
           }
         });
-        navigator.serviceWorker.register("./sw.js?v=16", { updateViaCache: "none" }).then((reg) => {
+        navigator.serviceWorker.register("./sw.js?v=17", { updateViaCache: "none" }).then((reg) => {
           try { reg.update(); } catch (e) {}
         }).catch(() => {});
       }
@@ -4047,15 +4099,14 @@
       const WS_TAB_TITLES = { inno: 'Sáng kiến', fmea: 'Chẩn đoán', tools: 'Công cụ', stats: 'Thống kê' };
       let currentWsTab = null;
 
-      // Shared iOS Toast helper for both Luận chứng and Xưởng SK
-      let kbnToastTimer = null;
+      // Shared iOS Toast helper for both Luận chứng and Xưởng SK (single timer)
       window.kbnShowToast = function (msg) {
         const toast = document.getElementById('ios-toast');
         if (!toast || !msg) return;
         toast.textContent = msg;
         toast.classList.add('show');
-        clearTimeout(kbnToastTimer);
-        kbnToastTimer = setTimeout(() => toast.classList.remove('show'), 1900);
+        clearTimeout(toast._toastTimer);
+        toast._toastTimer = setTimeout(() => toast.classList.remove('show'), 1900);
       };
 
       // Dismissible Workshop gesture hint banner (persisted)
@@ -4093,6 +4144,12 @@
           }
         }
         try { localStorage.setItem(WS_KEY, isWorkshop ? 'workshop' : 'luan-chung'); } catch (e) {}
+        document.dispatchEvent(new CustomEvent('kbn:workspace-change', {
+          detail: { workspace: isWorkshop ? 'workshop' : 'luan-chung', tab: currentWsTab || 'inno' }
+        }));
+        if (!isWorkshop && typeof window.kbnRefreshTableFades === 'function') {
+          requestAnimationFrame(window.kbnRefreshTableFades);
+        }
       }
 
       function setWorkshopTab(tabKey, slideDir) {
@@ -4129,6 +4186,9 @@
           navTitle.textContent = WS_TAB_TITLES[target] || 'Xưởng SK';
         }
         try { localStorage.setItem(WS_TAB_KEY, target); } catch (e) {}
+        document.dispatchEvent(new CustomEvent('kbn:workspace-change', {
+          detail: { workspace: document.body.getAttribute('data-workspace') || 'luan-chung', tab: target }
+        }));
       }
 
       window.kbnSwitchWorkspace = function (ws, tabKey) { setWorkspace(ws); if (ws === 'workshop' && tabKey) setWorkshopTab(tabKey); };
@@ -4199,11 +4259,11 @@
       setWorkshopTab(savedTab);
     })();
   </script>
-  <script src="./tools-engine.js"></script>
-  <script src="./data-fmea.js"></script>
-  <script src="./fmea-engine.js"></script>
-  <script src="./data-inno.js"></script>
-  <script src="./inno-engine.js"></script>
-  <script src="./ux-enhancer.js"></script>
+  <script src="./tools-engine.js" defer></script>
+  <script src="./data-fmea.js" defer></script>
+  <script src="./fmea-engine.js" defer></script>
+  <script src="./data-inno.js" defer></script>
+  <script src="./inno-engine.js" defer></script>
+  <script src="./ux-enhancer.js" defer></script>
 </body>
 </html>

@@ -1,9 +1,9 @@
 /**
- * KBN-M1 Unified Offline iOS PWA Service Worker (v16)
- * - Fixed CRITICAL CDN version mismatch so Chart.js (4.4.1) & Three.js (0.146.0) work 100% offline.
- * - Network-First with cache: 'no-store' for HTML/JS; safe offline fallback (HTML only for navigations).
+ * KBN-M1 Unified Offline iOS PWA Service Worker (v17)
+ * - Stale-While-Revalidate for local HTML/JS/manifest (instant startup, background refresh, 100% offline).
+ * - Cache-First for immutable versioned CDN libraries (Chart.js 4.4.1, Three.js 0.146.0) & icons.
  */
-const CACHE_NAME = 'kbn-m1-unified-pwa-v16';
+const CACHE_NAME = 'kbn-m1-unified-pwa-v17';
 
 const LOCAL_ASSETS = [
   './',
@@ -51,26 +51,45 @@ self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
 
-  const url = req.url || '';
+  const url = new URL(req.url);
+  const isSameOrigin = url.origin === self.location.origin;
   const isNavOrLocalCode =
-    req.mode === 'navigate' ||
-    (req.headers.get('accept') || '').includes('text/html') ||
-    (url.endsWith('.js') && !url.includes('cdn.jsdelivr.net')) ||
-    url.endsWith('/manifest.json');
+    isSameOrigin && (
+      req.mode === 'navigate' ||
+      (req.headers.get('accept') || '').includes('text/html') ||
+      url.pathname.endsWith('.js') ||
+      url.pathname.endsWith('/manifest.json')
+    );
 
   if (isNavOrLocalCode) {
+    // Stale-While-Revalidate: instant response from cache + background update
     event.respondWith(
-      fetch(req, { cache: 'no-store' }).then((res) => {
-        if (res && res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+      caches.open(CACHE_NAME).then(async (cache) => {
+        const cached = await cache.match(req, { ignoreSearch: true });
+        const networkPromise = fetch(req, { cache: 'no-cache' }).then((res) => {
+          if (res && res.ok) {
+            cache.put(req, res.clone()).catch(() => {});
+          }
+          return res;
+        }).catch(() => null);
+
+        if (cached) {
+          event.waitUntil(networkPromise);
+          return cached;
         }
-        return res;
-      }).catch(() => caches.match(req, { ignoreSearch: true }).then((c) => c || (req.mode === 'navigate' ? caches.match('./index.html') : new Response('', { status: 503, statusText: 'Offline' }))))
+        const netRes = await networkPromise;
+        if (netRes) return netRes;
+        if (req.mode === 'navigate') {
+          const fallback = await cache.match('./index.html');
+          if (fallback) return fallback;
+        }
+        return new Response('', { status: 503, statusText: 'Offline' });
+      })
     );
     return;
   }
 
+  // Cache-First for immutable CDN assets & local images/icons
   event.respondWith(
     caches.match(req, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;

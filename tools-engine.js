@@ -1,5 +1,5 @@
 /**
- * KBN-M1 Offline Engineering Calculators & Shop Floor Engine (Phase 2)
+ * KBN-M1 Offline Engineering Calculators & Shop Floor Engine (Phase 2 — Optimized)
  * Hiệu chuẩn 100% theo dữ liệu thực Z181 (window.KBN_M1_TRUTH)
  */
 (function (global) {
@@ -11,6 +11,16 @@
   let potEndTime = null;
   let potRemainSec = 30 * 60;
   let potAlerted5m = false;
+  let rendered = false;
+
+  function esc(str) {
+    return String(str == null ? '' : str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
 
   // === Pure Physics Calculation Functions (Exported for Automated Boundary Testing) ===
   function calcEpoxyMix(ratioA, ratioB, totalG) {
@@ -171,7 +181,13 @@
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start();
-      setTimeout(() => { osc.stop(); ctx.close(); }, durMs || 180);
+      setTimeout(() => {
+        try { osc.stop(); } catch (e) {}
+        try {
+          const p = ctx.close();
+          if (p && typeof p.catch === 'function') p.catch(() => {});
+        } catch (e) {}
+      }, durMs || 180);
     } catch (e) {}
   }
 
@@ -180,6 +196,26 @@
     const m = String(Math.floor(s / 60)).padStart(2, '0');
     const r = String(s % 60).padStart(2, '0');
     return m + ':' + r;
+  }
+
+  function tickPotClock() {
+    if (!potEndTime) return;
+    const left = Math.max(0, Math.ceil((potEndTime - Date.now()) / 1000));
+    potRemainSec = left;
+    const c = document.getElementById('resPotClock');
+    if (c) c.textContent = formatMmSs(potRemainSec);
+    if (potRemainSec <= 300 && potRemainSec > 0 && !potAlerted5m) {
+      potAlerted5m = true;
+      playBeep(660, 200);
+    }
+    if (potRemainSec === 0) {
+      clearInterval(potTimerId);
+      potTimerId = null;
+      potEndTime = null;
+      const startBtn = document.getElementById('btnPotStart');
+      if (startBtn) startBtn.textContent = 'Hết Pot-Life!';
+      playBeep(980, 450);
+    }
   }
 
   function applyShopMode(enabled) {
@@ -233,19 +269,21 @@
     const host = document.getElementById('ws-pane-tools');
     const TRUTH = global.KBN_M1_TRUTH;
     if (!host || !TRUTH) return;
+    rendered = true;
 
+    const shopOn = document.body.classList.contains('shop-mode');
     host.innerHTML = `
       <div class="ws-hero-card">
         <div class="ws-kicker">Tính toán ngoại tuyến · Chuẩn Z181</div>
         <h1 class="ws-title">6 Công Cụ Đo Kiểm Phân Xưởng</h1>
         <p class="ws-sub">Hiệu chuẩn theo thông số thực KBN-M1 (pin AA 1,2–1,5 VDC qua mạch Boost 650 nm, bước chỉnh &lt; 0,7 MOA, phạm vi ±15 MOA, kín nước IPX7).</p>
         <div class="tool-bar-actions">
-          <button type="button" class="tool-toggle-btn" id="btn-shop-mode" aria-pressed="false">Chế độ Xưởng</button>
+          <button type="button" class="tool-toggle-btn${shopOn ? ' active' : ''}" id="btn-shop-mode" aria-pressed="${shopOn}">${shopOn ? 'Chế độ Xưởng: BẬT' : 'Chế độ Xưởng'}</button>
           <button type="button" class="tool-toggle-btn" id="btn-wake-lock" aria-pressed="false">Giữ sáng màn hình</button>
         </div>
       </div>
 
-      <!-- Tool 5 (Ưu tiên lên đầu vì liên quan trực tiếp điểm nghẽn điện tử PA1) -->
+      <!-- Tool 1 (Ưu tiên lên đầu vì liên quan trực tiếp điểm nghẽn điện tử PA1) -->
       <article class="tool-card">
         <div class="tool-head">
           <div>
@@ -293,7 +331,7 @@
         <div class="tool-status" id="resAaStatus">ĐẠT chuẩn nguồn KBN-M1 (Z181)</div>
       </article>
 
-      <!-- Tool 3: Clicks -->
+      <!-- Tool 2: Clicks -->
       <article class="tool-card">
         <div class="tool-head">
           <div>
@@ -331,7 +369,7 @@
         <div class="tool-status" id="resClkStatus">Trong phạm vi hiệu chỉnh chuẩn KBN-M1 (±15 MOA).</div>
       </article>
 
-      <!-- Tool 4: O-Ring IPX7 -->
+      <!-- Tool 3: O-Ring IPX7 -->
       <article class="tool-card">
         <div class="tool-head">
           <div>
@@ -357,7 +395,7 @@
         </div>
       </article>
 
-      <!-- Tool 1: Epoxy + Pot-Life (With Z181 Assumption Guard) -->
+      <!-- Tool 4: Epoxy + Pot-Life -->
       <article class="tool-card">
         <div class="tool-head">
           <div>
@@ -396,7 +434,7 @@
         </div>
       </article>
 
-      <!-- Tool 2: CTE (With Z181 Assumption Guard) -->
+      <!-- Tool 5: CTE -->
       <article class="tool-card">
         <div class="tool-head">
           <div>
@@ -446,9 +484,9 @@
     bindToolEvents();
     updateAllTools();
     renderSpecFilterTable('all');
-    try {
-      if (localStorage.getItem(SHOP_KEY) === '1') applyShopMode(true);
-    } catch (e) {}
+    if (typeof global.kbnSyncWakeLock === 'function' && shopOn) {
+      global.kbnSyncWakeLock(true);
+    }
   }
 
   function renderSpecFilterTable(activeGroup) {
@@ -458,87 +496,102 @@
     if (!fHost || !tHost || !TRUTH) return;
     const groups = ['all', 'Quang học', 'Điện tử', 'Cơ khí', 'Chiến thuật', 'Môi trường'];
     fHost.innerHTML = groups.map((g) =>
-      '<button type="button" class="ws-filter-btn' + (g === activeGroup ? ' active' : '') + '" data-spec-group="' + g + '">' +
-      (g === 'all' ? 'Tất cả (17)' : g) + '</button>'
+      '<button type="button" class="ws-filter-btn' + (g === activeGroup ? ' active' : '') + '" data-spec-group="' + esc(g) + '">' +
+      (g === 'all' ? 'Tất cả (' + TRUTH.specs.length + ')' : esc(g)) + '</button>'
     ).join('');
 
     const list = activeGroup === 'all' ? TRUTH.specs : TRUTH.specs.filter((s) => s.group === activeGroup);
     tHost.innerHTML = list.map((sp) =>
       '<div class="ws-row">' +
         '<div class="ws-row-main">' +
-          '<div class="ws-row-title">' + sp.label + ': <span style="color:var(--blue)">' + sp.value + '</span></div>' +
-          '<div class="ws-row-meta">' + (sp.note ? sp.note : ('Nhóm: ' + sp.group)) + '</div>' +
+          '<div class="ws-row-title">' + esc(sp.label) + ': <span style="color:var(--blue)">' + esc(sp.value) + '</span></div>' +
+          '<div class="ws-row-meta">' + esc(sp.note ? sp.note : ('Nhóm: ' + sp.group)) + '</div>' +
         '</div>' +
         '<span class="ws-pill verified">Z181</span>' +
       '</div>'
     ).join('');
   }
 
-  function updateAllTools() {
-    // 1. AA Boost
+  function updateAaBoost() {
     const modeEl = document.getElementById('tAaMode');
-    if (modeEl) {
-      const mode = modeEl.value;
-      const lbl = document.getElementById('tAaCurrLabel');
-      if (lbl) lbl.textContent = mode === 'led_load' ? 'Dòng tải LED (mA)' : 'Dòng rút pin AA đo được (mA)';
-      const r = calcAaBoost({
-        mode,
-        vPin: document.getElementById('tAaVolt').value,
-        iInputMa: document.getElementById('tAaCurr').value,
-        capMah: document.getElementById('tAaCap').value,
-        vfLed: document.getElementById('tAaVf').value,
-        etaPct: document.getElementById('tAaEta').value
-      });
-      document.getElementById('resAaPinI').textContent = r.iPinMa.toFixed(1) + ' mA';
-      document.getElementById('resAaPin12').textContent = r.iPinAt12V.toFixed(1) + ' mA';
-      const ledEl = document.getElementById('resAaLedI');
-      if (ledEl) ledEl.textContent = r.iLedMa.toFixed(1) + ' mA';
-      document.getElementById('resAaHours').textContent = r.estHours.toFixed(1) + ' giờ';
-      document.getElementById('resAaPa1').textContent = 'TB 1,3V: ~' + r.estHoursAvg.toFixed(1) + 'h · PA1: ~' + Math.round(r.pa1Hours).toLocaleString('vi-VN') + 'h';
-      const st = document.getElementById('resAaStatus');
-      st.textContent = r.message;
-      st.className = 'tool-status ' + r.status;
-    }
+    if (!modeEl) return;
+    const mode = modeEl.value;
+    const lbl = document.getElementById('tAaCurrLabel');
+    if (lbl) lbl.textContent = mode === 'led_load' ? 'Dòng tải LED (mA)' : 'Dòng rút pin AA đo được (mA)';
+    const r = calcAaBoost({
+      mode,
+      vPin: document.getElementById('tAaVolt').value,
+      iInputMa: document.getElementById('tAaCurr').value,
+      capMah: document.getElementById('tAaCap').value,
+      vfLed: document.getElementById('tAaVf').value,
+      etaPct: document.getElementById('tAaEta').value
+    });
+    document.getElementById('resAaPinI').textContent = r.iPinMa.toFixed(1) + ' mA';
+    document.getElementById('resAaPin12').textContent = r.iPinAt12V.toFixed(1) + ' mA';
+    const ledEl = document.getElementById('resAaLedI');
+    if (ledEl) ledEl.textContent = r.iLedMa.toFixed(1) + ' mA';
+    document.getElementById('resAaHours').textContent = r.estHours.toFixed(1) + ' giờ';
+    document.getElementById('resAaPa1').textContent = 'TB 1,3V: ~' + r.estHoursAvg.toFixed(1) + 'h · PA1: ~' + Math.round(r.pa1Hours).toLocaleString('vi-VN') + 'h';
+    const st = document.getElementById('resAaStatus');
+    st.textContent = r.message;
+    st.className = 'tool-status ' + r.status;
+  }
 
-    // 2. Clicks
+  function updateClicks() {
     const devEl = document.getElementById('tClkDev');
-    if (devEl) {
-      const r = calcClicks(devEl.value, document.getElementById('tClkDist').value, document.getElementById('tClkStep').value);
-      document.getElementById('resClkMoa').textContent = r.moa.toFixed(2);
-      document.getElementById('resClkMrad').textContent = r.mrad.toFixed(2);
-      document.getElementById('resClkNum').textContent = r.clicks.toFixed(1) + ' nấc';
-      const st = document.getElementById('resClkStatus');
-      st.textContent = r.message;
-      st.className = 'tool-status ' + r.status;
-    }
+    if (!devEl) return;
+    const r = calcClicks(devEl.value, document.getElementById('tClkDist').value, document.getElementById('tClkStep').value);
+    document.getElementById('resClkMoa').textContent = r.moa.toFixed(2);
+    document.getElementById('resClkMrad').textContent = r.mrad.toFixed(2);
+    document.getElementById('resClkNum').textContent = r.clicks.toFixed(1) + ' nấc';
+    const st = document.getElementById('resClkStatus');
+    st.textContent = r.message;
+    st.className = 'tool-status ' + r.status;
+  }
 
-    // 3. O-Ring
+  function updateORing() {
     const csEl = document.getElementById('tOrCs');
-    if (csEl) {
-      const r = calcORing(csEl.value, document.getElementById('tOrDepth').value);
-      const pEl = document.getElementById('resOrPct');
-      const sEl = document.getElementById('resOrStat');
-      pEl.textContent = r.pct.toFixed(1) + '%';
-      sEl.textContent = r.message;
-      pEl.className = 'status-val ' + r.status;
-      sEl.className = 'status-val ' + r.status;
-    }
+    if (!csEl) return;
+    const r = calcORing(csEl.value, document.getElementById('tOrDepth').value);
+    const pEl = document.getElementById('resOrPct');
+    const sEl = document.getElementById('resOrStat');
+    pEl.textContent = r.pct.toFixed(1) + '%';
+    sEl.textContent = r.message;
+    pEl.className = 'status-val ' + r.status;
+    sEl.className = 'status-val ' + r.status;
+  }
 
-    // 4. Epoxy Mix
+  function updateEpoxy() {
     const mA = document.getElementById('tMixA');
-    if (mA) {
-      const r = calcEpoxyMix(mA.value, document.getElementById('tMixB').value, document.getElementById('tMixTot').value);
-      document.getElementById('resMixA').textContent = r.gA.toFixed(2) + ' g';
-      document.getElementById('resMixB').textContent = r.gB.toFixed(2) + ' g';
-    }
+    if (!mA) return;
+    const r = calcEpoxyMix(mA.value, document.getElementById('tMixB').value, document.getElementById('tMixTot').value);
+    document.getElementById('resMixA').textContent = r.gA.toFixed(2) + ' g';
+    document.getElementById('resMixB').textContent = r.gB.toFixed(2) + ' g';
+  }
 
-    // 5. CTE
+  function updateCte() {
     const cL = document.getElementById('tCteLen');
-    if (cL) {
-      const r = calcCte(cL.value, document.getElementById('tCteDt').value, document.getElementById('tCteAl').value, document.getElementById('tCteGl').value);
-      document.getElementById('resCteDl').textContent = r.dL_um.toFixed(1) + ' µm';
-      document.getElementById('resCteThick').textContent = r.tMinMm.toFixed(2) + ' mm';
-    }
+    if (!cL) return;
+    const r = calcCte(cL.value, document.getElementById('tCteDt').value, document.getElementById('tCteAl').value, document.getElementById('tCteGl').value);
+    document.getElementById('resCteDl').textContent = r.dL_um.toFixed(1) + ' µm';
+    document.getElementById('resCteThick').textContent = r.tMinMm.toFixed(2) + ' mm';
+  }
+
+  function updateAllTools() {
+    updateAaBoost();
+    updateClicks();
+    updateORing();
+    updateEpoxy();
+    updateCte();
+  }
+
+  function updateByInputId(id) {
+    if (!id) { updateAllTools(); return; }
+    if (id.startsWith('tAa')) updateAaBoost();
+    else if (id.startsWith('tClk')) updateClicks();
+    else if (id.startsWith('tOr')) updateORing();
+    else if (id.startsWith('tMix')) updateEpoxy();
+    else if (id.startsWith('tCte')) updateCte();
   }
 
   function bindToolEvents() {
@@ -546,15 +599,27 @@
     if (!pane || pane.dataset.toolsBound === '1') return;
     pane.dataset.toolsBound = '1';
 
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible' && potEndTime) tickPotClock();
+    });
+
     pane.addEventListener('input', (e) => {
-      if (e.target.id === 'tPotMins' && !potTimerId) {
+      const id = e.target && e.target.id;
+      if (id === 'tPotMins' && !potTimerId) {
+        potAlerted5m = false;
         potRemainSec = Math.max(1, Number(e.target.value) || 30) * 60;
         const c = document.getElementById('resPotClock');
         if (c) c.textContent = formatMmSs(potRemainSec);
+        const startBtn = document.getElementById('btnPotStart');
+        if (startBtn) startBtn.textContent = 'Bắt đầu';
+        return;
       }
-      updateAllTools();
+      updateByInputId(id);
     });
-    pane.addEventListener('change', updateAllTools);
+
+    pane.addEventListener('change', (e) => {
+      updateByInputId(e.target && e.target.id);
+    });
 
     pane.addEventListener('click', (e) => {
       const specBtn = e.target.closest('[data-spec-group]');
@@ -574,31 +639,6 @@
         if (typeof global.kbnToggleWakeLock === 'function') global.kbnToggleWakeLock();
         else toggleWakeLock();
         return;
-      }
-      function tickPotClock() {
-        if (!potEndTime) return;
-        const left = Math.max(0, Math.ceil((potEndTime - Date.now()) / 1000));
-        potRemainSec = left;
-        const c = document.getElementById('resPotClock');
-        if (c) c.textContent = formatMmSs(potRemainSec);
-        if (potRemainSec <= 300 && potRemainSec > 0 && !potAlerted5m) {
-          potAlerted5m = true;
-          playBeep(660, 200);
-        }
-        if (potRemainSec === 0) {
-          clearInterval(potTimerId);
-          potTimerId = null;
-          potEndTime = null;
-          const startBtn = document.getElementById('btnPotStart');
-          if (startBtn) startBtn.textContent = 'Hết Pot-Life!';
-          playBeep(980, 450);
-        }
-      }
-      if (!pane.dataset.potVisBound) {
-        pane.dataset.potVisBound = '1';
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible' && potEndTime) tickPotClock();
-        });
       }
       if (e.target.id === 'btnPotStart') {
         const btn = e.target;
@@ -636,20 +676,32 @@
     });
   }
 
+  function ensureRendered() {
+    if (!rendered) renderToolsPane();
+  }
+
   global.KBN_TOOLS_ENGINE = {
     calcEpoxyMix,
     calcCte,
     calcClicks,
     calcORing,
     calcAaBoost,
-    renderToolsPane
+    renderToolsPane,
+    ensureRendered
   };
 
   if (typeof document !== 'undefined') {
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', renderToolsPane);
-    } else {
-      renderToolsPane();
-    }
+    const init = () => {
+      document.addEventListener('kbn:workspace-change', (ev) => {
+        const d = ev && ev.detail;
+        if (d && d.workspace === 'workshop' && d.tab === 'tools') ensureRendered();
+      });
+      const inTools = document.body.getAttribute('data-workspace') === 'workshop' &&
+        document.getElementById('ws-pane-tools') &&
+        document.getElementById('ws-pane-tools').classList.contains('active');
+      if (inTools) renderToolsPane();
+    };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+    else init();
   }
 })(typeof window !== 'undefined' ? window : globalThis);

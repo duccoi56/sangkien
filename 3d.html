@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>KBN-M1 — Mô hình 3D Chuẩn Sơ đồ CAD (4 Phân cụm · 30 Chi tiết Z181)</title>
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/build/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.146.0/examples/js/controls/OrbitControls.js"></script>
   <style>
@@ -247,7 +248,7 @@
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      transition: all 0.16s ease;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease, opacity 0.16s ease;
     }
 
     .sub-pill.active, .cam-pill.active {
@@ -701,7 +702,7 @@
       font-size: 11.5px;
       font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
     }
 
     .heat-pill:hover {
@@ -781,7 +782,7 @@
       justify-content: center;
       gap: 6px;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
     }
 
     .insp-hide-btn:hover {
@@ -1411,8 +1412,28 @@
     (function () {
       "use strict";
 
-      if (typeof THREE === "undefined") {
+      // Ensure embedded Back button & host-frame layout always work even if Three.js/WebGL fails offline
+      const _earlyBackBtn = document.getElementById("btn-back-report");
+      if (_earlyBackBtn) {
+        _earlyBackBtn.addEventListener("click", () => {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: "KBN_CLOSE_3D" }, "*");
+          }
+        });
+      }
+      window.addEventListener("message", (ev) => {
+        const msg = ev.data;
+        if (msg && msg.type === "KBN_CMD" && msg.action === "embeddedMode") {
+          document.body.classList.toggle("is-embedded", Boolean(msg.active));
+          document.documentElement.classList.toggle("in-host-frame", Boolean(msg.inHostFrame));
+        }
+      });
+
+      if (typeof THREE === "undefined" || typeof THREE.OrbitControls === "undefined") {
         document.getElementById("webgl-fallback").classList.remove("hidden");
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "KBN_3D_READY" }, "*");
+        }
         return;
       }
 
@@ -1509,12 +1530,21 @@
       const container = document.getElementById("viewport");
       const scene = new THREE.Scene();
 
-      const camera = new THREE.PerspectiveCamera(35, window.innerWidth / window.innerHeight, 0.1, 100);
+      const camera = new THREE.PerspectiveCamera(35, window.innerWidth / Math.max(1, window.innerHeight), 0.1, 100);
       camera.position.set(2.6, 2.1, 6.4);
 
       const HIGH_DPR = Math.min(window.devicePixelRatio || 1, 2);
       const LOW_DPR = Math.min(HIGH_DPR, 1.25);
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: false, powerPreference: "high-performance" });
+      let renderer;
+      try {
+        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: false, powerPreference: "high-performance" });
+      } catch (e) {
+        document.getElementById("webgl-fallback").classList.remove("hidden");
+        if (window.parent && window.parent !== window) {
+          window.parent.postMessage({ type: "KBN_3D_READY" }, "*");
+        }
+        return;
+      }
       renderer.setPixelRatio(HIGH_DPR);
       renderer.setSize(window.innerWidth, window.innerHeight);
       renderer.shadowMap.enabled = false;
@@ -3545,6 +3575,14 @@
         return found ? found.group : null;
       };
 
+      const _rayPts = [
+        new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(),
+        new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()
+      ];
+      const _rayMid = new THREE.Vector3();
+      const _rayDirNorm = new THREE.Vector3();
+      const _rayQuat = new THREE.Quaternion();
+
       function updateOpticalRayGeometry() {
         rayGroup.visible = STATE.showRay;
         if (!STATE.showRay) return;
@@ -3554,35 +3592,35 @@
         const gLens = partGroupById("p03");
         if (!gLed || !gPrism || !gMirror || !gLens) return;
 
-        // Precise 650 nm optical path: p07 (LED) -> p03 (floor collimator) -> p01 (45° prism) -> p02 (top spherical mirror) -> p01 (45° combiner) -> rear shooter eye (-X)
-        const pLed = gLed.position.clone().add(new THREE.Vector3(0, 0.07, 0));
-        const pFloorLens = gLens.position.clone();
-        const pPrismUp = gPrism.position.clone().add(new THREE.Vector3(0.03, 0, 0));
-        const pMirrorTop = gMirror.position.clone().add(new THREE.Vector3(0, -0.02, 0));
-        const pPrismOut = gPrism.position.clone().add(new THREE.Vector3(-0.03, 0, 0));
-        const pEye = gPrism.position.clone().add(new THREE.Vector3(-1.75, 0, 0));
-        const pts = [pLed, pFloorLens, pPrismUp, pMirrorTop, pPrismOut, pEye];
+        // Precise 650 nm optical path: p07 -> p03 -> p01 -> p02 -> p01 -> shooter eye (-X)
+        _rayPts[0].copy(gLed.position); _rayPts[0].y += 0.07;
+        _rayPts[1].copy(gLens.position);
+        _rayPts[2].copy(gPrism.position); _rayPts[2].x += 0.03;
+        _rayPts[3].copy(gMirror.position); _rayPts[3].y -= 0.02;
+        _rayPts[4].copy(gPrism.position); _rayPts[4].x -= 0.03;
+        _rayPts[5].copy(gPrism.position); _rayPts[5].x -= 1.75;
 
-        pts.forEach((pt, idx) => rayNodes[idx].position.copy(pt));
+        for (let idx = 0; idx < 6; idx++) rayNodes[idx].position.copy(_rayPts[idx]);
         for (let i = 0; i < 5; i++) {
-          const a = pts[i];
-          const b = pts[i + 1];
+          const a = _rayPts[i];
+          const b = _rayPts[i + 1];
           _dirVec.subVectors(b, a);
           const len = Math.max(0.001, _dirVec.length());
-          const mid = a.clone().add(b).multiplyScalar(0.5);
-          const quat = new THREE.Quaternion().setFromUnitVectors(_upVec, _dirVec.clone().normalize());
+          _rayMid.addVectors(a, b).multiplyScalar(0.5);
+          _rayDirNorm.copy(_dirVec).multiplyScalar(1 / len);
+          _rayQuat.setFromUnitVectors(_upVec, _rayDirNorm);
 
           const seg = raySegments[i];
-          seg.core.position.copy(mid);
-          seg.core.quaternion.copy(quat);
+          seg.core.position.copy(_rayMid);
+          seg.core.quaternion.copy(_rayQuat);
           seg.core.scale.set(1, len, 1);
 
-          seg.halo.position.copy(mid);
-          seg.halo.quaternion.copy(quat);
+          seg.halo.position.copy(_rayMid);
+          seg.halo.quaternion.copy(_rayQuat);
           seg.halo.scale.set(1, len, 1);
 
           seg.cone.position.copy(a).lerp(b, 0.56);
-          seg.cone.quaternion.copy(quat);
+          seg.cone.quaternion.copy(_rayQuat);
         }
       }
 
@@ -3595,12 +3633,17 @@
         bottom: { pos: [0.10, -6.2, 0.05], target: [0.10, -0.05, 0] }
       };
 
+      let autoHiddenRailClamp = false;
       function animateCameraTo(presetKey) {
         const p = CAM_PRESETS[presetKey];
         if (presetKey === "bottom") {
-          STATE.hiddenIds.add("p25");
-          updateHiddenUI(); updateMaterialsVisual();
-        } else if (STATE.hiddenIds.has("p25")) {
+          if (!STATE.hiddenIds.has("p25")) {
+            autoHiddenRailClamp = true;
+            STATE.hiddenIds.add("p25");
+            updateHiddenUI(); updateMaterialsVisual();
+          }
+        } else if (autoHiddenRailClamp) {
+          autoHiddenRailClamp = false;
           STATE.hiddenIds.delete("p25");
           updateHiddenUI(); updateMaterialsVisual();
         }
@@ -3875,6 +3918,7 @@
 
       function getHitPart(clientX, clientY) {
         const rect = renderer.domElement.getBoundingClientRect();
+        if (!rect.width || !rect.height) return null;
         pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
         pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
@@ -3927,6 +3971,9 @@
         } else {
           hoverTip.classList.remove("visible");
         }
+      });
+      renderer.domElement.addEventListener("pointerleave", () => {
+        hoverTip.classList.remove("visible");
       });
 
       /* ===================== CONTROLS ===================== */
@@ -4290,13 +4337,35 @@
 
       /* ===================== ON-DEMAND RENDERING ENGINE ===================== */
       let rafId = null;
+      let isPaused = false;
       const lastCamPos = new THREE.Vector3();
       const lastTarget = new THREE.Vector3();
 
       function requestRender() {
-        if (rafId !== null) return;
+        if (isPaused || document.hidden || rafId !== null) return;
         rafId = requestAnimationFrame(renderFrame);
       }
+
+      function pauseRender() {
+        isPaused = true;
+        if (rafId !== null) {
+          cancelAnimationFrame(rafId);
+          rafId = null;
+        }
+      }
+
+      function resumeRender() {
+        isPaused = false;
+        requestRender();
+      }
+
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) {
+          if (rafId !== null) { cancelAnimationFrame(rafId); rafId = null; }
+        } else if (!isPaused) {
+          requestRender();
+        }
+      });
 
       let dprRestoreTimer = null;
       function enterFastInteractionMode() {
@@ -4329,9 +4398,11 @@
       explodeSlider.addEventListener("pointercancel", scheduleCrispRestore);
 
       window.addEventListener("resize", () => {
-        camera.aspect = window.innerWidth / window.innerHeight;
+        const w = Math.max(1, window.innerWidth);
+        const h = Math.max(1, window.innerHeight);
+        camera.aspect = w / h;
         camera.updateProjectionMatrix();
-        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setSize(w, h);
         requestRender();
       });
 
@@ -4397,15 +4468,6 @@
         }
       }
 
-      const backReportBtn = document.getElementById("btn-back-report");
-      if (backReportBtn) {
-        backReportBtn.addEventListener("click", () => {
-          if (window.parent && window.parent !== window) {
-            window.parent.postMessage({ type: "KBN_CLOSE_3D" }, "*");
-          }
-        });
-      }
-
       const _origApplyTheme = applyTheme;
       applyTheme = function (t, silent) {
         _origApplyTheme(t);
@@ -4417,9 +4479,13 @@
       window.addEventListener("message", (ev) => {
         const msg = ev.data;
         if (!msg || msg.type !== "KBN_CMD") return;
-        if (msg.action === "embeddedMode") {
-          document.body.classList.toggle("is-embedded", Boolean(msg.active));
-          document.documentElement.classList.toggle("in-host-frame", Boolean(msg.inHostFrame));
+        if (msg.action === "pause") {
+          pauseRender();
+        } else if (msg.action === "resume") {
+          resumeRender();
+        } else if (msg.action === "embeddedMode") {
+          // Handled by early listener; trigger resize/render if needed
+          requestRender();
         } else if (msg.action === "theme" && (msg.theme === "light" || msg.theme === "dark")) {
           applyTheme(msg.theme, true);
         } else if (msg.action === "selectPart" && msg.partId) {

@@ -1,9 +1,9 @@
 /**
- * KBN-M1 Unified UX/UI Enhancer (Audited & Hardened)
+ * KBN-M1 Unified UX/UI Enhancer (Audited, Hardened & Performance-Optimized)
  * - Single source of truth for Shop Mode ('kbn_m1_shop_mode') & WakeLockSentinel (zero duplicate locks)
  * - Escaped HTML sinks in Part Bottom Sheet & Vertical Table Cards (XSS-safe)
- * - Direct window.kbnOpen3D() invocation (zero DOM mutation hacks)
- * - Single debounced window resize handler for table scroll-fade indicators
+ * - Lazy-built Vertical Table Cards (zero upfront hidden DOM bloat) & leak-free resize updater
+ * - Direct window.kbnOpen3D() invocation & layered Escape handling
  */
 (function (global) {
   'use strict';
@@ -11,8 +11,10 @@
   const SHOP_STORAGE_KEY = 'kbn_m1_shop_mode'; // Unified key shared with tools-engine.js
   let wakeLockSentinel = null;
   let wakeLockPending = false;
-  const enhancedTableUpdaters = [];
+  let manualWakeLockDesired = false;
+  let enhancedTableUpdaters = [];
   let resizeDebounceId = null;
+  let tableCardSeq = 0;
 
   function esc(str) {
     return String(str == null ? '' : str)
@@ -22,8 +24,6 @@
       .replace(/"/g, '&quot;')
       .replace(/'/g, '&#39;');
   }
-
-  let manualWakeLockDesired = false;
 
   function updateWakeLockBtnUI(active, fallbackText) {
     const btn = document.getElementById('btn-wake-lock');
@@ -116,12 +116,20 @@
   global.kbnSetShopMode = setShopModeGlobal;
 
   /* =========================================================
-   * GROUP 1A: Wide Table Sticky-Column Scroll-Fade + Vertical Card Toggle
+   * GROUP 1A: Wide Table Sticky-Column Scroll-Fade + Lazy Vertical Card Toggle
    * ========================================================= */
+  function refreshTableFades() {
+    enhancedTableUpdaters = enhancedTableUpdaters.filter((entry) => entry.wrap.isConnected);
+    for (let i = 0; i < enhancedTableUpdaters.length; i++) {
+      enhancedTableUpdaters[i].update();
+    }
+  }
+  global.kbnRefreshTableFades = refreshTableFades;
+
   function enhanceWideTables(root) {
     const scope = root && root.querySelectorAll ? root : document;
     const wraps = scope.querySelectorAll('.table-scroll, .table-wrap');
-    wraps.forEach((wrap, idx) => {
+    wraps.forEach((wrap) => {
       if (wrap.dataset.uxEnhanced === '1') return;
       const table = wrap.querySelector('table');
       if (!table) return;
@@ -136,32 +144,39 @@
       wrap.classList.add('ux-sticky-table');
 
       function updateFade() {
-        if (wrap.style.display === 'none') return;
-        const scrollable = wrap.scrollWidth > wrap.clientWidth + 4;
-        const atEnd = wrap.scrollLeft + wrap.clientWidth >= wrap.scrollWidth - 4;
+        if (!wrap.isConnected || wrap.style.display === 'none') return;
+        const cw = wrap.clientWidth;
+        if (cw === 0) return;
+        const scrollable = wrap.scrollWidth > cw + 4;
+        const atEnd = wrap.scrollLeft + cw >= wrap.scrollWidth - 4;
         wrap.classList.toggle('ux-has-more-right', scrollable && !atEnd);
       }
       wrap.addEventListener('scroll', updateFade, { passive: true });
-      enhancedTableUpdaters.push(updateFade);
-      setTimeout(updateFade, 120);
+      enhancedTableUpdaters.push({ wrap, update: updateFade });
+      requestAnimationFrame(updateFade);
 
-      const colLabels = headers.map((th) => th.textContent.trim());
       const cardsEl = document.createElement('div');
       cardsEl.className = 'ux-table-cards';
-      cardsEl.id = 'ux-table-cards-' + idx;
+      cardsEl.id = 'ux-table-cards-' + (tableCardSeq++);
       cardsEl.style.display = 'none';
+      let cardsBuilt = false;
 
-      const cardsHtml = bodyRows.map((tr) => {
-        const cells = Array.from(tr.querySelectorAll('td, th'));
-        if (cells.length < 2) return '';
-        const titleHtml = cells[0].innerHTML;
-        const rowsHtml = cells.slice(1).map((td, ci) => {
-          const label = esc(colLabels[ci + 1] || ('Cột ' + (ci + 2)));
-          return '<div class="ux-tc-row"><span class="ux-tc-label">' + label + '</span><span class="ux-tc-val">' + td.innerHTML + '</span></div>';
+      function ensureCardsBuilt() {
+        if (cardsBuilt) return;
+        cardsBuilt = true;
+        const colLabels = headers.map((th) => th.textContent.trim());
+        const cardsHtml = bodyRows.map((tr) => {
+          const cells = Array.from(tr.querySelectorAll('td, th'));
+          if (cells.length < 2) return '';
+          const titleHtml = cells[0].innerHTML;
+          const rowsHtml = cells.slice(1).map((td, ci) => {
+            const label = esc(colLabels[ci + 1] || ('Cột ' + (ci + 2)));
+            return '<div class="ux-tc-row"><span class="ux-tc-label">' + label + '</span><span class="ux-tc-val">' + td.innerHTML + '</span></div>';
+          }).join('');
+          return '<div class="ux-tc-card"><div class="ux-tc-title">' + titleHtml + '</div>' + rowsHtml + '</div>';
         }).join('');
-        return '<div class="ux-tc-card"><div class="ux-tc-title">' + titleHtml + '</div>' + rowsHtml + '</div>';
-      }).join('');
-      cardsEl.innerHTML = cardsHtml;
+        cardsEl.innerHTML = cardsHtml;
+      }
 
       const bar = document.createElement('div');
       bar.className = 'ux-table-toolbar';
@@ -172,12 +187,13 @@
       const modeBtn = bar.querySelector('.ux-table-mode-btn');
       modeBtn.addEventListener('click', () => {
         const toCards = modeBtn.dataset.mode === 'table';
+        if (toCards) ensureCardsBuilt();
         modeBtn.dataset.mode = toCards ? 'cards' : 'table';
         modeBtn.textContent = toCards ? 'Xem bảng ngang' : 'Xem dạng thẻ dọc';
         modeBtn.classList.toggle('active', toCards);
         wrap.style.display = toCards ? 'none' : '';
         cardsEl.style.display = toCards ? 'grid' : 'none';
-        if (!toCards) setTimeout(updateFade, 50);
+        if (!toCards) requestAnimationFrame(updateFade);
       });
 
       wrap.parentNode.insertBefore(bar, wrap);
@@ -186,14 +202,10 @@
   }
   global.kbnEnhanceTables = enhanceWideTables;
 
-  // Single debounced resize listener for all enhanced tables (avoids listener fan-out)
+  // Single debounced resize listener for all live enhanced tables (auto-prunes detached nodes)
   window.addEventListener('resize', () => {
     clearTimeout(resizeDebounceId);
-    resizeDebounceId = setTimeout(() => {
-      for (let i = 0; i < enhancedTableUpdaters.length; i++) {
-        enhancedTableUpdaters[i]();
-      }
-    }, 120);
+    resizeDebounceId = setTimeout(refreshTableFades, 120);
   }, { passive: true });
 
   /* =========================================================
@@ -277,7 +289,10 @@
     }
     backdrop.addEventListener('click', closeSheet);
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && sheet.classList.contains('open')) closeSheet();
+      if (e.key === 'Escape' && sheet.classList.contains('open')) {
+        e.stopImmediatePropagation();
+        closeSheet();
+      }
     });
 
     let sy = 0;
@@ -428,6 +443,8 @@
     exitPill.addEventListener('click', () => setBriefing(false));
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && document.documentElement.classList.contains('briefing-mode')) {
+        const partSheet = document.getElementById('kbn-part-sheet');
+        if (partSheet && partSheet.classList.contains('open')) return;
         setBriefing(false);
       }
     });

@@ -1,6 +1,6 @@
 /**
- * KBN-M1 Interactive FMEA Decision Trees (44) & Science Library (19 SVGs) — Phase 3
- * Tích hợp liên kết 3D trực tiếp (p01..p30) và phóng to sơ đồ SVG.
+ * KBN-M1 Interactive FMEA Decision Trees (44) & Science Library (19 SVGs) — Phase 3 (Optimized)
+ * Tích hợp liên kết 3D trực tiếp (p01..p30), phóng to sơ đồ SVG, lazy-render & memory cache.
  */
 (function (global) {
   'use strict';
@@ -19,43 +19,78 @@
   let activeDomain = 'Tất cả';
   let searchQuery = '';
   let selectedFmeaId = null;
-  let treeHistory = []; // [{ stepIdx, choice }]
+  let treeHistory = []; // [{ stepIdx, prevResult }]
   let treeCurrentIdx = 0;
   let treeResult = null;
   let zoomScale = 1;
+  let rendered = false;
+  let eventsBound = false;
+  let searchDebounceId = null;
+
+  // In-memory cache to avoid repeated JSON.parse & full-array sort on every interaction
+  let cachedCustomFmea = null;
+  let cachedAllFmea = null;
+  let cachedSciEntries = null;
+  let partNameMap = null;
 
   function esc(str) {
     return String(str == null ? '' : str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
+  }
+
+  function invalidateCache() {
+    cachedCustomFmea = null;
+    cachedAllFmea = null;
   }
 
   function loadCustomFmea() {
+    if (cachedCustomFmea !== null) return cachedCustomFmea;
     try {
       const raw = localStorage.getItem(CUSTOM_FMEA_KEY);
       const arr = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) ? arr : [];
+      cachedCustomFmea = Array.isArray(arr) ? arr : [];
     } catch (e) {
-      return [];
+      cachedCustomFmea = [];
     }
+    return cachedCustomFmea;
   }
 
   function saveCustomFmea(arr) {
-    try { localStorage.setItem(CUSTOM_FMEA_KEY, JSON.stringify(arr)); } catch (e) {}
+    const clean = Array.isArray(arr) ? arr : [];
+    cachedCustomFmea = clean;
+    cachedAllFmea = null;
+    try { localStorage.setItem(CUSTOM_FMEA_KEY, JSON.stringify(clean)); } catch (e) {}
   }
 
   function getAllFmea() {
+    if (cachedAllFmea !== null) return cachedAllFmea;
     const base = (global.KBN_FMEA_DATA && global.KBN_FMEA_DATA.fmea) || [];
     const custom = loadCustomFmea();
-    return custom.concat(base).sort((a, b) => (b.s * b.o * b.d) - (a.s * a.o * a.d));
+    cachedAllFmea = custom.concat(base).sort((a, b) =>
+      ((Number(b.s) || 1) * (Number(b.o) || 1) * (Number(b.d) || 1)) -
+      ((Number(a.s) || 1) * (Number(a.o) || 1) * (Number(a.d) || 1))
+    );
+    return cachedAllFmea;
+  }
+
+  function getSciEntries() {
+    if (cachedSciEntries !== null) return cachedSciEntries;
+    const DATA = global.KBN_FMEA_DATA;
+    cachedSciEntries = Object.entries((DATA && DATA.science) || {});
+    return cachedSciEntries;
   }
 
   function getPartName(pid) {
-    const parts = (global.KBN_M1_TRUTH && global.KBN_M1_TRUTH.parts) || [];
-    const p = parts.find((x) => x.id === pid);
-    return p ? p.name : pid.toUpperCase();
+    if (!partNameMap) {
+      partNameMap = Object.create(null);
+      const parts = (global.KBN_M1_TRUTH && global.KBN_M1_TRUTH.parts) || [];
+      for (let i = 0; i < parts.length; i++) partNameMap[parts[i].id] = parts[i].name;
+    }
+    return partNameMap[pid] || String(pid || '').toUpperCase();
   }
 
   function rpnBadge(item) {
@@ -72,6 +107,7 @@
   }
 
   function openSvgZoom(title, svgHtml) {
+    ensureModals();
     const modal = document.getElementById('fmea-svg-modal');
     if (!modal) return;
     zoomScale = 1;
@@ -88,6 +124,14 @@
     if (!modal) return;
     modal.classList.remove('open');
     modal.setAttribute('aria-hidden', 'true');
+  }
+
+  function closeAddFmeaModal() {
+    const m = document.getElementById('fmea-add-modal');
+    if (m) {
+      m.classList.remove('open');
+      m.setAttribute('aria-hidden', 'true');
+    }
   }
 
   function updateZoomButtons() {
@@ -110,7 +154,7 @@
       <div class="ws-card">
         ${filteredFmea.length === 0 ? '<div class="ws-row"><div class="ws-row-meta">Không tìm thấy ca lỗi phù hợp.</div></div>' : filteredFmea.map((item) => {
           const b = rpnBadge(item);
-          const chips = (item.partIds || []).slice(0, 3).map((pid) => `<button type="button" class="fmea-part-tag kbn-part-btn" data-part-sheet="${esc(pid)}" title="Chạm xem chi tiết 3D / FMEA / Sáng kiến">${pid.toUpperCase()}</button>`).join('');
+          const chips = (item.partIds || []).slice(0, 3).map((pid) => `<button type="button" class="fmea-part-tag kbn-part-btn" data-part-sheet="${esc(pid)}" title="Chạm xem chi tiết 3D / FMEA / Sáng kiến">${esc(String(pid).toUpperCase())}</button>`).join('');
           return `
             <div class="ws-row fmea-item-row" data-open-fmea="${esc(item.id)}" role="button" tabindex="0">
               <div class="ws-row-main">
@@ -158,20 +202,19 @@
     const DATA = global.KBN_FMEA_DATA;
     const TRUTH = global.KBN_M1_TRUTH;
     if (!host || !DATA || !TRUTH) return;
+    rendered = true;
+    bindEvents();
 
     const allFmea = getAllFmea();
-    const sciEntries = Object.entries(DATA.science || {});
+    const sciEntries = getSciEntries();
     const q = searchQuery.trim().toLowerCase();
-
-    const fmeaListHtml = buildFmeaListHtml(allFmea, q);
-    const sciListHtml = buildSciListHtml(sciEntries, q);
 
     let bodyHtml = '';
 
     if (activeMode === 'fmea') {
       const activeItem = selectedFmeaId ? allFmea.find((x) => x.id === selectedFmeaId) : null;
       if (activeItem) {
-        bodyHtml = renderFmeaDetailHtml(activeItem, DATA.science || {});
+        bodyHtml = renderFmeaDetailHtml(activeItem, DATA.science || {}, allFmea.length);
       } else {
         bodyHtml = `
           <div class="fmea-search-row">
@@ -181,7 +224,7 @@
           <div class="ws-sub-filter">
             ${DOMAINS.map((d) => `<button type="button" class="ws-filter-btn${d === activeDomain ? ' active' : ''}" data-fmea-domain="${esc(d)}">${esc(d)}</button>`).join('')}
           </div>
-          <div id="fmea-results-body">${fmeaListHtml}</div>
+          <div id="fmea-results-body">${buildFmeaListHtml(allFmea, q)}</div>
         `;
       }
     } else if (activeMode === 'science') {
@@ -189,7 +232,7 @@
         <div class="fmea-search-row">
           <input type="search" id="fmea-search-input" class="fmea-search" placeholder="Tìm chuyên đề quang học, ÔNĐ-1M, Boost, gioăng..." value="${esc(searchQuery)}">
         </div>
-        <div id="fmea-results-body">${sciListHtml}</div>
+        <div id="fmea-results-body">${buildSciListHtml(sciEntries, q)}</div>
       `;
     } else {
       bodyHtml = `
@@ -223,7 +266,7 @@
     `;
   }
 
-  function renderFmeaDetailHtml(item, scienceMap) {
+  function renderFmeaDetailHtml(item, scienceMap, totalCount) {
     const b = rpnBadge(item);
     const steps = item.steps || [];
     const curStep = steps[treeCurrentIdx];
@@ -256,17 +299,17 @@
     }
 
     const partChips = (item.partIds || []).map((pid) =>
-      `<button type="button" class="ws-3d-chip" data-open-3d-part="${esc(pid)}">Xem 3D: ${pid.toUpperCase()} · ${esc(getPartName(pid))}</button>`
+      `<button type="button" class="ws-3d-chip" data-open-3d-part="${esc(pid)}">Xem 3D: ${esc(String(pid).toUpperCase())} · ${esc(getPartName(pid))}</button>`
     ).join('');
 
     return `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
-        <button type="button" class="tool-toggle-btn" id="btn-fmea-back">‹ Danh sách ${getAllFmea().length} cây FMEA</button>
+        <button type="button" class="tool-toggle-btn" id="btn-fmea-back">‹ Danh sách ${totalCount} cây FMEA</button>
         ${item.isCustom ? `<button type="button" class="tool-toggle-btn" data-del-fmea="${esc(item.id)}">Xóa ca lỗi này</button>` : ''}
       </div>
       <article class="tool-card">
         <div class="fmea-meta-top" style="margin-bottom:6px">
-          <span class="fmea-rpn ${b.cls}">RPN ${b.rpn} (S:${item.s} × O:${item.o} × D:${item.d})</span>
+          <span class="fmea-rpn ${b.cls}">RPN ${b.rpn} (S:${Number(item.s) || 1} × O:${Number(item.o) || 1} × D:${Number(item.d) || 1})</span>
           <span class="fmea-dom">${esc(item.domain)}</span>
         </div>
         <h2 class="tool-h" style="font-size:18px;margin-bottom:8px">${esc(item.title)}</h2>
@@ -334,7 +377,7 @@
             <label class="tool-field">
               <span>Chi tiết chính (3D)</span>
               <select id="newFmeaPart">
-                ${((global.KBN_M1_TRUTH && global.KBN_M1_TRUTH.parts) || []).map((p) => `<option value="${p.id}">${p.id.toUpperCase()} · ${esc(p.name)}</option>`).join('')}
+                ${((global.KBN_M1_TRUTH && global.KBN_M1_TRUTH.parts) || []).map((p) => `<option value="${esc(p.id)}">${esc(p.id.toUpperCase())} · ${esc(p.name)}</option>`).join('')}
               </select>
             </label>
             <label class="tool-field"><span>Mức nặng S (1–10)</span><input id="newFmeaS" type="number" min="1" max="10" value="7"></label>
@@ -354,23 +397,35 @@
     document.body.appendChild(wrap);
   }
 
+  function clampRating(rawVal, fallback) {
+    if (rawVal === '' || rawVal == null) return fallback;
+    const n = Number(rawVal);
+    if (!Number.isFinite(n)) return fallback;
+    return Math.min(10, Math.max(1, Math.round(n)));
+  }
+
   function bindEvents() {
-    ensureModals();
+    if (eventsBound) return;
     const host = document.getElementById('ws-pane-fmea');
     if (!host) return;
+    eventsBound = true;
+    ensureModals();
 
     host.addEventListener('input', (e) => {
       if (e.target.id === 'fmea-search-input') {
         searchQuery = e.target.value;
-        const box = document.getElementById('fmea-results-body');
-        const DATA = global.KBN_FMEA_DATA;
-        if (box && DATA) {
-          const q = searchQuery.trim().toLowerCase();
-          if (activeMode === 'fmea') box.innerHTML = buildFmeaListHtml(getAllFmea(), q);
-          else if (activeMode === 'science') box.innerHTML = buildSciListHtml(Object.entries(DATA.science || {}), q);
-        } else {
-          renderFmeaPane();
-        }
+        clearTimeout(searchDebounceId);
+        searchDebounceId = setTimeout(() => {
+          const box = document.getElementById('fmea-results-body');
+          const DATA = global.KBN_FMEA_DATA;
+          if (box && DATA) {
+            const q = searchQuery.trim().toLowerCase();
+            if (activeMode === 'fmea') box.innerHTML = buildFmeaListHtml(getAllFmea(), q);
+            else if (activeMode === 'science') box.innerHTML = buildSciListHtml(getSciEntries(), q);
+          } else {
+            renderFmeaPane();
+          }
+        }, 90);
       }
     });
 
@@ -474,13 +529,25 @@
       }
     });
 
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const svgModal = document.getElementById('fmea-svg-modal');
+      if (svgModal && svgModal.classList.contains('open')) {
+        closeSvgZoom();
+        return;
+      }
+      const addModal = document.getElementById('fmea-add-modal');
+      if (addModal && addModal.classList.contains('open')) {
+        closeAddFmeaModal();
+      }
+    });
+
     document.addEventListener('click', (e) => {
       if (e.target.id === 'btn-close-svg-modal' || e.target.id === 'fmea-svg-modal') closeSvgZoom();
       const zBtn = e.target.closest('[data-svg-zoom]');
       if (zBtn) { zoomScale = Number(zBtn.dataset.svgZoom) || 1; updateZoomButtons(); }
       if (e.target.id === 'btn-close-add-fmea' || e.target.id === 'fmea-add-modal') {
-        const m = document.getElementById('fmea-add-modal');
-        if (m) { m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); }
+        closeAddFmeaModal();
       }
       if (e.target.id === 'btn-save-new-fmea') {
         const titleInp = document.getElementById('newFmeaTitle');
@@ -492,11 +559,11 @@
         }
         const domain = document.getElementById('newFmeaDomain').value;
         const partId = document.getElementById('newFmeaPart').value;
-        const s = Math.min(10, Math.max(1, Math.round(Number(document.getElementById('newFmeaS').value) || 7)));
-        const o = Math.min(10, Math.max(1, Math.round(Number(document.getElementById('newFmeaO').value) || 5)));
-        const d = Math.min(10, Math.max(1, Math.round(Number(document.getElementById('newFmeaD').value) || 5)));
+        const s = clampRating(document.getElementById('newFmeaS').value, 7);
+        const o = clampRating(document.getElementById('newFmeaO').value, 5);
+        const d = clampRating(document.getElementById('newFmeaD').value, 5);
         const root = (document.getElementById('newFmeaRoot').value || '').trim() || 'Đang theo dõi tại dây chuyền.';
-        const custom = loadCustomFmea();
+        const custom = loadCustomFmea().slice();
         custom.unshift({
           id: 'custom_' + Date.now(),
           isCustom: true,
@@ -513,11 +580,14 @@
         saveCustomFmea(custom);
         document.getElementById('newFmeaTitle').value = '';
         document.getElementById('newFmeaRoot').value = '';
-        const m = document.getElementById('fmea-add-modal');
-        if (m) { m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); }
+        closeAddFmeaModal();
         renderFmeaPane();
       }
     });
+  }
+
+  function ensureRendered() {
+    if (!rendered) renderFmeaPane();
   }
 
   function filterByPart(partId) {
@@ -527,15 +597,26 @@
     searchQuery = String(partId || '').toLowerCase();
     renderFmeaPane();
   }
+
   function openGaps() {
     selectedFmeaId = null;
     activeMode = 'gaps';
     renderFmeaPane();
   }
-  global.KBN_FMEA_ENGINE = { renderFmeaPane, filterByPart, openGaps };
+
+  global.KBN_FMEA_ENGINE = { renderFmeaPane, ensureRendered, invalidateCache, filterByPart, openGaps };
 
   if (typeof document !== 'undefined') {
-    const init = () => { bindEvents(); renderFmeaPane(); };
+    const init = () => {
+      document.addEventListener('kbn:workspace-change', (ev) => {
+        const d = ev && ev.detail;
+        if (d && d.workspace === 'workshop' && d.tab === 'fmea') ensureRendered();
+      });
+      const inFmea = document.body.getAttribute('data-workspace') === 'workshop' &&
+        document.getElementById('ws-pane-fmea') &&
+        document.getElementById('ws-pane-fmea').classList.contains('active');
+      if (inFmea) renderFmeaPane();
+    };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
     else init();
   }
