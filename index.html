@@ -30,7 +30,7 @@
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" sizes="180x180" href="icons/apple-touch-icon.png">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
-  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js" defer></script>
   <style>
     :root {
       --bg-grouped: #f2f2f7;
@@ -1946,7 +1946,9 @@
       transition: background 0.15s ease, color 0.15s ease;
     }
     .ux-table-mode-btn.active { background: var(--blue); color: #ffffff; border-color: var(--blue); }
+    .table-scroll.ux-sticky-table,
     .table-wrap.ux-sticky-table { position: relative; -webkit-overflow-scrolling: touch; }
+    .table-scroll.ux-sticky-table.ux-has-more-right::after,
     .table-wrap.ux-sticky-table.ux-has-more-right::after {
       content: "";
       position: sticky;
@@ -1955,12 +1957,16 @@
       pointer-events: none;
       background: linear-gradient(to left, var(--bg-elevated) 10%, transparent);
     }
+    .table-scroll.ux-sticky-table th:first-child,
+    .table-scroll.ux-sticky-table td:first-child,
     .table-wrap.ux-sticky-table th:first-child,
     .table-wrap.ux-sticky-table td:first-child {
       position: sticky; left: 0; z-index: 2;
       background: var(--bg-elevated);
       box-shadow: 2px 0 6px -2px rgba(0, 0, 0, 0.08);
     }
+    [data-theme="dark"] .table-scroll.ux-sticky-table th:first-child,
+    [data-theme="dark"] .table-scroll.ux-sticky-table td:first-child,
     [data-theme="dark"] .table-wrap.ux-sticky-table th:first-child,
     [data-theme="dark"] .table-wrap.ux-sticky-table td:first-child {
       box-shadow: 2px 0 8px -2px rgba(0, 0, 0, 0.55);
@@ -2231,7 +2237,7 @@
               </div>
               <div class="meta-row">
                 <span class="meta-key">Đồng bộ</span>
-                <span class="meta-val">AK, STV-380, STV-215 (Picatinny); ÔNĐ-1M</span>
+                <span class="meta-val">AK, STV-380, STV-215, STV-022 (Picatinny); ÔNĐ-1M</span>
               </div>
               <div class="meta-row">
                 <span class="meta-key">Phiên bản</span>
@@ -2471,7 +2477,7 @@
           </div>
         </section>
 
-        <!-- ==================== TAB 3: PHỤ LỤC (PHỤ LỤC A–D) ==================== -->
+        <!-- ==================== TAB 3: PHỤ LỤC (PHỤ LỤC A–E) ==================== -->
         <section class="tab-pane" data-tab="3" data-title="Phụ lục">
           <div class="large-title-wrap">
             <div class="large-kicker">Phụ lục kỹ thuật chi tiết A – E</div>
@@ -2494,7 +2500,7 @@
               <div class="kpi-sub">I<sub>q</sub> = 95 nA · &eta; tới 91%</div>
             </div>
             <div class="kpi-tile">
-              <div class="kpi-label">Pin mục tiêu (30 &mu;A)</div>
+              <div class="kpi-label">Pin mục tiêu (tải LED 30 &mu;A)</div>
               <div class="kpi-value" style="font-size:16px;">27.700 giờ</div>
               <div class="kpi-sub">~3,1 năm (2.000 mAh)</div>
             </div>
@@ -2589,60 +2595,17 @@
           <span>« Vuốt ngang để đổi tab · Chạm mục xem chi tiết · Vuốt phải để trở về</span>
           <button type="button" id="ws-gesture-close" aria-label="Đóng gợi ý" style="appearance:none;border:none;background:transparent;color:inherit;font-size:16px;font-weight:700;cursor:pointer;padding:0 4px;line-height:1">×</button>
         </div>
-        <!-- Tab 0: Sáng kiến -->
-        <section class="ws-pane active" id="ws-pane-inno" data-ws-pane="inno">
-          <div class="ws-hero-card">
-            <div class="ws-kicker">Lõi dữ liệu chuẩn Z181 · Giai đoạn 1</div>
-            <h1 class="ws-title">Xưởng Sáng Kiến 2 Tầng</h1>
-            <p class="ws-sub">Mọi đề xuất cải tiến tại đây liên kết trực tiếp với 17 thông số thực và 30 chi tiết (p01–p30) của hồ sơ Luận chứng V2.0.</p>
-            <div class="ws-badge-row">
-              <span class="ws-pill verified">Đã xác minh Z181: 17 thông số</span>
-              <span class="ws-pill needs-test">Cần thực nghiệm: 4 hạng mục</span>
-              <span class="ws-pill dimmed-policy">Chế độ số liệu cũ: Chữ mờ tham khảo</span>
-            </div>
-          </div>
+        <!-- Tab 0: Sáng kiến (populated by inno-engine.js) -->
+        <section class="ws-pane active" id="ws-pane-inno" data-ws-pane="inno"></section>
 
-          <div class="ws-phase-banner">
-            <strong>Sẵn sàng nạp dữ liệu GĐ 4:</strong> Tầng 1 (Thiết kế PA1 KBN-M1A & PA2 KBN-M2) + Tầng 2 (48 khung Đồ gá/Quy trình từ bản v9 với số liệu giả định giữ dạng chữ mờ tham khảo, chỉ cộng vào ROI sau khi bạn nhập số đo thực tế) cùng Nhật ký thử nghiệm & xuất Đề cương Word (<code>.doc</code>).
-          </div>
+        <!-- Tab 1: Chẩn đoán FMEA (populated by fmea-engine.js) -->
+        <section class="ws-pane" id="ws-pane-fmea" data-ws-pane="fmea"></section>
 
-          <div class="ws-section-title">Tra cứu nhanh 30 chi tiết chuẩn & Liên kết 3D</div>
-          <div class="ws-sub-filter" id="ws-part-filters"></div>
-          <div class="ws-card" id="ws-parts-list"></div>
-        </section>
+        <!-- Tab 2: Công cụ đo kiểm (populated by tools-engine.js) -->
+        <section class="ws-pane" id="ws-pane-tools" data-ws-pane="tools"></section>
 
-        <!-- Tab 1: Chẩn đoán FMEA -->
-        <section class="ws-pane" id="ws-pane-fmea" data-ws-pane="fmea">
-          <div class="ws-hero-card">
-            <div class="ws-kicker">Chẩn đoán dây chuyền · Giai đoạn 3</div>
-            <h1 class="ws-title">Cây FMEA & Cơ chế Khoa học</h1>
-            <p class="ws-sub">40 cây chẩn đoán sự cố ánh xạ vào mã p01–p30 và 19 chuyên đề SVG (bổ sung tương thích ÔNĐ-1M & mạch Boost 650 nm) sẽ được nạp ở GĐ 3.</p>
-          </div>
-          <div class="ws-section-title">4 Khoảng trống cần đo thực nghiệm (Từ Luận chứng gốc)</div>
-          <div class="ws-card" id="ws-gaps-list"></div>
-        </section>
-
-        <!-- Tab 2: Công cụ đo kiểm -->
-        <section class="ws-pane" id="ws-pane-tools" data-ws-pane="tools">
-          <div class="ws-hero-card">
-            <div class="ws-kicker">Tính toán ngoại tuyến · Giai đoạn 2</div>
-            <h1 class="ws-title">Công cụ Đo kiểm & Bảng tra Z181</h1>
-            <p class="ws-sub">6 công cụ vật lý (Pha keo/Pot-Life, CTE, Click 0,7 MOA / ±15 MOA, Gioăng IPX7, Pin AA có Boost Converter, Shop Mode) sẽ được hiệu chuẩn và đưa vào ở GĐ 2.</p>
-          </div>
-          <div class="ws-section-title">Bảng 17 thông số gốc đã xác minh (KBN_M1_TRUTH)</div>
-          <div class="ws-card" id="ws-specs-list"></div>
-        </section>
-
-        <!-- Tab 3: Thống kê & Sao lưu -->
-        <section class="ws-pane" id="ws-pane-stats" data-ws-pane="stats">
-          <div class="ws-hero-card">
-            <div class="ws-kicker">Quản trị dữ liệu thật · Giai đoạn 4</div>
-            <h1 class="ws-title">Thống kê Thực nghiệm & Sao lưu</h1>
-            <p class="ws-sub">Dashboard chỉ tính tổng giờ tiết kiệm và hiệu quả ROI từ các sáng kiến có số liệu thực đo được bạn xác nhận, kèm sao lưu/khôi phục JSON ngoại tuyến.</p>
-          </div>
-          <div class="ws-section-title">Định hướng 2 phương án cải tiến lõi (Luận chứng V2.0)</div>
-          <div class="ws-card" id="ws-upgrades-list"></div>
-        </section>
+        <!-- Tab 3: Thống kê & Sao lưu (populated by inno-engine.js) -->
+        <section class="ws-pane" id="ws-pane-stats" data-ws-pane="stats"></section>
       </div>
     </main>
 
@@ -2710,8 +2673,8 @@
           group: "Năng lượng & Điện tử",
           icon: "ĐT",
           tone: "teal",
-          verified: "Điện áp 1,2–1,5 VDC (01 pin); dòng cực đại ≤ 30 mA; dùng liên tục > 50 giờ (mức sáng số 6).",
-          gap: "Cỡ pin thử nghiệm (AA hay AAA, Alkaline hay NiMH) & bảng phân bổ dòng (dòng tĩnh IC boost vs. dòng LED từng chế độ ở mức 6)."
+          verified: "Điện áp 1,2–1,5 VDC (01 pin AA); dòng cực đại ≤ 30 mA; dùng liên tục > 50 giờ (mức sáng số 6).",
+          gap: "Hóa học pin thử nghiệm (Alkaline / NiMH / Lithium AA) & bảng phân bổ dòng (dòng tĩnh IC boost vs. dòng LED từng chế độ ở mức 6)."
         },
         {
           id: "ch1-mech",
@@ -2741,7 +2704,7 @@
           parts: [
             { name: "Lăng kính", tag: "Giữ M1A · Bỏ ở M2", tagTone: "gap", desc: "Gập và dẫn truyền đường tia sáng từ nguồn phát LED kết hợp ánh sáng mục tiêu trong không gian khoang quang học gọn." },
             { name: "Gương cầu", tag: "Phủ Notch ở M2", tagTone: "teal", desc: "Phản xạ chọn lọc bước sóng 650 nm và chuẩn trực tia sáng từ dấu ngắm về vô cực, giúp giảm thị sai (≤ 2 MOA) và đặt mắt linh hoạt (10–1000 mm)." },
-            { name: "Thấu kính", tag: "Cần xác minh mẫu", tagTone: "blue", desc: "Bù quang sai hoặc hội tụ/định hình chùm tia trong tổ hợp quang học (vị trí và vai trò cụ thể cần đối chiếu bản vẽ khi tháo mẫu)." },
+            { name: "Thấu kính", tag: "Đã xác minh mẫu 1291", tagTone: "blue", desc: "Bố trí nằm ngang trên sàn quang học cùng Gioăng ép (p04) theo xác minh mẫu thực 1291 KBN; cần đo thêm thông số phôi kính và lớp phủ quang học." },
             { name: "Gioăng ép", tag: "Nâng cấp O-ring", tagTone: "ok", desc: "Đệm đàn hồi làm kín nước/ẩm (IPX7) quanh khối thủy tinh quang học và hấp thụ ứng suất cơ học khi súng giật." },
             { name: "Tấm ép", tag: "Tối giản ở M2", tagTone: "blue", desc: "Phân bố đều lực kẹp cơ học giữ cố định cụm lăng kính – gương – thấu kính, chống xê dịch lệch trục quang dưới xung sốc." }
           ],
@@ -2793,7 +2756,7 @@
           z181Func: "Bảo vệ các cụm chức năng và tạo hình sản phẩm",
           parts: [
             { name: "Thân chính", tag: "Ống trụ CNC ở M2", tagTone: "teal", desc: "Khung kết cấu chịu lực chính, định vị đồng trục 3 cụm quang – điện – cơ và chịu trực tiếp lực quán tính giật trên súng." },
-            { name: "Cụm kẹp ray", tag: "Vấu 5,20 mm liền khối", tagTone: "ok", desc: "Ngàm gá chuẩn Ray Picatinny (MIL-STD-1913) cố định kính lên súng AK, STV-380, STV-215 và truyền lực giật qua vấu chống giật." },
+            { name: "Cụm kẹp ray", tag: "Vấu 5,20 mm liền khối", tagTone: "ok", desc: "Ngàm gá chuẩn Ray Picatinny (MIL-STD-1913) cố định kính lên súng AK, STV-380, STV-215, STV-022 và truyền lực giật qua vấu chống giật." },
             { name: "Ống lót pin", tag: "Giữ chuẩn AA", tagTone: "ok", desc: "Định vị viên pin 1,2–1,5V trong khoang, cách điện với thân kim loại và triệt tiêu rung lắc ngang khi bắn." },
             { name: "Nắp trên", tag: "Bỏ ở vỏ ống M2", tagTone: "gap", desc: "Đóng kín mặt trên thân chính, bảo vệ khoang quang – cơ và hỗ trợ thao tác lắp ráp, bảo dưỡng định kỳ." },
             { name: "Nắp pin", tag: "O-ring kép chống nước", tagTone: "ok", desc: "Đóng kín khoang pin kết hợp lò xo ép cực âm và gioăng O-ring chống nước IPX7, cho phép thay pin nhanh ngoài dã chiến." },
@@ -3284,8 +3247,8 @@
                   <text x="436" y="68" font-family="sans-serif" font-size="8.4" fill="#1e293b">&bull; &Delta;x = 0,25 mm / 60 = 4,167 &mu;m/click</text>
                   <text x="436" y="84" font-family="sans-serif" font-size="8.4" fill="#1e293b">&bull; &theta; = &Delta;x / L = 0,0001454 rad</text>
                   <text x="436" y="100" font-family="sans-serif" font-size="8.5" font-weight="bold" fill="#1b365d">&rArr; Chính xác 0,500 MOA/click</text>
-                  <text x="436" y="116" font-family="sans-serif" font-size="8.4" fill="#1e293b">&bull; Dải &plusmn;45 MOA (180 clicks = 3 vòng)</text>
-                  <text x="436" y="132" font-family="sans-serif" font-size="8.4" fill="#1e293b">&bull; Tổng hành trình vít chỉ 0,75 mm</text>
+                  <text x="436" y="116" font-family="sans-serif" font-size="8.4" fill="#1e293b">&bull; Dải &plusmn;50 MOA (200 clicks = 3,33 vòng)</text>
+                  <text x="436" y="132" font-family="sans-serif" font-size="8.4" fill="#1e293b">&bull; Tổng hành trình vít chỉ 0,83 mm</text>
                 </svg>
                 <div style="font-size:11.5px; color:#475569; text-align:center; margin-top:4px;">Hình 3: Sơ đồ nguyên lý và kiểm chứng hình học cơ cấu ống phát nghiêng đồng tâm chuẩn 0,5 MOA/click.</div>
               </div>
@@ -3537,8 +3500,25 @@
         };
       }
 
+      function renderChartOfflineFallback(canvasId, summaryHtml) {
+        const cv = document.getElementById(canvasId);
+        if (!cv || !cv.parentNode) return;
+        const box = cv.parentNode;
+        if (box.querySelector(".chart-offline-fallback")) return;
+        cv.style.display = "none";
+        const fb = document.createElement("div");
+        fb.className = "chart-offline-fallback";
+        fb.style.cssText = "padding:14px;border-radius:12px;background:var(--bg-tertiary);color:var(--label-secondary);font-size:12.8px;line-height:1.5;";
+        fb.innerHTML = summaryHtml;
+        box.style.height = "auto";
+        box.appendChild(fb);
+      }
+
       function renderBenchmarkChart() {
-        if (typeof Chart === "undefined") return;
+        if (typeof Chart === "undefined") {
+          renderChartOfflineFallback("chart-benchmark", "<strong>Chế độ ngoại tuyến (chưa tải thư viện Chart.js):</strong><br>&bull; Thời lượng pin: KBN-M1 &gt;50 h | Aimpoint PRO 30.000 h | ROMEO5 40.000 h | Micro T-2 50.000 h | CompM4 80.000 h.<br>&bull; Khối lượng có ngàm: KBN-M1 ~400 g | CompM4 355 g | PRO 330 g | ROMEO5 156 g | Micro T-2 130 g.");
+          return;
+        }
         const ctx = document.getElementById("chart-benchmark");
         if (!ctx) return;
         if (benchChart) benchChart.destroy();
@@ -3594,7 +3574,10 @@
       }
 
       function renderTradeoffChart() {
-        if (typeof Chart === "undefined") return;
+        if (typeof Chart === "undefined") {
+          renderChartOfflineFallback("chart-tradeoff", "<strong>Chế độ ngoại tuyến (chưa tải thư viện Chart.js):</strong><br>&bull; KBN-M1 (gốc): Đầu tư 1/10 · Hiệu năng 3,5/10.<br>&bull; PA1 (KBN-M1A): Đầu tư/rủi ro thấp (3,2/10) · Hiệu năng cao (7,4/10).<br>&bull; PA2 (KBN-M2): Đầu tư/rủi ro trung bình–cao (7,8/10) · Hiệu năng tối đa (9,5/10).");
+          return;
+        }
         const ctx = document.getElementById("chart-tradeoff");
         if (!ctx) return;
         if (tradeoffChart) tradeoffChart.destroy();
@@ -3689,6 +3672,7 @@
       function openDetail(title, html) {
         detailNavTitle.textContent = title;
         detailScroll.innerHTML = html;
+        if (typeof window.kbnEnhanceTables === "function") window.kbnEnhanceTables(detailScroll);
         detailScroll.scrollTop = 0;
         STATE.detailOpen = true;
         detailSheet.style.transform = "";
@@ -3919,6 +3903,10 @@
       renderLabTests();
       applyTheme(STATE.theme);
       setActiveTab(0, false);
+      window.addEventListener("load", () => {
+        if (!benchChart) renderBenchmarkChart();
+        if (!tradeoffChart) renderTradeoffChart();
+      });
     })();
   </script>
 
@@ -4027,15 +4015,16 @@
         }
       });
 
-      if ("serviceWorker" in navigator && location.protocol === "https:") {
+      if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost" || location.hostname === "127.0.0.1")) {
+        const hadController = Boolean(navigator.serviceWorker.controller);
         let swReloaded = false;
         navigator.serviceWorker.addEventListener("controllerchange", () => {
-          if (!swReloaded) {
+          if (hadController && !swReloaded) {
             swReloaded = true;
             window.location.reload();
           }
         });
-        navigator.serviceWorker.register("./sw.js?v=14", { updateViaCache: "none" }).then((reg) => {
+        navigator.serviceWorker.register("./sw.js?v=16", { updateViaCache: "none" }).then((reg) => {
           try { reg.update(); } catch (e) {}
         }).catch(() => {});
       }
@@ -4093,8 +4082,15 @@
           b.setAttribute('aria-selected', active ? 'true' : 'false');
         });
         const navTitle = document.getElementById('nav-inline-title');
-        if (navTitle && isWorkshop) {
-          navTitle.textContent = WS_TAB_TITLES[currentWsTab || 'inno'] || 'Xưởng SK';
+        if (navTitle) {
+          if (isWorkshop) {
+            navTitle.textContent = WS_TAB_TITLES[currentWsTab || 'inno'] || 'Xưởng SK';
+          } else {
+            const activeTabBtn = document.querySelector('#ios-tabbar .tab-btn.active');
+            const activeIdx = activeTabBtn ? Number(activeTabBtn.dataset.tab) : 0;
+            const activePane = document.querySelector('.tab-pane[data-tab="' + activeIdx + '"]');
+            navTitle.textContent = (activePane && activePane.dataset.title) || 'Tổng quan';
+          }
         }
         try { localStorage.setItem(WS_KEY, isWorkshop ? 'workshop' : 'luan-chung'); } catch (e) {}
       }
@@ -4149,7 +4145,7 @@
         wsStageEl.addEventListener('touchstart', (e) => {
           if (e.touches.length !== 1) return;
           const t = e.target;
-          swipeBlocked = !!(t && t.closest && t.closest('.ws-sub-filter, .table-wrap, input, textarea, select, [data-no-swipe]'));
+          swipeBlocked = !!(t && t.closest && t.closest('.ws-sub-filter, .table-scroll, .table-wrap, input, textarea, select, [data-no-swipe]'));
           touchStartX = e.touches[0].clientX;
           touchStartY = e.touches[0].clientY;
           touchStartTime = Date.now();
@@ -4192,84 +4188,7 @@
         }, { passive: true });
       }
 
-      // Render Ground-Truth 30 parts with direct 3D deep-links
-      let activeSub = 'all';
-      function renderParts() {
-        const filterHost = document.getElementById('ws-part-filters');
-        const listHost = document.getElementById('ws-parts-list');
-        if (!filterHost || !listHost) return;
-
-        const filterItems = [{ id: 'all', label: 'Tất cả (30)' }].concat(
-          TRUTH.subsystems.map((s) => ({ id: s.id, label: s.code + '. ' + s.name + ' (' + s.count + ')' }))
-        );
-        filterHost.innerHTML = filterItems.map((f) =>
-          '<button type="button" class="ws-filter-btn' + (f.id === activeSub ? ' active' : '') + '" data-sub-filter="' + f.id + '">' + f.label + '</button>'
-        ).join('');
-
-        const filtered = activeSub === 'all' ? TRUTH.parts : TRUTH.parts.filter((p) => p.sub === activeSub);
-        listHost.innerHTML = filtered.map((p) => {
-          const sub = TRUTH.subsystems.find((s) => s.id === p.sub);
-          return '<div class="ws-row">' +
-            '<div class="ws-row-main">' +
-              '<div class="ws-row-title">' + p.id.toUpperCase() + ' · ' + p.name + '</div>' +
-              '<div class="ws-row-meta">' + (sub ? sub.code + '. ' + sub.name : '') + ' · PA1: ' + p.pa1 + '</div>' +
-            '</div>' +
-            '<button type="button" class="ws-3d-chip" data-open-3d-part="' + p.id + '">Xem 3D</button>' +
-          '</div>';
-        }).join('');
-      }
-
-      document.addEventListener('click', (e) => {
-        const fBtn = e.target.closest('[data-sub-filter]');
-        if (fBtn) {
-          activeSub = fBtn.dataset.subFilter;
-          renderParts();
-        }
-      });
-
-      // Render 17 verified specs
-      const specsHost = document.getElementById('ws-specs-list');
-      if (specsHost) {
-        specsHost.innerHTML = TRUTH.specs.map((sp, i) =>
-          '<div class="ws-row">' +
-            '<div class="ws-row-main">' +
-              '<div class="ws-row-title">' + (i + 1) + '. ' + sp.label + ': <span style="color:var(--blue)">' + sp.value + '</span></div>' +
-              (sp.note ? '<div class="ws-row-meta">' + sp.note + '</div>' : '<div class="ws-row-meta">Nhóm: ' + sp.group + '</div>') +
-            '</div>' +
-            '<span class="ws-pill verified">Z181</span>' +
-          '</div>'
-        ).join('');
-      }
-
-      // Render 4 experimental gaps
-      const gapsHost = document.getElementById('ws-gaps-list');
-      if (gapsHost) {
-        gapsHost.innerHTML = TRUTH.experimentalGaps.map((g) =>
-          '<div class="ws-row">' +
-            '<div class="ws-row-main">' +
-              '<div class="ws-row-title">' + g.label + ' (' + g.target + ')</div>' +
-              '<div class="ws-row-meta">' + g.detail + '</div>' +
-            '</div>' +
-            '<span class="ws-pill needs-test">Cần đo</span>' +
-          '</div>'
-        ).join('');
-      }
-
-      // Render PA1 & PA2 summary
-      const upgHost = document.getElementById('ws-upgrades-list');
-      if (upgHost) {
-        const paths = [TRUTH.upgradePaths.pa1, TRUTH.upgradePaths.pa2];
-        upgHost.innerHTML = paths.map((u) =>
-          '<div class="ws-row">' +
-            '<div class="ws-row-main">' +
-              '<div class="ws-row-title">' + u.code + ' · ' + u.name + ' (' + u.horizon + ' · Rủi ro: ' + u.risk + ')</div>' +
-              '<div class="ws-row-meta">' + u.summary + '</div>' +
-            '</div>' +
-          '</div>'
-        ).join('');
-      }
-
-      renderParts();
+      // Workshop panes are rendered directly by tools-engine.js, fmea-engine.js, and inno-engine.js
       let savedWs = 'luan-chung';
       let savedTab = 'inno';
       try {

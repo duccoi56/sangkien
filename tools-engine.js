@@ -8,6 +8,7 @@
   const SHOP_KEY = 'kbn_m1_shop_mode';
   let wakeLockObj = null;
   let potTimerId = null;
+  let potEndTime = null;
   let potRemainSec = 30 * 60;
   let potAlerted5m = false;
 
@@ -22,10 +23,15 @@
   }
 
   function calcCte(lenMm, dT, alphaAl, alphaGlass) {
-    const L0 = Math.max(1, Number(lenMm) || 22);
-    const dt = Math.max(1, Number(dT) || 70);
-    const aAl = Number.isFinite(Number(alphaAl)) ? Number(alphaAl) : 23.1;
-    const aGl = Number.isFinite(Number(alphaGlass)) ? Number(alphaGlass) : 7.1;
+    const parseNum = (v, def) => {
+      if (v === '' || v == null) return def;
+      const n = Number(v);
+      return Number.isFinite(n) ? n : def;
+    };
+    const L0 = Math.max(1, parseNum(lenMm, 22));
+    const dt = Math.max(1, parseNum(dT, 70));
+    const aAl = parseNum(alphaAl, 23.1);
+    const aGl = parseNum(alphaGlass, 7.1);
     const dL_um = L0 * Math.abs(aAl - aGl) * dt * 0.001;
     // Giữ biến dạng trượt màng keo <= 15%, tối thiểu 0.10 mm
     const tMinMm = Math.max(0.10, (dL_um / 1000) / 0.15);
@@ -44,14 +50,23 @@
     else if (stepCode === '0.2_mrad') clicks = mrad / 0.2;
     else clicks = mrad / 0.1;
 
+    const isUpgraded = stepCode === '0.5_moa';
+    const limitMoa = isUpgraded ? 35 : 15;
+    const warnMoa = isUpgraded ? 30 : 12;
     let status = 'ok';
-    let message = 'Trong phạm vi hiệu chỉnh chuẩn KBN-M1 (±15 MOA).';
-    if (moa > 15) {
+    let message = isUpgraded
+      ? 'Trong phạm vi hiệu chỉnh mục tiêu PA1/PA2 (±35–50 MOA).'
+      : 'Trong phạm vi hiệu chỉnh chuẩn KBN-M1 (±15 MOA).';
+    if (moa > limitMoa) {
       status = 'error';
-      message = 'VƯỢT phạm vi hiệu chỉnh KBN-M1 (±15 MOA)! Kiểm tra góc lắp Cụm 01 / Cụm kẹp ray (p25) hoặc cân nhắc nâng cấp PA1 (±35–40 MOA).';
-    } else if (moa > 12) {
+      message = isUpgraded
+        ? 'VƯỢT biên dưới PA1 (±35 MOA) — kiểm tra góc lắp ray Picatinny (p25) hoặc đối chiếu hành trình PA2 (±50 MOA).'
+        : 'VƯỢT phạm vi hiệu chỉnh KBN-M1 (±15 MOA)! Kiểm tra góc lắp Cụm 01 / Cụm kẹp ray (p25) hoặc cân nhắc nâng cấp PA1 (±35–40 MOA).';
+    } else if (moa > warnMoa) {
       status = 'warn';
-      message = 'Sát biên phạm vi hiệu chỉnh KBN-M1 (±15 MOA) — kiểm tra lại tâm cơ khí Cụm 03 trước khi siết chốt.';
+      message = isUpgraded
+        ? 'Sát biên hành trình PA1 (±35–40 MOA) — kiểm tra lại tâm cơ khí trước khi siết chốt.'
+        : 'Sát biên phạm vi hiệu chỉnh KBN-M1 (±15 MOA) — kiểm tra lại tâm cơ khí Cụm 03 trước khi siết chốt.';
     }
     return { mrad, moa, clicks, status, message };
   }
@@ -62,7 +77,10 @@
     const pct = ((cs - dep) / cs) * 100;
     let status = 'ok';
     let message = 'Đạt tối ưu tĩnh IPX7 (15–25%)';
-    if (pct < 12) {
+    if (pct <= 0) {
+      status = 'error';
+      message = 'Hở rãnh (≤ 0% — gioăng không bị nén, rò nước IPX7)';
+    } else if (pct < 12) {
       status = 'error';
       message = 'Quá lỏng (< 12% — nguy cơ rò nước IPX7)';
     } else if (pct < 15) {
@@ -105,27 +123,38 @@
     }
 
     const estHours = capMah / iPinMa;
-    // Dòng rút tại cuối chu kỳ pin 1.2V (khi pin yếu)
+    // Dòng rút tại điện áp xả trung bình 1.3V và cuối chu kỳ pin 1.2V
+    const iPinAt13V = mode === 'led_load'
+      ? (vfLed * iLedMa) / (eta * 1.3) + iqMa
+      : iPinMa * (vPin / 1.3);
+    const estHoursAvg = capMah / iPinAt13V;
     const iPinAt12V = mode === 'led_load'
       ? (vfLed * iLedMa) / (eta * 1.2) + iqMa
       : iPinMa * (vPin / 1.2);
 
     const errs = [];
-    if (vPin < 1.2 || vPin > 1.55) errs.push('Áp pin ngoài dải 1,2–1,55 VDC');
+    const warns = [];
+    if (vPin < 1.2 || vPin > 1.65) errs.push('Áp pin ngoài dải hoạt động 1,2–1,65 VDC');
     if (iPinMa > 30) errs.push('Dòng rút pin > 30 mA (vượt chuẩn Z181)');
+    else if (iPinAt12V > 30) warns.push('Dòng khi pin sụt 1,2 V đạt ' + iPinAt12V.toFixed(1) + ' mA (> 30 mA)');
     if (estHours < 50) errs.push('Thời gian chạy < 50 giờ (không đạt mức 6)');
 
     // Đối chiếu nhanh PA1 (TPS61299 Iq=95nA, Micro-LED trung bình 0.12 mA quy đổi về pin)
     const pa1Hours = capMah / 0.12;
+    const status = errs.length > 0 ? 'error' : (warns.length > 0 ? 'warn' : 'ok');
+    const message = errs.length > 0
+      ? 'KHÔNG ĐẠT: ' + errs.join(' • ')
+      : (warns.length > 0 ? 'CẢNH BÁO CUỐI CHU KỲ PIN: ' + warns.join(' • ') : 'ĐẠT chuẩn nguồn KBN-M1 (Z181)');
 
     return {
       iPinMa,
       iLedMa,
       iPinAt12V,
       estHours,
+      estHoursAvg,
       pa1Hours,
-      status: errs.length === 0 ? 'ok' : 'error',
-      message: errs.length === 0 ? 'ĐẠT chuẩn nguồn KBN-M1 (Z181)' : 'KHÔNG ĐẠT: ' + errs.join(' • ')
+      status,
+      message
     };
   }
 
@@ -258,8 +287,8 @@
         <div class="tool-res-grid">
           <div class="tool-kpi"><span>Dòng rút pin (tại V đo)</span><strong id="resAaPinI">20.0 mA</strong></div>
           <div class="tool-kpi"><span>Dòng pin khi sụt 1,2 V</span><strong id="resAaPin12">24.2 mA</strong></div>
-          <div class="tool-kpi"><span>Thời gian chạy ước tính</span><strong id="resAaHours">110.0 giờ</strong></div>
-          <div class="tool-kpi"><span>Tham chiếu PA1 (TPS61299)</span><strong id="resAaPa1">~18.333 giờ</strong></div>
+          <div class="tool-kpi"><span>Dòng tải LED qua Boost</span><strong id="resAaLedI">11.6 mA</strong></div>
+          <div class="tool-kpi"><span>Thời gian chạy / PA1</span><strong id="resAaHours">110.0 giờ</strong><div id="resAaPa1" style="font-size:11px;color:var(--text-sec);margin-top:2px">PA1: ~18.333 giờ</div></div>
         </div>
         <div class="tool-status" id="resAaStatus">ĐẠT chuẩn nguồn KBN-M1 (Z181)</div>
       </article>
@@ -462,8 +491,10 @@
       });
       document.getElementById('resAaPinI').textContent = r.iPinMa.toFixed(1) + ' mA';
       document.getElementById('resAaPin12').textContent = r.iPinAt12V.toFixed(1) + ' mA';
+      const ledEl = document.getElementById('resAaLedI');
+      if (ledEl) ledEl.textContent = r.iLedMa.toFixed(1) + ' mA';
       document.getElementById('resAaHours').textContent = r.estHours.toFixed(1) + ' giờ';
-      document.getElementById('resAaPa1').textContent = '~' + Math.round(r.pa1Hours).toLocaleString('vi-VN') + ' giờ';
+      document.getElementById('resAaPa1').textContent = 'TB 1,3V: ~' + r.estHoursAvg.toFixed(1) + 'h · PA1: ~' + Math.round(r.pa1Hours).toLocaleString('vi-VN') + 'h';
       const st = document.getElementById('resAaStatus');
       st.textContent = r.message;
       st.className = 'tool-status ' + r.status;
@@ -512,7 +543,8 @@
 
   function bindToolEvents() {
     const pane = document.getElementById('ws-pane-tools');
-    if (!pane) return;
+    if (!pane || pane.dataset.toolsBound === '1') return;
+    pane.dataset.toolsBound = '1';
 
     pane.addEventListener('input', (e) => {
       if (e.target.id === 'tPotMins' && !potTimerId) {
@@ -539,37 +571,60 @@
         return;
       }
       if (e.target.id === 'btn-wake-lock') {
-        toggleWakeLock();
+        if (typeof global.kbnToggleWakeLock === 'function') global.kbnToggleWakeLock();
+        else toggleWakeLock();
         return;
+      }
+      function tickPotClock() {
+        if (!potEndTime) return;
+        const left = Math.max(0, Math.ceil((potEndTime - Date.now()) / 1000));
+        potRemainSec = left;
+        const c = document.getElementById('resPotClock');
+        if (c) c.textContent = formatMmSs(potRemainSec);
+        if (potRemainSec <= 300 && potRemainSec > 0 && !potAlerted5m) {
+          potAlerted5m = true;
+          playBeep(660, 200);
+        }
+        if (potRemainSec === 0) {
+          clearInterval(potTimerId);
+          potTimerId = null;
+          potEndTime = null;
+          const startBtn = document.getElementById('btnPotStart');
+          if (startBtn) startBtn.textContent = 'Hết Pot-Life!';
+          playBeep(980, 450);
+        }
+      }
+      if (!pane.dataset.potVisBound) {
+        pane.dataset.potVisBound = '1';
+        document.addEventListener('visibilitychange', () => {
+          if (document.visibilityState === 'visible' && potEndTime) tickPotClock();
+        });
       }
       if (e.target.id === 'btnPotStart') {
         const btn = e.target;
         if (potTimerId) {
+          tickPotClock();
           clearInterval(potTimerId);
           potTimerId = null;
+          potEndTime = null;
           btn.textContent = 'Tiếp tục';
         } else {
+          if (potRemainSec <= 0) {
+            potAlerted5m = false;
+            const mins = Number(document.getElementById('tPotMins').value) || 30;
+            potRemainSec = Math.max(1, mins) * 60;
+            const c0 = document.getElementById('resPotClock');
+            if (c0) c0.textContent = formatMmSs(potRemainSec);
+          }
+          potEndTime = Date.now() + potRemainSec * 1000;
           btn.textContent = 'Tạm dừng';
-          potTimerId = setInterval(() => {
-            potRemainSec = Math.max(0, potRemainSec - 1);
-            const c = document.getElementById('resPotClock');
-            if (c) c.textContent = formatMmSs(potRemainSec);
-            if (potRemainSec === 300 && !potAlerted5m) {
-              potAlerted5m = true;
-              playBeep(660, 200);
-            }
-            if (potRemainSec === 0) {
-              clearInterval(potTimerId);
-              potTimerId = null;
-              btn.textContent = 'Hết Pot-Life!';
-              playBeep(980, 450);
-            }
-          }, 1000);
+          potTimerId = setInterval(tickPotClock, 500);
         }
         return;
       }
       if (e.target.id === 'btnPotReset') {
         if (potTimerId) { clearInterval(potTimerId); potTimerId = null; }
+        potEndTime = null;
         potAlerted5m = false;
         const mins = Number(document.getElementById('tPotMins').value) || 30;
         potRemainSec = Math.max(1, mins) * 60;

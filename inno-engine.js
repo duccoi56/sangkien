@@ -98,7 +98,8 @@
   function patchActual(id, patch) {
     const map = loadActualMap();
     map[id] = Object.assign(getActual(id), patch);
-    saveActualMap(map);
+    const savedOk = saveActualMap(map);
+    return { _savedOk: savedOk, actual: map[id] };
   }
 
   function getAllInno() {
@@ -114,16 +115,22 @@
 
   // Strict Verified-Only ROI Calculator (Exported for automated testing)
   function computeVerifiedStats(allItems, actualMap) {
+    const items = Array.isArray(allItems) ? allItems : getAllInno();
+    const aMap = actualMap && typeof actualMap === 'object' ? actualMap : loadActualMap();
     let verifiedCount = 0;
+    let withMilestones = 0;
     let totalHoursMonth = 0;
     let totalCostK = 0;
     let totalMonthlyValueK = 0;
     let totalTrials = 0;
 
-    (allItems || []).forEach((item) => {
-      const act = actualMap && actualMap[item.id];
+    items.forEach((item) => {
+      const act = aMap && aMap[item.id];
       if (!act) return;
-      if (Array.isArray(act.trials)) totalTrials += act.trials.length;
+      const hasMs = Array.isArray(act.milestones) && act.milestones.some(Boolean);
+      const hasTr = Array.isArray(act.trials) && act.trials.length > 0;
+      if (hasTr) totalTrials += act.trials.length;
+      if (hasMs || hasTr) withMilestones += 1;
       if (!act.verified) return; // HARD GATE: Never include dimmed refEstimate!
       verifiedCount += 1;
       const freq = Number(act.freq) || 0;
@@ -138,6 +145,8 @@
 
     const paybackMonths = totalMonthlyValueK > 0 ? (totalCostK / totalMonthlyValueK) : null;
     return {
+      totalCount: items.length,
+      withMilestones,
       verifiedCount,
       totalHoursMonth,
       totalCostK,
@@ -155,6 +164,16 @@
     const defText = act.verified && act.defectBefore != null && act.defectAfter != null
       ? (act.defectBefore + '% → ' + act.defectAfter + '%')
       : 'Chưa xác thực thực đo';
+
+    const msList = Array.isArray(act.milestones) && act.milestones.length === 4 ? act.milestones : [false, false, false, false];
+    const msRows = MILESTONE_LABELS.map((lbl, idx) => `<tr><td>${esc(lbl)}</td><td>${msList[idx] ? '<strong>Đã hoàn thành</strong>' : 'Chưa hoàn thành'}</td></tr>`).join('');
+    const totalScore = SCORE_LABELS.reduce((acc, [k]) => acc + (Number(act.scores && act.scores[k]) || 0), 0);
+    const hasScore = SCORE_LABELS.some(([k]) => act.scores && act.scores[k] !== '' && act.scores[k] != null);
+    const scoreRows = SCORE_LABELS.map(([k, lbl]) => `<tr><td>${esc(lbl)} (0–10)</td><td>${act.scores && act.scores[k] !== '' && act.scores[k] != null ? esc(act.scores[k]) : '—'}</td></tr>`).join('');
+    const cleanPhotos = (act.photos || []).map(safePhotoSrc).filter(Boolean);
+    const photosHtml = cleanPhotos.length > 0
+      ? cleanPhotos.map((src, i) => `<div style="display:inline-block;margin:6px 8px 6px 0;text-align:center"><img src="${src}" alt="Ảnh hiện trường ${i + 1}" style="max-width:260px;max-height:200px;border:1px solid #999"><div style="font-size:10.5pt;color:#444">Ảnh ${i + 1}</div></div>`).join('')
+      : '<p style="color:#666;font-style:italic">Chưa có ảnh hiện trường đính kèm.</p>';
 
     const trialsRows = (act.trials || []).length > 0
       ? act.trials.map((t, i) => `<tr><td>${i + 1}</td><td>${esc(t.date)}</td><td>${t.total}</td><td>${t.pass}</td><td>${t.total > 0 ? ((t.pass / t.total) * 100).toFixed(1) + '%' : '—'}</td><td>${esc(t.note)}</td></tr>`).join('')
@@ -206,11 +225,24 @@
     <tr><th>Tỷ lệ lỗi trước → sau</th><td>${esc(defText)}</td></tr>
   </table>
 
-  <h2>6. Nhật ký thử nghiệm thực tế</h2>
+  <h2>6. Tiến độ 4 mốc triển khai &amp; Tự chấm điểm Hội đồng</h2>
+  <table>
+    <thead><tr><th style="width:65%">Mốc triển khai</th><th>Trạng thái</th></tr></thead>
+    <tbody>${msRows}</tbody>
+  </table>
+  <table>
+    <thead><tr><th style="width:65%">Tiêu chí chấm điểm</th><th>Điểm (${hasScore ? totalScore + '/50' : 'Chưa chấm'})</th></tr></thead>
+    <tbody>${scoreRows}</tbody>
+  </table>
+
+  <h2>7. Nhật ký thử nghiệm thực tế</h2>
   <table>
     <thead><tr><th>STT</th><th>Ngày thử</th><th>Số mẫu</th><th>Đạt</th><th>Tỷ lệ đạt</th><th>Ghi chú đo kiểm</th></tr></thead>
     <tbody>${trialsRows}</tbody>
   </table>
+
+  <h2>8. Ảnh hiện trường đính kèm (${cleanPhotos.length})</h2>
+  <div>${photosHtml}</div>
 
   <div class="note">
     <strong>Ghi chú kiểm chứng chuẩn Z181:</strong> Các thông số nền KBN-M1 đối chiếu theo hồ sơ Nhà máy Z181 (AK, STV-380, STV-215, STV-022; ghép ÔNĐ-1M; 1 pin AA 1,2–1,5 VDC ≤ 30 mA ≥ 50 giờ; bước &lt; 0,7 MOA / ±15 MOA; IPX7; TCVN 5273:2007 / ISO 1458:2002).
@@ -219,8 +251,13 @@
 </html>`;
   }
 
+  function safePhotoSrc(src) {
+    return typeof src === 'string' && /^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(src) ? src : '';
+  }
+
   function downloadBlob(filename, content, mime) {
-    const blob = new Blob(['\ufeff' + content], { type: mime });
+    const isJson = String(mime || '').toLowerCase().includes('json');
+    const blob = new Blob([isJson ? content : ('\ufeff' + content)], { type: mime });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -251,6 +288,51 @@
     reader.readAsDataURL(file);
   }
 
+  function isCustomInno(item) {
+    return !!(item && (item.isCustom || String(item.id || '').startsWith('u_')));
+  }
+
+  function buildInnoListHtml(all, actMap, q) {
+    const filtered = all.filter((item) => {
+      const act = actMap[item.id];
+      if (activeTier === '1' && item.tier !== 1) return false;
+      if (activeTier === '2' && item.tier !== 2) return false;
+      if (activeTier === 'verified' && !(act && act.verified)) return false;
+      if (activeDomain !== 'Tất cả' && item.domain !== activeDomain) return false;
+      if (!q) return true;
+      const hay = (item.title + ' ' + item.domain + ' ' + item.pathTag + ' ' + item.problem + ' ' + (item.partIds || []).join(' ')).toLowerCase();
+      return hay.includes(q);
+    });
+    return `
+      <div class="fmea-count-line">Hiển thị <strong>${filtered.length}</strong> / ${all.length} sáng kiến</div>
+      <div class="ws-card">
+        ${filtered.length === 0 ? '<div class="ws-row"><div class="ws-row-meta">Chưa có sáng kiến nào khớp bộ lọc.</div></div>' : filtered.map((item) => {
+          const act = actMap[item.id];
+          const isVer = !!(act && act.verified);
+          const ref = item.refEstimate;
+          const refHint = !isVer && ref
+            ? `<div class="inno-ref-dim">Tham khảo v9 (chưa đo thật): ~${ref.costK}k · ${ref.defectBefore}%→${ref.defectAfter}%</div>`
+            : (isVer ? `<div class="inno-actual-line">Thực đo: Chi phí ${act.costK != null ? act.costK + 'k' : '—'} · ${act.freq && act.mins ? ((act.freq * act.mins) / 60).toFixed(1) + 'h/tháng' : 'Chưa nhập giờ'}</div>` : '');
+          return `
+            <div class="ws-row fmea-item-row" data-open-inno="${esc(item.id)}" role="button" tabindex="0">
+              <div class="ws-row-main">
+                <div class="fmea-meta-top">
+                  <span class="inno-tier-badge t${item.tier}">${esc(item.pathTag)}</span>
+                  <span class="fmea-dom">${esc(item.domain)}</span>
+                  ${isVer ? '<span class="ws-pill verified">Đã xác thực</span>' : '<span class="inno-unver-pill">Chờ số đo thật</span>'}${item.needsGlueVerify ? '<span class="ws-pill needs-test">Chờ xác minh dán keo</span>' : ''}
+                </div>
+                <div class="ws-row-title">${esc(item.title)}</div>
+                ${refHint}
+                <div class="fmea-tags-row">${(item.partIds || []).slice(0, 3).map((pid) => `<button type="button" class="fmea-part-tag kbn-part-btn" data-part-sheet="${esc(pid)}" title="Chạm xem chi tiết 3D / FMEA / Sáng kiến">${pid.toUpperCase()}</button>`).join('')}</div>
+              </div>
+              ${isCustomInno(item) ? `<button type="button" class="tool-toggle-btn" data-del-inno="${esc(item.id)}" aria-label="Xóa sáng kiến" style="margin-right:6px;padding:4px 8px;font-size:12px">Xóa</button>` : ''}
+              <span class="fmea-chevron">›</span>
+            </div>
+          `;
+        }).join('')}
+      </div>`;
+  }
+
   function renderInnoPane() {
     const host = document.getElementById('ws-pane-inno');
     if (!host) return;
@@ -263,17 +345,6 @@
       host.innerHTML = renderInnoDetailHtml(selected, getActual(selected.id));
       return;
     }
-
-    const filtered = all.filter((item) => {
-      const act = actMap[item.id];
-      if (activeTier === '1' && item.tier !== 1) return false;
-      if (activeTier === '2' && item.tier !== 2) return false;
-      if (activeTier === 'verified' && !(act && act.verified)) return false;
-      if (activeDomain !== 'Tất cả' && item.domain !== activeDomain) return false;
-      if (!q) return true;
-      const hay = (item.title + ' ' + item.domain + ' ' + item.pathTag + ' ' + item.problem + ' ' + (item.partIds || []).join(' ')).toLowerCase();
-      return hay.includes(q);
-    });
 
     const verifiedCount = all.filter((x) => actMap[x.id] && actMap[x.id].verified).length;
     const t1Count = all.filter((x) => x.tier === 1).length;
@@ -288,11 +359,12 @@
           <button type="button" class="ws-seg-item${activeTier === 'all' ? ' active' : ''}" data-inno-tier="all">Tất cả (${all.length})</button>
           <button type="button" class="ws-seg-item${activeTier === '1' ? ' active' : ''}" data-inno-tier="1">Tầng 1 (${t1Count})</button>
           <button type="button" class="ws-seg-item${activeTier === '2' ? ' active' : ''}" data-inno-tier="2">Tầng 2 (${t2Count})</button>
+          <button type="button" class="ws-seg-item${activeTier === 'verified' ? ' active' : ''}" data-inno-tier="verified">Đã đo (${verifiedCount})</button>
         </div>
       </div>
 
       ${(() => {
-        const st = computeVerifiedStats();
+        const st = computeVerifiedStats(all, actMap);
         const pctVer = st.totalCount ? Math.round((st.verifiedCount / st.totalCount) * 100) : 0;
         const pctMs = st.totalCount ? Math.round((st.withMilestones / st.totalCount) * 100) : 0;
         const shopOn = document.body.classList.contains('shop-mode');
@@ -321,32 +393,7 @@
         ${DOMAINS.map((d) => `<button type="button" class="ws-filter-btn${d === activeDomain ? ' active' : ''}" data-inno-domain="${esc(d)}">${esc(d)}</button>`).join('')}
       </div>
 
-      <div class="fmea-count-line">Hiển thị <strong>${filtered.length}</strong> / ${all.length} sáng kiến</div>
-      <div class="ws-card">
-        ${filtered.length === 0 ? '<div class="ws-row"><div class="ws-row-meta">Chưa có sáng kiến nào khớp bộ lọc.</div></div>' : filtered.map((item) => {
-          const act = actMap[item.id];
-          const isVer = !!(act && act.verified);
-          const ref = item.refEstimate;
-          const refHint = !isVer && ref
-            ? `<div class="inno-ref-dim">Tham khảo v9 (chưa đo thật): ~${ref.costK}k · ${ref.defectBefore}%→${ref.defectAfter}%</div>`
-            : (isVer ? `<div class="inno-actual-line">Thực đo: Chi phí ${act.costK != null ? act.costK + 'k' : '—'} · ${act.freq && act.mins ? ((act.freq * act.mins) / 60).toFixed(1) + 'h/tháng' : 'Chưa nhập giờ'}</div>` : '');
-          return `
-            <div class="ws-row fmea-item-row" data-open-inno="${esc(item.id)}" role="button" tabindex="0">
-              <div class="ws-row-main">
-                <div class="fmea-meta-top">
-                  <span class="inno-tier-badge t${item.tier}">${esc(item.pathTag)}</span>
-                  <span class="fmea-dom">${esc(item.domain)}</span>
-                  ${isVer ? '<span class="ws-pill verified">Đã xác thực</span>' : '<span class="inno-unver-pill">Chờ số đo thật</span>'}${item.needsGlueVerify ? '<span class="ws-pill needs-test">Chờ xác minh dán keo</span>' : ''}
-                </div>
-                <div class="ws-row-title">${esc(item.title)}</div>
-                ${refHint}
-                <div class="fmea-tags-row">${(item.partIds || []).slice(0, 3).map((pid) => `<button type="button" class="fmea-part-tag kbn-part-btn" data-part-sheet="${esc(pid)}" title="Chạm xem chi tiết 3D / FMEA / Sáng kiến">${pid.toUpperCase()}</button>`).join('')}</div>
-              </div>
-              <span class="fmea-chevron">›</span>
-            </div>
-          `;
-        }).join('')}
-      </div>
+      <div id="inno-results-body">${buildInnoListHtml(all, actMap, q)}</div>
     `;
   }
 
@@ -363,7 +410,8 @@
     return `
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap">
         <button type="button" class="tool-toggle-btn" id="btn-inno-back">‹ Danh sách sáng kiến</button>
-        <div style="display:flex;gap:6px">
+        <div style="display:flex;gap:6px;flex-wrap:wrap">
+          ${isCustomInno(item) ? `<button type="button" class="tool-toggle-btn" data-del-inno="${esc(item.id)}">Xóa</button>` : ''}
           <button type="button" class="tool-toggle-btn primary" id="btn-export-word">Xuất Word (.doc)</button>
           <button type="button" class="tool-toggle-btn" id="btn-copy-brief">Sao chép</button>
         </div>
@@ -411,7 +459,7 @@
       <!-- Milestones & Council Score -->
       <article class="tool-card">
         <div class="tool-num">Tiến độ &amp; Tự chấm điểm Hội đồng</div>
-        <h3 class="tool-h" style="margin-bottom:10px">4 Mốc Triển Khai &amp; Điểm Tiêu Chí (${hasScore ? totalScore + '/50' : 'Chưa chấm'})</h3>
+        <h3 class="tool-h" id="inno-score-heading" style="margin-bottom:10px">4 Mốc Triển Khai &amp; Điểm Tiêu Chí (${hasScore ? totalScore + '/50' : 'Chưa chấm'})</h3>
         <div class="inno-ms-list">
           ${MILESTONE_LABELS.map((lbl, idx) => `
             <label class="inno-ms-item">
@@ -459,9 +507,12 @@
             `).join('')}
           </div>
         ` : '<div class="inno-ref-dim" style="margin-bottom:8px">Chưa có đợt thử nghiệm nào được ghi nhận.</div>'}
-        ${act.photos.length > 0 ? `
+        ${act.photos.filter(safePhotoSrc).length > 0 ? `
           <div class="inno-photo-grid">
-            ${act.photos.map((src, i) => `<div class="inno-photo-wrap"><img src="${src}" alt="Ảnh hiện trường ${i + 1}"><button type="button" class="inno-photo-del" data-del-photo="${i}" aria-label="Xóa ảnh">×</button></div>`).join('')}
+            ${act.photos.map((src, i) => {
+              const clean = safePhotoSrc(src);
+              return clean ? `<div class="inno-photo-wrap"><img src="${clean}" alt="Ảnh hiện trường ${i + 1}"><button type="button" class="inno-photo-del" data-del-photo="${i}" aria-label="Xóa ảnh">×</button></div>` : '';
+            }).join('')}
           </div>
         ` : ''}
       </article>
@@ -580,16 +631,21 @@
       innoPane.addEventListener('input', (e) => {
         if (e.target.id === 'inno-search-input') {
           searchQuery = e.target.value;
-          const pos = e.target.selectionStart;
-          renderInnoPane();
-          const inp = document.getElementById('inno-search-input');
-          if (inp) { inp.focus(); try { inp.setSelectionRange(pos, pos); } catch (err) {} }
+          const box = document.getElementById('inno-results-body');
+          if (box) box.innerHTML = buildInnoListHtml(getAllInno(), loadActualMap(), searchQuery.trim().toLowerCase());
+          else renderInnoPane();
           return;
         }
         if (e.target.dataset.scoreKey && selectedId) {
           const act = getActual(selectedId);
           act.scores[e.target.dataset.scoreKey] = e.target.value === '' ? '' : Math.min(10, Math.max(0, Number(e.target.value)));
           patchActual(selectedId, { scores: act.scores });
+          const sh = document.getElementById('inno-score-heading');
+          if (sh) {
+            const tot = SCORE_LABELS.reduce((acc, [k]) => acc + (Number(act.scores[k]) || 0), 0);
+            const has = SCORE_LABELS.some(([k]) => act.scores[k] !== '' && act.scores[k] != null);
+            sh.textContent = '4 Mốc Triển Khai & Điểm Tiêu Chí (' + (has ? tot + '/50' : 'Chưa chấm') + ')';
+          }
         }
       });
 
@@ -598,10 +654,13 @@
           const act = getActual(selectedId);
           act.milestones[Number(e.target.dataset.msIdx)] = !!e.target.checked;
           patchActual(selectedId, { milestones: act.milestones });
+          renderStatsPane();
           return;
         }
         if (e.target.id === 'inno-photo-input' && selectedId && e.target.files && e.target.files[0]) {
-          compressPhoto(e.target.files[0], (dataUrl) => {
+          const file = e.target.files[0];
+          e.target.value = '';
+          compressPhoto(file, (dataUrl) => {
             const act = getActual(selectedId);
             act.photos.push(dataUrl);
             patchActual(selectedId, { photos: act.photos.slice(-6) });
@@ -610,11 +669,35 @@
         }
       });
 
+      innoPane.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          const openRow = e.target.closest('[data-open-inno]');
+          if (openRow && !e.target.closest('.kbn-part-btn')) {
+            e.preventDefault();
+            selectedId = openRow.dataset.openInno;
+            renderInnoPane();
+          }
+        }
+      });
+
       innoPane.addEventListener('click', (e) => {
         const tBtn = e.target.closest('[data-inno-tier]');
         if (tBtn) { activeTier = tBtn.dataset.innoTier; renderInnoPane(); return; }
         const dBtn = e.target.closest('[data-inno-domain]');
         if (dBtn) { activeDomain = dBtn.dataset.innoDomain; renderInnoPane(); return; }
+        const delInnoBtn = e.target.closest('[data-del-inno]');
+        if (delInnoBtn) {
+          e.stopPropagation();
+          const delId = delInnoBtn.dataset.delInno;
+          saveCustomInno(loadCustomInno().filter((x) => x.id !== delId));
+          const map = loadActualMap();
+          if (map[delId]) { delete map[delId]; saveActualMap(map); }
+          if (selectedId === delId) selectedId = null;
+          if (global.kbnShowToast) global.kbnShowToast('Đã xóa sáng kiến tự thêm');
+          renderInnoPane();
+          renderStatsPane();
+          return;
+        }
         if (e.target.closest('.kbn-part-btn')) return;
       const openRow = e.target.closest('[data-open-inno]');
         if (openRow) { selectedId = openRow.dataset.openInno; renderInnoPane(); return; }
@@ -646,14 +729,26 @@
             if (maxVal != null) clamped = Math.min(maxVal, clamped);
             return clamped;
           };
+          const costK = valOrNull('actCostK', 0);
+          const hourRateK = valOrNull('actRateK', 0);
+          const freq = valOrNull('actFreq', 0);
+          const mins = valOrNull('actMins', 0);
+          const defectBefore = valOrNull('actDefBefore', 0, 100);
+          const defectAfter = valOrNull('actDefAfter', 0, 100);
+          if ([costK, hourRateK, freq, mins, defectBefore, defectAfter].every((x) => x == null)) {
+            if (global.kbnShowToast) global.kbnShowToast('Vui lòng nhập ít nhất 1 chỉ số đo thực tế trước khi xác nhận');
+            const firstInp = document.getElementById('actCostK');
+            if (firstInp) firstInp.focus();
+            return;
+          }
           const saved = patchActual(selectedId, {
             verified: true,
-            costK: valOrNull('actCostK', 0),
-            hourRateK: valOrNull('actRateK', 0),
-            freq: valOrNull('actFreq', 0),
-            mins: valOrNull('actMins', 0),
-            defectBefore: valOrNull('actDefBefore', 0, 100),
-            defectAfter: valOrNull('actDefAfter', 0, 100)
+            costK,
+            hourRateK,
+            freq,
+            mins,
+            defectBefore,
+            defectAfter
           });
           if (saved && saved._savedOk !== false && global.kbnShowToast) {
             global.kbnShowToast('Đã lưu & xác nhận số liệu thực đo');
@@ -669,10 +764,17 @@
           return;
         }
         if (e.target.id === 'btn-add-trial' && selectedId) {
-          const total = Math.max(1, Number(document.getElementById('trTotal').value) || 0);
-          const pass = Math.min(total, Math.max(0, Number(document.getElementById('trPass').value) || 0));
+          const totalEl = document.getElementById('trTotal');
+          const rawTotal = Number(totalEl ? totalEl.value : '');
+          if (!Number.isFinite(rawTotal) || rawTotal < 1) {
+            if (global.kbnShowToast) global.kbnShowToast('Vui lòng nhập Số mẫu thử (≥ 1)');
+            if (totalEl) totalEl.focus();
+            return;
+          }
+          const total = Math.round(rawTotal);
+          const rawPass = Number(document.getElementById('trPass').value);
+          const pass = Math.min(total, Math.max(0, Number.isFinite(rawPass) ? Math.round(rawPass) : 0));
           const note = (document.getElementById('trNote').value || '').trim() || 'Đo kiểm tại phân xưởng';
-          if (!total) return;
           const act = getActual(selectedId);
           act.trials.push({ date: new Date().toLocaleDateString('vi-VN'), total, pass, note });
           patchActual(selectedId, { trials: act.trials });
@@ -740,7 +842,15 @@
               if (!obj || typeof obj !== 'object' || Array.isArray(obj)) {
                 throw new Error('Invalid backup root');
               }
-              if (obj.actuals && typeof obj.actuals === 'object' && !Array.isArray(obj.actuals)) saveActualMap(obj.actuals);
+              if (obj.actuals && typeof obj.actuals === 'object' && !Array.isArray(obj.actuals)) {
+                Object.keys(obj.actuals).forEach((k) => {
+                  const rec = obj.actuals[k];
+                  if (rec && Array.isArray(rec.photos)) {
+                    rec.photos = rec.photos.filter(safePhotoSrc).slice(-6);
+                  }
+                });
+                saveActualMap(obj.actuals);
+              }
               if (Array.isArray(obj.customInno)) saveCustomInno(obj.customInno);
               if (Array.isArray(obj.customFmea)) {
                 try { localStorage.setItem(CUSTOM_FMEA_KEY, JSON.stringify(obj.customFmea)); } catch (e) {}
@@ -755,7 +865,9 @@
               if (msg) msg.textContent = 'Tệp JSON không hợp lệ.';
             }
           };
-          reader.readAsText(e.target.files[0]);
+          const file = e.target.files[0];
+          e.target.value = '';
+          reader.readAsText(file);
         }
       });
     }
@@ -766,8 +878,13 @@
         if (m) { m.classList.remove('open'); m.setAttribute('aria-hidden', 'true'); }
       }
       if (e.target.id === 'btn-save-new-inno') {
-        const title = (document.getElementById('newInnoTitle').value || '').trim();
-        if (!title) return;
+        const titleInp = document.getElementById('newInnoTitle');
+        const title = (titleInp ? titleInp.value : '').trim();
+        if (!title) {
+          if (global.kbnShowToast) global.kbnShowToast('Vui lòng nhập tên sáng kiến mới');
+          if (titleInp) titleInp.focus();
+          return;
+        }
         const tier = Number(document.getElementById('newInnoTier').value) === 1 ? 1 : 2;
         const domain = document.getElementById('newInnoDomain').value;
         const partId = document.getElementById('newInnoPart').value;
@@ -776,6 +893,7 @@
         const list = loadCustomInno();
         list.unshift({
           id: 'u_' + Date.now(),
+          isCustom: true,
           tier,
           pathTag: tier === 1 ? 'Thiết kế tự đề xuất' : 'Đồ gá tự đề xuất',
           title,

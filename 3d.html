@@ -1457,7 +1457,7 @@
 
         // 04. Vỏ – Thân & nắp (7) — Thân chính stays anchored; covers/caps slide cleanly away
         { id: "p24", sub: "04", name: "Thân chính", upgrade: "Giữ ở M1A · Ống trụ CNC 7075-T6 ở M2", desc: "Khung vỏ hợp kim nhôm CNC liền khối gồm chụp quang học loe lõm (3 rãnh chéo + 2 tam giác bo góc mỗi bên), khoang cơ khí đáy kín nước và 2 ống trước đúc liền khối.", ex1: [0, 0, 0], ex2: [0, 0, 0] },
-        { id: "p25", sub: "04", name: "Cụm kẹp ray", upgrade: "Vấu chống giật 5,20 mm liền khối (~2,0 Nm)", desc: "Cụm nắp đáy kiêm ngàm kẹp chuẩn Ray Picatinny 21,2 mm (MIL-STD-1913) kèm chốt ngang inox bên trái và núm vặn siết nhanh có rãnh bên phải.", ex1: [0, -0.98, 0], ex2: [0, -0.65, 0] },
+        { id: "p25", sub: "04", name: "Cụm kẹp ray", upgrade: "Vấu chống giật 5,20 mm liền khối (~2,0 Nm)", desc: "Cụm nắp đáy kiêm ngàm kẹp chuẩn Ray Picatinny 21,2 mm (MIL-STD-1913) gá trên AK, STV-380, STV-215, STV-022 kèm chốt ngang inox bên trái và núm vặn siết nhanh có rãnh bên phải.", ex1: [0, -0.98, 0], ex2: [0, -0.65, 0] },
         { id: "p26", sub: "04", name: "Ống lót pin", upgrade: "Giữ chuẩn 01 pin AA 1,5V quân nhu", desc: "Ống trụ trơn lót bên trong khoang pin phía trước bên phải, cách điện và chống rung ngang cho viên pin AA.", ex1: [1.35, 0, 0.35], ex2: [0.95, 0, 0.35] },
         { id: "p27", sub: "04", name: "Nắp trên", upgrade: "Loại bỏ ở vỏ ống nguyên khối M2", desc: "Tấm nắp đỉnh bát giác vát cạnh có 4 gân nổi ngang và 6 vít lục giác chìm đậy kín khoang quang học phía trên chụp kính.", ex1: [-0.35, 1.38, 0], ex2: [-0.25, 0.85, 0] },
         { id: "p28", sub: "04", name: "Nắp pin", upgrade: "O-ring kép đạt kín sâu ≥ 25 m (M2)", desc: "Nắp vặn 6 rãnh lõm khía nhám kim cương kèm vòng O-ring chỉ vàng và dây giữ cao su ở đầu ống pin AA phía trước bên phải (IPX7).", ex1: [1.85, 0, 0.35], ex2: [1.45, 0, 0.35] },
@@ -1522,6 +1522,17 @@
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.14;
       container.appendChild(renderer.domElement);
+
+      renderer.domElement.addEventListener("webglcontextlost", (ev) => {
+        ev.preventDefault();
+        announceSR("Ngữ cảnh đồ họa 3D tạm ngắt — đang khôi phục tự động...");
+      }, false);
+      renderer.domElement.addEventListener("webglcontextrestored", () => {
+        renderer.setPixelRatio(HIGH_DPR);
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        updateMaterialsVisual();
+        requestRender();
+      }, false);
 
       const MAX_ANISO = Math.min(renderer.capabilities.getMaxAnisotropy ? renderer.capabilities.getMaxAnisotropy() : 4, 8);
 
@@ -4417,6 +4428,11 @@
           STATE.filterSub = "all";
           document.querySelectorAll(".sub-pill").forEach((b) => b.classList.toggle("active", b.dataset.sub === "all"));
           STATE.hiddenIds.delete(msg.partId);
+          if (msg.xray === true && !STATE.xray) {
+            STATE.xray = true;
+            const xBtn = document.getElementById("btn-xray");
+            if (xBtn) { xBtn.classList.add("active"); xBtn.setAttribute("aria-pressed", "true"); }
+          }
           updateHiddenUI();
           selectPart(msg.partId);
         } else if (msg.action === "heatmap" && msg.mode) {

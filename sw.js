@@ -1,9 +1,9 @@
 /**
- * KBN-M1 Unified Offline iOS PWA Service Worker (v11)
+ * KBN-M1 Unified Offline iOS PWA Service Worker (v16)
  * - Fixed CRITICAL CDN version mismatch so Chart.js (4.4.1) & Three.js (0.146.0) work 100% offline.
- * - Network-First with cache: 'no-store' for HTML/JS to prevent stale UI on GitHub Pages / iOS PWA.
+ * - Network-First with cache: 'no-store' for HTML/JS; safe offline fallback (HTML only for navigations).
  */
-const CACHE_NAME = 'kbn-m1-unified-pwa-v14';
+const CACHE_NAME = 'kbn-m1-unified-pwa-v16';
 
 const LOCAL_ASSETS = [
   './',
@@ -66,13 +66,13 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
         }
         return res;
-      }).catch(() => caches.match(req).then((c) => c || caches.match('./index.html')))
+      }).catch(() => caches.match(req, { ignoreSearch: true }).then((c) => c || (req.mode === 'navigate' ? caches.match('./index.html') : new Response('', { status: 503, statusText: 'Offline' }))))
     );
     return;
   }
 
   event.respondWith(
-    caches.match(req).then((cached) => {
+    caches.match(req, { ignoreSearch: true }).then((cached) => {
       if (cached) return cached;
       return fetch(req).then((res) => {
         if (res && (res.ok || res.type === 'opaque')) {
@@ -80,7 +80,7 @@ self.addEventListener('fetch', (event) => {
           caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
         }
         return res;
-      }).catch(() => caches.match('./index.html'));
+      }).catch(() => new Response('', { status: 503, statusText: 'Offline' }));
     })
   );
 });

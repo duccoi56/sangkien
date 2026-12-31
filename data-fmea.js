@@ -118,7 +118,7 @@
         "p23"
       ],
       "mechKey": "kbn_mech_sliders",
-      "needsGlueVerify": false
+      "needsGlueVerify": true
     },
     {
       "id": "k4",
@@ -147,15 +147,7 @@
           "noResult": "Kiểm tra lỗ rỗ vi mô trên phôi đúc/gia công Thân chính và mặt lắp Cụm nắp đáy."
         }
       ],
-      "partIds": [
-        "p01",
-        "p04",
-        "p21",
-        "p27",
-        "p28",
-        "p05",
-        "p25"
-      ],
+      "partIds": ["p01", "p04", "p21", "p27", "p28", "p05", "p25", "p24", "p29", "p18"],
       "mechKey": "kbn_optics_30m",
       "needsGlueVerify": false
     },
@@ -767,7 +759,7 @@
         "p01"
       ],
       "mechKey": "kbn_optics_30m",
-      "needsGlueVerify": false
+      "needsGlueVerify": true
     },
     {
       "id": "k24",
@@ -994,13 +986,7 @@
           "noResult": "Chuyển kiểm tra rò vi mô qua Trục tầm hướng (FMEA #12) hoặc Nắp pin / Nắp chuyển mạch."
         }
       ],
-      "partIds": [
-        "p27",
-        "p04",
-        "p25",
-        "p21",
-        "p05"
-      ],
+      "partIds": ["p27", "p04", "p25", "p21", "p05", "p24"],
       "mechKey": "kbn_ipx7_housing",
       "needsGlueVerify": false
     },
@@ -1544,10 +1530,10 @@
     "elec_power": {
       "title": "Mạch nguồn LED, Dòng rò tĩnh (Standby Drain) & Điện trở tiếp xúc pin",
       "formula": "T_pin (giờ) = Dung lượng (mAh) / (I_hoạt động + I_rò)",
-      "whyProblem": "Chỉ cần một vết cặn nhựa thông hút ẩm gây dòng rò 50µA cũng đủ rút cạn viên pin cúc áo CR2032 trong vài tháng chờ; tương tự, lò xo pin bị oxy hóa tăng điện trở tiếp xúc làm sụt áp mạnh ở nấc sáng cao.",
+      "whyProblem": "Chỉ cần cặn nhựa thông hút ẩm gây dòng rò nền hoặc lò xo Mạch cực dương (p10) / Ống lót pin (p26) bị oxy hóa làm tăng điện trở tiếp xúc, điện áp đầu vào 01 pin AA (1,2–1,5 VDC) sẽ sụt mạnh trước mạch nâng áp Boost — khiến dòng rút pin vọt vượt 30 mA và hụt thời gian chạy (< 50 giờ).",
       "whySolution": "Test 100% dòng tĩnh và đủ các nấc sáng bằng bộ pogo-pin trước lắp vỏ, chạy rà mạch rời 20 bo cùng lúc, bảo quản lò xo chống oxy hóa và đo tiếp xúc 4 dây giúp tuổi thọ pin đạt chuẩn thiết kế.",
       "caption": "Sơ đồ mạch nguồn LED: Nhánh rò flux & oxy hóa lò xo (Trái) vs. Mạch sạch & kiểm dòng tĩnh (Phải)",
-      "svg": "<svg viewBox=\"0 0 640 190\" width=\"100%\" style=\"display:block;\">\n            <rect x=\"10\" y=\"10\" width=\"295\" height=\"170\" rx=\"8\" fill=\"#131922\" stroke=\"#3b2626\"/>\n            <text x=\"157\" y=\"29\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"11.5\" font-weight=\"700\">TRƯỚC: Dòng rò bề mặt & sụt áp lò xo</text>\n            <rect x=\"35\" y=\"74\" width=\"44\" height=\"52\" rx=\"4\" fill=\"#334155\" stroke=\"#94a3b8\"/>\n            <text x=\"57\" y=\"104\" text-anchor=\"middle\" fill=\"#e2e8f0\" font-size=\"10\">3V Pin</text>\n            <line x1=\"79\" y1=\"88\" x2=\"245\" y2=\"88\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n            <line x1=\"79\" y1=\"114\" x2=\"245\" y2=\"114\" stroke=\"#64748b\" stroke-width=\"2\"/>\n            <rect x=\"125\" y=\"88\" width=\"24\" height=\"26\" fill=\"#ef4444\" fill-opacity=\"0.35\" stroke=\"#ef4444\" stroke-dasharray=\"3 2\"/>\n            <text x=\"137\" y=\"138\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"9.5\">I_rò (Flux ẩm)</text>\n            <circle cx=\"245\" cy=\"101\" r=\"14\" fill=\"#ef4444\" fill-opacity=\"0.3\" stroke=\"#ef4444\"/>\n            <text x=\"245\" y=\"105\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"9.5\">LED</text>\n            <text x=\"157\" y=\"168\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"10\">Tự xả hết pin khi lưu kho • Sáng yếu</text>\n\n            <rect x=\"335\" y=\"10\" width=\"295\" height=\"170\" rx=\"8\" fill=\"#131922\" stroke=\"#1e463a\"/>\n            <text x=\"482\" y=\"29\" text-anchor=\"middle\" fill=\"#34d399\" font-size=\"11.5\" font-weight=\"700\">SAU: Test pogo-pin 100% • I_rò &lt; 1µA</text>\n            <rect x=\"360\" y=\"74\" width=\"44\" height=\"52\" rx=\"4\" fill=\"#1e293b\" stroke=\"#34d399\"/>\n            <text x=\"382\" y=\"104\" text-anchor=\"middle\" fill=\"#6ee7b7\" font-size=\"10\">3V Pin</text>\n            <line x1=\"404\" y1=\"88\" x2=\"570\" y2=\"88\" stroke=\"#34d399\" stroke-width=\"2.2\"/>\n            <line x1=\"404\" y1=\"114\" x2=\"570\" y2=\"114\" stroke=\"#64748b\" stroke-width=\"2\"/>\n            <rect x=\"448\" y=\"76\" width=\"68\" height=\"24\" rx=\"4\" fill=\"#0f172a\" stroke=\"#22d3ee\"/>\n            <text x=\"482\" y=\"92\" text-anchor=\"middle\" fill=\"#67e8f9\" font-size=\"9.5\" font-weight=\"700\">Đo µA / mΩ</text>\n            <circle cx=\"570\" cy=\"101\" r=\"14\" fill=\"#10b981\" fill-opacity=\"0.3\" stroke=\"#34d399\"/>\n            <text x=\"570\" y=\"105\" text-anchor=\"middle\" fill=\"#6ee7b7\" font-size=\"9.5\">LED</text>\n            <text x=\"482\" y=\"168\" text-anchor=\"middle\" fill=\"#6ee7b7\" font-size=\"10\">Đạt chuẩn tuổi thọ pin & độ sáng đồng đều</text>\n          </svg>"
+      "svg": "<svg viewBox=\"0 0 640 190\" width=\"100%\" style=\"display:block;\">\n            <rect x=\"10\" y=\"10\" width=\"295\" height=\"170\" rx=\"8\" fill=\"#131922\" stroke=\"#3b2626\"/>\n            <text x=\"157\" y=\"29\" text-anchor=\"middle\" fill=\"#f87171\" font-size=\"11.5\" font-weight=\"700\">TRƯỚC: Dòng rò bề mặt & sụt áp lò xo</text>\n            <rect x=\"35\" y=\"74\" width=\"44\" height=\"52\" rx=\"4\" fill=\"#334155\" stroke=\"#94a3b8\"/>\n            <text x=\"57\" y=\"104\" text-anchor=\"middle\" fill=\"#e2e8f0\" font-size=\"10\">1,5V AA</text>\n            <line x1=\"79\" y1=\"88\" x2=\"245\" y2=\"88\" stroke=\"#f59e0b\" stroke-width=\"2\"/>\n            <line x1=\"79\" y1=\"114\" x2=\"245\" y2=\"114\" stroke=\"#64748b\" stroke-width=\"2\"/>\n            <rect x=\"125\" y=\"88\" width=\"24\" height=\"26\" fill=\"#ef4444\" fill-opacity=\"0.35\" stroke=\"#ef4444\" stroke-dasharray=\"3 2\"/>\n            <text x=\"137\" y=\"138\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"9.5\">I_rò (Flux ẩm)</text>\n            <circle cx=\"245\" cy=\"101\" r=\"14\" fill=\"#ef4444\" fill-opacity=\"0.3\" stroke=\"#ef4444\"/>\n            <text x=\"245\" y=\"105\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"9.5\">LED</text>\n            <text x=\"157\" y=\"168\" text-anchor=\"middle\" fill=\"#fca5a5\" font-size=\"10\">Tự xả hết pin khi lưu kho • Sáng yếu</text>\n\n            <rect x=\"335\" y=\"10\" width=\"295\" height=\"170\" rx=\"8\" fill=\"#131922\" stroke=\"#1e463a\"/>\n            <text x=\"482\" y=\"29\" text-anchor=\"middle\" fill=\"#34d399\" font-size=\"11.5\" font-weight=\"700\">SAU: Test pogo-pin 100% • I_rò &lt; 1µA</text>\n            <rect x=\"360\" y=\"74\" width=\"44\" height=\"52\" rx=\"4\" fill=\"#1e293b\" stroke=\"#34d399\"/>\n            <text x=\"382\" y=\"104\" text-anchor=\"middle\" fill=\"#6ee7b7\" font-size=\"10\">1,5V AA</text>\n            <line x1=\"404\" y1=\"88\" x2=\"570\" y2=\"88\" stroke=\"#34d399\" stroke-width=\"2.2\"/>\n            <line x1=\"404\" y1=\"114\" x2=\"570\" y2=\"114\" stroke=\"#64748b\" stroke-width=\"2\"/>\n            <rect x=\"448\" y=\"76\" width=\"68\" height=\"24\" rx=\"4\" fill=\"#0f172a\" stroke=\"#22d3ee\"/>\n            <text x=\"482\" y=\"92\" text-anchor=\"middle\" fill=\"#67e8f9\" font-size=\"9.5\" font-weight=\"700\">Đo µA / mΩ</text>\n            <circle cx=\"570\" cy=\"101\" r=\"14\" fill=\"#10b981\" fill-opacity=\"0.3\" stroke=\"#34d399\"/>\n            <text x=\"570\" y=\"105\" text-anchor=\"middle\" fill=\"#6ee7b7\" font-size=\"9.5\">LED</text>\n            <text x=\"482\" y=\"168\" text-anchor=\"middle\" fill=\"#6ee7b7\" font-size=\"10\">Đạt chuẩn tuổi thọ pin & độ sáng đồng đều</text>\n          </svg>"
     },
     "kcs_env": {
       "title": "Độ tin cậy môi trường: Rung xóc chống cộng hưởng & Cân bằng nhiệt",

@@ -67,11 +67,7 @@
     "pathTag": "PA2 · KBN-M2",
     "title": "Tái thiết kế Thân ống liền khối CNC hợp kim nhôm 7075-T6 (< 200 g) chống nước ≥ 25 m",
     "domain": "Cơ khí & Làm kín",
-    "partIds": [
-      "p24",
-      "p25",
-      "p27"
-    ],
+    "partIds": ["p24", "p25", "p27", "p29"],
     "problem": "Thân vỏ ghép nhiều nắp rời (Nắp trên p27, Cụm nắp đáy p25, Nắp chuyển mạch p29) làm tăng khối lượng (~0,4 kg có pin) và tạo nhiều đường gioăng dễ suy giảm độ kín IPX7 theo thời gian.",
     "solution": "Chuyển sang kết cấu thân ống liền khối gia công CNC từ hợp kim nhôm hàng không 7075-T6 mạ anod cứng, giảm khối lượng toàn kính xuống < 200 g và nâng khả năng chịu áp suất nước lên ≥ 25 m.",
     "risk": "Đòi hỏi lập trình CNC 5 trục, đầu tư đồ gá gia công mới và kiểm soát chi phí loạt nhỏ (TRL cần nâng dần trong 18–24 tháng).",
@@ -103,12 +99,7 @@
     "pathTag": "PA2 · KBN-M2",
     "title": "Chuyển cơ cấu chỉnh sang cụm phát giá xoay (Pivoting Emitter) ±50 MOA chống sốc 500 g",
     "domain": "Quang học & Chuẩn trực",
-    "partIds": [
-      "p07",
-      "p13",
-      "p18",
-      "p26"
-    ],
+    "partIds": ["p07", "p13", "p18", "p26", "p12", "p15", "p16", "p22"],
     "problem": "Cơ cấu nhiều con trượt cơ khí (p12, p15, p16, p22) có nhiều bề mặt ma sát, nhạy cảm với rung động 10–150 Hz và xung giật dọc trục 500 g.",
     "solution": "Chuyển sang cơ cấu giá xoay trực tiếp cụm phát Micro-LED (pivoting emitter) với trục chỉnh kín kép 0,5 MOA/click, mở hành trình ±50 MOA và tối ưu chống tách tiếp điểm pin AA dọc trục.",
     "risk": "Yêu cầu độ chính xác cao ở khớp xoay không khe hở (zero-backlash) để bảo toàn thị sai ≤ 2 MOA.",
@@ -601,15 +592,7 @@
     "pathTag": "Quy trình & Đồ gá",
     "title": "Thiết bị thử kín khí khô vi sai sàng lọc IPX7 không cần nhúng nước trước khâu hoàn thiện",
     "domain": "Cơ khí & Làm kín",
-    "partIds": [
-      "p06",
-      "p18",
-      "p01",
-      "p07",
-      "p27",
-      "p05",
-      "p25"
-    ],
+    "partIds": ["p06", "p18", "p01", "p07", "p27", "p05", "p25", "p24", "p28", "p30"],
     "problem": "Thử chống nước IPX7 trực tiếp bằng nhúng nước nếu sản phẩm bị hở tại Nắp trên (p27), 2 lỗ vít cạnh Tấm ép (p05), rãnh keo đen khoang đáy (p24–p25), Nắp pin hay Trục tầm hướng sẽ làm nước lọt vào hỏng Mạch điều khiển (p06), Mạch LED (p07) và làm mờ Cụm quang.",
     "solution": "Áp dụng thiết bị thử kín khí khô bằng phương pháp đo sụt áp vi sai áp suất thấp kết hợp danh mục khoanh vùng 6 điểm rò (viền p27, 2 lỗ vít cạnh p05, rãnh keo khoang đáy p24–p25, Nắp pin p28, Trục chỉnh p18, Bệ nút p30) để sàng lọc 100% trước khi thử ngâm nước IPX7.",
     "risk": "Chênh lệch nhiệt độ giữa sản phẩm mới sấy keo và phòng thử dễ gây báo rò giả.",
@@ -1275,13 +1258,7 @@
     "pathTag": "Quy trình & Đồ gá",
     "title": "Chốt cữ bậc kiểm soát chuỗi dung sai tiêu cự trục đứng Y (p07/p13 → p03/p04 → p02) triệt tiêu thị sai (< 2′)",
     "domain": "Quang học & Chuẩn trực",
-    "partIds": [
-      "p13",
-      "p02",
-      "p07",
-      "p03",
-      "p04"
-    ],
+    "partIds": ["p13", "p02", "p07", "p03", "p04", "p01"],
     "problem": "Theo cấu trúc quang dọc trục đứng Y thực tế (Mạch LED p07 đổ keo epoxy hướng lên → Thấu kính sàn nằm ngang p03 & Gioăng p04 → Gương cầu p02 ở mặt trên → Lăng kính p01 45°), sai lệch chiều cao đổ keo p07/p13 hoặc độ nén không đồng phẳng của p03/p04 khiến chỉnh tiêu cự dò tay mất nhiều thời gian và dễ để sót thị sai vượt ngưỡng < 2 phút góc.",
     "solution": "Chế tạo bộ chốt cữ bậc trục đứng Y (Step-Pin Vertical Focus Gauge) kiểm soát đồng thời chiều cao mặt phát keo epoxy p07/p13, độ đồng phẳng thấu kính sàn p03–p04 và bộ đệm căn quang học phân màu (0,05 / 0,10 / 0,15 / 0,20 mm) đưa cụm phát về đúng tiêu điểm Gương cầu mặt trên (p02).",
     "risk": "Dung sai bán kính cong giữa các lô Gương cầu khác nhau có thể làm dịch tiêu điểm danh định.",

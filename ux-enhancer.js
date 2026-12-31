@@ -23,32 +23,71 @@
       .replace(/'/g, '&#39;');
   }
 
+  let manualWakeLockDesired = false;
+
+  function updateWakeLockBtnUI(active, fallbackText) {
+    const btn = document.getElementById('btn-wake-lock');
+    if (!btn) return;
+    btn.classList.toggle('active', !!active);
+    btn.setAttribute('aria-pressed', String(!!active));
+    btn.textContent = fallbackText || (active ? 'Giữ sáng: BẬT' : 'Giữ sáng màn hình');
+  }
+
   async function syncWakeLock(active) {
     try {
-      if (!('wakeLock' in navigator)) return;
+      if (!('wakeLock' in navigator)) {
+        if (active) updateWakeLockBtnUI(false, 'Giữ sáng: Không hỗ trợ');
+        return false;
+      }
       if (active) {
         if (!wakeLockSentinel && !wakeLockPending) {
           wakeLockPending = true;
           try {
             wakeLockSentinel = await navigator.wakeLock.request('screen');
-            wakeLockSentinel.addEventListener('release', () => { wakeLockSentinel = null; });
+            wakeLockSentinel.addEventListener('release', () => {
+              wakeLockSentinel = null;
+              updateWakeLockBtnUI(false);
+            });
           } finally {
             wakeLockPending = false;
           }
         }
+        updateWakeLockBtnUI(!!wakeLockSentinel);
+        return !!wakeLockSentinel;
       } else if (wakeLockSentinel) {
         const s = wakeLockSentinel;
         wakeLockSentinel = null;
         await s.release();
       }
+      updateWakeLockBtnUI(false);
+      return false;
     } catch (e) {
       wakeLockPending = false;
+      updateWakeLockBtnUI(false, 'Giữ sáng: Chờ thao tác');
+      return false;
     }
   }
 
+  async function toggleWakeLockGlobal() {
+    if (!('wakeLock' in navigator)) {
+      updateWakeLockBtnUI(false, 'Giữ sáng: Không hỗ trợ');
+      return;
+    }
+    if (wakeLockSentinel) {
+      manualWakeLockDesired = false;
+      await syncWakeLock(false);
+    } else {
+      manualWakeLockDesired = true;
+      await syncWakeLock(true);
+    }
+  }
+
+  global.kbnSyncWakeLock = syncWakeLock;
+  global.kbnToggleWakeLock = toggleWakeLockGlobal;
+
   // Re-acquire Wake Lock when returning to foreground on iOS Safari PWA
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible' && document.body.classList.contains('shop-mode')) {
+    if (document.visibilityState === 'visible' && (document.body.classList.contains('shop-mode') || manualWakeLockDesired)) {
       syncWakeLock(true);
     }
   });
@@ -69,7 +108,7 @@
         btn.textContent = on ? 'Chế độ Xưởng: BẬT' : 'Chế độ Xưởng';
       }
     });
-    syncWakeLock(on);
+    syncWakeLock(on || manualWakeLockDesired);
     if (!silent && global.kbnShowToast) {
       global.kbnShowToast(on ? 'Đã bật Chế độ Xưởng (chữ lớn, giữ sáng)' : 'Đã tắt Chế độ Xưởng');
     }
@@ -79,8 +118,9 @@
   /* =========================================================
    * GROUP 1A: Wide Table Sticky-Column Scroll-Fade + Vertical Card Toggle
    * ========================================================= */
-  function enhanceWideTables() {
-    const wraps = document.querySelectorAll('.table-wrap');
+  function enhanceWideTables(root) {
+    const scope = root && root.querySelectorAll ? root : document;
+    const wraps = scope.querySelectorAll('.table-scroll, .table-wrap');
     wraps.forEach((wrap, idx) => {
       if (wrap.dataset.uxEnhanced === '1') return;
       const table = wrap.querySelector('table');
@@ -144,6 +184,7 @@
       wrap.parentNode.insertBefore(cardsEl, wrap.nextSibling);
     });
   }
+  global.kbnEnhanceTables = enhanceWideTables;
 
   // Single debounced resize listener for all enhanced tables (avoids listener fan-out)
   window.addEventListener('resize', () => {
@@ -259,9 +300,19 @@
     if (!part) return;
     const sub = TRUTH.subsystems.find((s) => s.id === part.sub);
 
-    const fmeaAll = (global.KBN_FMEA_DATA && global.KBN_FMEA_DATA.trees) ? global.KBN_FMEA_DATA.trees : [];
+    let customFmea = [];
+    let customInno = [];
+    try {
+      const cf = JSON.parse(localStorage.getItem('kbn_m1_custom_fmea_v1') || '[]');
+      if (Array.isArray(cf)) customFmea = cf;
+      const ci = JSON.parse(localStorage.getItem('kbn_m1_custom_inno_v1') || '[]');
+      if (Array.isArray(ci)) customInno = ci;
+    } catch (e) {}
+    const fmeaBase = (global.KBN_FMEA_DATA && Array.isArray(global.KBN_FMEA_DATA.fmea)) ? global.KBN_FMEA_DATA.fmea : [];
+    const fmeaAll = customFmea.concat(fmeaBase);
     const fmeaCount = fmeaAll.filter((t) => (t.partIds || []).includes(pid)).length;
-    const innoAll = (global.KBN_INNO_DATA && global.KBN_INNO_DATA.items) ? global.KBN_INNO_DATA.items : [];
+    const innoBase = Array.isArray(global.KBN_INNO_DATA) ? global.KBN_INNO_DATA : [];
+    const innoAll = customInno.concat(innoBase);
     const innoCount = innoAll.filter((x) => (x.partIds || []).includes(pid)).length;
 
     const sheet = ensurePartSheet();
@@ -279,6 +330,7 @@
         '<button type="button" class="kbn-sheet-close" id="kbn-sheet-close-btn" aria-label="Đóng">×</button>' +
       '</div>' +
       '<p class="kbn-sheet-meta"><strong>Định hướng PA1 (M1A):</strong> ' + esc(part.pa1) + '</p>' +
+      (part.pa2 ? '<p class="kbn-sheet-meta" style="margin-top:4px"><strong>Định hướng PA2 (M2):</strong> ' + esc(part.pa2) + '</p>' : '') +
       '<div class="kbn-sheet-actions">' +
         '<button type="button" class="kbn-sheet-action primary" data-sheet-act="3d" data-pid="' + safePid + '">' +
           '<span>Mở trên Mô hình 3D (X-Ray)</span><span class="kbn-sheet-badge">3D ›</span>' +
